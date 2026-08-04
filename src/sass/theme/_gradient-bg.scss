@@ -35,9 +35,9 @@ svg[height="0"][aria-hidden="true"] {
 
 	circle {
 		cx: 50%;
-		cy: 50%;
+		cy: 75%;
 		filter: blur(calc(2vmin + 2vmax));
 		transform-origin: center;
-		transform: scale(4, .2);
+		transform: scale(5, .2);
 	}
 }

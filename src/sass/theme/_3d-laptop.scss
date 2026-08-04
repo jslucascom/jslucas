@@ -26,15 +26,14 @@
 }
 
 .laptop-shadow {
-	position: sticky;
-	left: 45%;
-	top: 65vh;
+	position: absolute;
+	left: 50vw;
+	top: 70vh;
 	z-index: 1;
 	mix-blend-mode: soft-light;
 	transform: translate(-50%, -50%) scale(1);
-	width: 660px;
-	height: 67px;
-	opacity: .5;
+	width: vw(1000);
+	aspect-ratio: 1000 / 100;
 	// animation: shadow 8s linear infinite;
 }
 

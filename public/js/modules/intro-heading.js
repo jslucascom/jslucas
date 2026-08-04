@@ -28,7 +28,6 @@ export function initIntroHeading() {
 	const container = document.querySelector('#intro-heading-canvas-container');
 	if (!container) return;
 
-	// const colorBg = '#EDE9DE';
 	const colorBg = '#EDE9DE';
 	const colorTypo = '#222222';
 
@@ -53,7 +52,7 @@ export function initIntroHeading() {
 	container.appendChild(renderer.domElement);
 
 	// const light = new THREE.DirectionalLight(0xffdffd, 1.8);
-	const light = new THREE.DirectionalLight(0xeeeeee, 1.8);
+	const light = new THREE.DirectionalLight(0xDDDDDD, 1.8);
 	const lightBaseX = -15;
 	const lightBaseY = 0;
 	const lightZ = 70;
