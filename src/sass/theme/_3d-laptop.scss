@@ -17,11 +17,25 @@
 		padding-top: vw(0);
 		padding-bottom: vw(0);
 		z-index: 800;
+		scale: 1; // pre-scrub fallback pose — scroll-controls.js's GSAP timeline tweens this 1 → 2.2 directly
 
 		canvas {
 			z-index: 800;
 		}
 	}
+}
+
+.laptop-shadow {
+	position: sticky;
+	left: 45%;
+	top: 65vh;
+	z-index: 1;
+	mix-blend-mode: soft-light;
+	transform: translate(-50%, -50%) scale(1);
+	width: 660px;
+	height: 67px;
+	opacity: .5;
+	// animation: shadow 8s linear infinite;
 }
 
 #laptop-3d-loading {

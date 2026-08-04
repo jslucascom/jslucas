@@ -149,3 +149,15 @@
 		transform-origin: bottom;
 	}
 }
+
+@keyframes shadow {
+	0%, 100% {
+		opacity: .3;
+		transform: translate(-50%, -50%) scale(.7);
+	}
+
+	50% {
+		opacity: .6;
+		transform: translate(-50%, -50%) scale(1);
+	}
+}

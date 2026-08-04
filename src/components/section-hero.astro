@@ -1,5 +1,7 @@
 ---
+import SVGSimpleSolution from "./svg-simple-solution.astro";
 import JSIntroHeading from "./js-intro-heading.astro";
+import JsLaptop3D from "./js-laptop-3d.astro";
 
 export interface Props {
 	customClass?: string;
@@ -9,10 +11,8 @@ const { customClass = "section section-hero sticky-container" } = Astro.props;
 
 <section class={`${customClass}`} id="hero">
 	<div class="sticky-inner">
-		<div id="intro-heading-canvas-container"></div>
-		<div class="mouse">
-			<span class="fs-6">Let me make it simple for you!</span>
-		</div>
+		<JSIntroHeading />
+		<JsLaptop3D />
+		<SVGSimpleSolution />
 	</div>
-	<JSIntroHeading />
 </section>

@@ -1,0 +1,15 @@
+// Split Text Effects — GSAP SplitText's own `mask` option now handles clipping/wrapping,
+// so this is just the pre-split FOUC guard. See split-text.js for the 6 selectors.
+[split-text] {
+	opacity: 0; // prevent flash of unsplit content before initTextSplit() runs
+}
+
+// Italic glyphs lean past their own char/word/line mask box, so the mask's overflow: clip cuts them off.
+// Padding gives the clip box extra room; the matching negative margin cancels the width so layout doesn't shift.
+
+.line-mask,
+.word-mask,
+.char-mask {
+	padding-right: 0.15em;
+	margin-right: -0.15em;
+}

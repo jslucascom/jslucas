@@ -1,0 +1,25 @@
+---
+import SvgSpinningText from "./svg-spinning-text.astro";
+import SvgSpinningTextV2 from "./svg-spinning-text-v2.astro";
+import SvgFilter from "./svg-filter.astro";
+
+export interface Props {
+	CustomClass?: string;
+}
+const { CustomClass = "section section-portfolio" } = Astro.props;
+---
+
+<section class={CustomClass} id="portfolio" data-section="portfolio">
+	<div class="container-fluid justify-content-start align-content-center">
+		<div class="row">
+			<div class="col">
+				<img src="images/jslucas-logo-dark-square-metal.png" alt="" />
+			</div>
+			<div class="col">
+				<p>For twelve years I've built a career on bridging the gap between design and development, and friends, I’ve seen it all*.</p>
+				<p>My work spans the full product lifecycle, from concept to code, shaping an approach where design decisions are grounded in logic and technical risks are spotted early. The result is an end-to-end service that is technically informed, faster to ship and—most importantly—better for the end user.</p>
+				<p>* Heavy use of hyperbole. I’m only one man.</p>
+			</div>
+		</div>
+	</div>
+</section>

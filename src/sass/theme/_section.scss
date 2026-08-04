@@ -1,4 +1,27 @@
 /* SECTION */
+// registered so GSAP's scrub can tween these as real interpolatable values, not just strings.
+// Must be tweened in scroll-controls.js as "--burst-angle"/"--burst-amount" (custom properties) —
+// plain rotate/scale keys are GSAP's own transform shorthand and would spin/scale the whole h1.
+// inherits: true is required — GSAP writes these onto the real h1 element, and h1::before can
+// only read that value if it inherits it; inherits:false would leave ::before stuck at initial-value forever.
+@property --burst-angle {
+	syntax: '<angle>';
+	inherits: true;
+	initial-value: 20deg;
+}
+
+@property --burst-amount {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --burst-y {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: -10vw;
+}
+
 section {
 	display: flex;
 	flex-direction: column;
@@ -10,172 +33,248 @@ section {
 	position: relative;
 
 	&.sticky-container {
-		min-height: 300vh;
+		min-height: 200vh;
 
 		.sticky-inner {
 			position: sticky;
 			top: 0;
+			left: 0;
 			min-height: 100vh;
+			width: 100vw;
 			display: flex;
 			flex-direction: column;
 			justify-content: center;
-			padding-top: vw(0);
-			padding-bottom: vw(0);
 		}
+	}
+
+	&#laptop {
+		justify-content: flex-start;
+		position: absolute;
+		top: 0;
 	}
 
 	&#hero {
 		justify-content: flex-start;
 		position: absolute;
 		top: 0;
+		min-height: 300vh;
 
 		#intro-heading-canvas-container {
 			position: absolute;
 			top: 0;
 			bottom: 0;
 			left: 50%;
-			width: 80vw;
+			// width: 1260px;
+			width: 100vw;
 			transform: translateX(-50%);
 			pointer-events: none;
 
-			canvas {
-				display: block;
-				width: 100%;
-				height: 100%;
+			// per-breakpoint override — JS reads clientWidth on resize, so any value here just works.
+			@include media-breakpoint-down(xl) {
+				width: 100vw;
 			}
 		}
 
-		.mouse {
-			height: 60px;
-			width: 32px;
-			opacity: .8;
-			border: 3px solid $off-white;
-			border-radius: 32px;
+		#simple-solution {
+			overflow: hidden;
 			position: absolute;
-			left: 50%;
-			bottom: 10vh;
-			transform: translateX(-50%);
+			top: 50vh;
+			left: 0;
+			width: 100vw;
+			height: 50vh;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
 
-			span {
-				width: vw(280);
-				text-align: center;
-				display: inline-block;
-				position: absolute;
-				color: $off-white;
-				left: 50%;
-				top: -50px;
-				transform: translateX(-50%);
-			}
-
-			&::before {
-				content: '';
-				height: 20px;
-				width: 2px;
-				background: $off-white;
-				position: absolute;
-				left: 0;
-				right: 0;
-				margin: 0 auto;
-				top: 10px;
-				border-radius: 1px;
-				transform: scaleY(0);
-				animation: scroll 2s linear infinite;
-			}
-
-			&::after {
-				content: '';
-				height: 10vh;
-				width: 1px;
-				background: $off-white;
-				position: absolute;
-				left: 0;
-				right: 0;
-				margin: 0 auto;
-				bottom: -10vh;
-				opacity: .5;
-				// transform: scaleY(0);
-				// animation: scroll 2s linear infinite;
-			}
+		#laptop {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100vw;
+			height: 100vh;
 		}
 	}
 
 	&#intro {
 		justify-content: start;
-		height: 350vh;
+		min-height: 350vh;
+		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
 
-		.sticky-inner {
-			opacity: .9;
+		.container-fluid {
 			position: sticky;
 			top: 0;
-			height: 100vh;
-			transform: scale(.8);
-			transform-origin: center center;
-			transition: all 1.8s;
+			min-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			gap: vw(40);
+			--bs-gutter-x: 6vw;
+			padding-top: vw(200);
+			padding-bottom: vw(120);
 
-			.burst {
-				transform: scale(0);
-				position: absolute;
-				left: vw(120);
-				top: vw(-40);
-				width: vw(240);
-				z-index: -1;
+			@include media-breakpoint-up(lg) {
+				--bs-gutter-x: 14vw;
 			}
 
-			#usp {
-				opacity: 0;
-				transition: opacity .6s ease .1s;
+		}
+
+		// scale/y here are the pre-scrub fallback pose — GSAP's fromTo() in scroll-controls.js drives them once JS runs
+		.screen-inner {
+			transform: scale(.5) translateY(120px);
+
+			h1 {
+				position: relative;
+				overflow: visible;
+
+				&::before {
+					content: '';
+					display: block;
+					background-image: url('/jslucas/images/hire-a.svg');
+					background-size: 100%;
+					position: absolute;
+					left: 0;
+					top: 50%;
+					width: vw(300);
+					height: vw(140);
+					z-index: -1;
+					transform: translateX(6vw) translateY(var(--burst-y)) rotate(var(--burst-angle)) scale(var(--burst-amount));
+					animation-delay: 2s;
+				}
 			}
 		}
 
 		.spinning-text-container {
-			display: none;
-			position: absolute;
-			top: vw(160);
-			transform: scale(1.4);
-			right: vw(-60);
-			width: vw(640);
-			height: vw(640);
-			font-size: 8px;
-			font-weight: 400;
-			font-style: italic;
-			background-image: url('/jslucas/images/jsl-memoji-heart.png');
-			background-size: 60%;
-			background-position: center;
-			background-repeat: no-repeat;
-			transform: scale(0);
-			border-radius: 50%;
-			box-shadow: 8px 8px 50px rgba(17, 17, 17, .05), inset 0 0 250px rgba(255, 255, 255, .2);
-			overflow: hidden;
-			backdrop-filter: url(#circle-filter) saturate(1) brightness(1.05);
-			-webkit-backdrop-filter: url(#circle-filter) saturate(1) brightness(1.05);
-			transition: all 1s;
+			cursor: pointer;
+			width: vw(320);
+			aspect-ratio: 1 / 1;
+			scale: 0;
+			rotate: 90deg;
+			position: fixed;
+			left: 50%;
+			top: 50%;
+			transform: translateX(25vw) translateY(-10vw);
+			bottom: vw(-14);
+			right: vw(140);
 
-			.spin-svg {
-				display: block;
-				width: 100%;
-				height: 100%;
-			}
+			.spinning-text-inner {
+				font-weight: 400;
+				background-image: url('/jslucas/images/memojis.png');
+				background-size: cover;
+				background-position: left;
+				background-repeat: no-repeat;
+				border-radius: 50%;
+				overflow: hidden;
+				transition: scale ease-out 130ms;
 
-			.spin-text {
-				transform-origin: center center;
-				animation: spin 20s linear infinite;
-				fill: $off-black !important;
-				font-weight: 800;
-				font-size: vw(5);
-				text-transform: uppercase;
+				&:hover {
+					scale: 1.1;
+					background-position: center;
+				}
 
-				#textPath {
-					display: flex;
+				&:active {
+					scale: 0.9;
+					background-position: right;
+				}
 
-					span {
-						display: inline-flex;
+				.spin-svg {
+					display: block;
+					width: 100%;
+					height: 100%;
+
+					#circlePath {
+						stroke: $off-black;
+					}
+
+					.spin-text {
+						transform-origin: center center;
+						animation: spin 20s linear infinite;
+						// fill: $off-black !important;
+						font-size: 6px;
+						font-style: italic;
+						letter-spacing: 0px;
+						font-weight: 800;
+						text-transform: uppercase;
+						scale: .94;
+
+						#textPath {
+							display: flex;
+
+							span {
+								display: inline-flex;
+							}
+						}
 					}
 				}
 			}
+		}
 
-			&.goodbye {
-				transform: scale(1.2) translateX(200px) !important;
-				opacity: 0;
+		#usp {
+			position: relative;
+			pointer-events: none;
+			padding-right: vw(40);
+
+			#hero-btn {
+				position: absolute;
+				top: 0;
+				left: 50%;
+				transform: translateX(-50%);
+			}
+
+			li {
+				padding-left: vw(56);
+				display: flex;
+
+				h3 {
+					position: relative;
+					overflow: visible;
+					width: 110%;
+
+					&::before {
+						content: "";
+						display: block;
+						width: vw(16);
+						height: vw(16);
+						position: absolute;
+						border-radius: 999px;
+						top: 50%;
+						transform: translateY(-50%);
+						left: vw(-28);
+						scale: 0;
+						transition: scale .6s;
+					}
+				}
+
+				&:nth-child(1) {
+
+					h3::before {
+						background-color: $accent-pink;
+					}
+				}
+
+				&:nth-child(2) {
+
+					h3::before {
+						background-color: $accent-blue;
+						animation-delay: 3s;
+					}
+				}
+
+				&:nth-child(3) {
+
+					h3::before {
+						background-color: $accent-orange;
+						animation-delay: 1.2s;
+					}
+				}
+
+				&:nth-child(4) {
+
+					h3::before {
+						background-color: $accent-green;
+						animation-delay: 1.8s;
+					}
+				}
 			}
 		}
 	}

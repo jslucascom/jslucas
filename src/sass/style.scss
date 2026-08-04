@@ -1,3 +1,6 @@
+// Instrument Serif — loaded via Google Fonts, unlike the self-hosted theme fonts below.
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
 @import "theme/variables";
 @import "assets/bootstrap5/bootstrap";
 
@@ -5,15 +8,16 @@
 @import "theme/animations";
 @import "theme/global";
 @import "theme/typography";
+@import "theme/ctas";
 @import "theme/components";
 @import "theme/custom-cursor";
 @import "theme/homepage";
 @import "theme/header";
+@import "theme/dock";
 @import "theme/gradient-bg";
 @import "theme/3d-laptop";
 @import "theme/section";
 @import "theme/footer";
 @import "theme/model-credit";
-@import "theme/parallax-shapes";
-@import "theme/text-split";
+@import "theme/split-text";
 @import "theme/scroll-indicator";

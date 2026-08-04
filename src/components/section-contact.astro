@@ -1,0 +1,18 @@
+---
+import SvgSpinningText from "./svg-spinning-text.astro";
+import SvgSpinningTextV2 from "./svg-spinning-text-v2.astro";
+import SvgFilter from "./svg-filter.astro";
+
+export interface Props {
+	CustomClass?: string;
+}
+const { CustomClass = "section section-contact" } = Astro.props;
+---
+
+<section class={CustomClass} id="contact" data-section="contact">
+	<div class="container-fluid justify-content-start align-content-center">
+		<div class="row">
+			<img src="images/placeholder.png" alt="">
+		</div>
+	</div>
+</section>

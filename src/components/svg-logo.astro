@@ -1,3 +1,10 @@
-<a href="#" id="site-home-link">
-	<img src="/jslucas/images/jslucas-logo-dark.svg" alt="" class="site-logo" />
+---
+import SvgFilter from "./svg-filter.astro";
+---
+
+<a href="#" id="site-home-link" aria-label="Jslucas">
+	<span class="site-logo svg-ellipse" aria-hidden="true">
+		<img src="images/jslucas-logo-flat-dark.svg" alt="">
+	</span>
+	<SvgFilter shape="ellipse" />
 </a>

@@ -12,71 +12,81 @@ html {
 }
 
 body {
-	font-family: "Inter Tight", sans-serif;
+	font-family: 'ZT Nature', system-ui, sans-serif;
 	font-optical-sizing: auto;
-	font-weight: 400;
-	@include clamp-text(16, 16, 40);
-	line-height: 140%;
+	font-size: 16px;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	background-color: $off-black;
 	overflow-x: hidden;
 }
 
+img {
+	max-width: 100%;
+}
+
 main {
 	position: relative;
-	// top: 170vh;
 	color: $off-black;
 	z-index: 240;
 	transition: background-color .5s;
+	opacity: .9;
+
+
 
 	#site-home-link {
+		--logo-width: 10vw;
 		position: fixed;
-		top: vw(64);
-		left: 50vw;
-		opacity: 0;
-		transform: translateX(-50%) translatey(-100px);
-		transition: all .2s;
+		top: vw(40);
+		width: var(--logo-width);
+		left: calc(50vw - var(--logo-width) / 2);
+		aspect-ratio: 1000 / 300; // matches logo SVG's own viewBox
+		transform-origin: center center;
+		z-index: 999;
+		transform: scale(1.4) translateY(vw(-200));
+		transition: transform 1s;
 
 		.site-logo {
-			max-width: vw(220)
+			display: block;
+			width: 100%;
+			overflow: hidden;
+			border-radius: 50%;
+		}
+
+		.svg-ellipse {
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
 		}
 	}
-}
 
-#page.active {
-	// .bg-container,
-	// #laptop-3d-canvas-container {
-	// 	display: none;
-	// }
+	#dock {
+		.svg-pill {
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+		}
+	}
 
-	main {
-		// background-color: $off-white;
+	&.active {
+		background-color: $off-white;
+		opacity: 1;
 
-		#intro {
-			transform: scale(1);
+		#site-home-link .svg-ellipse {
+			backdrop-filter: url(#ellipse-filter);
+			-webkit-backdrop-filter: url(#ellipse-filter);
 		}
 
-		.icon-bullet {
-			width: 100%;
-			height: 100%;
+		#dock .svg-pill {
+			backdrop-filter: url(#pill-filter);
+			-webkit-backdrop-filter: url(#pill-filter);
 		}
 
-		#usp {
-			opacity: 1;
-		}
-
+		#dock,
 		#site-home-link {
-			opacity: 1;
-			transform: translateX(-50%) translatey(0px);
+			transform: scale(1) translateY(0);
 		}
 
-		#intro .sticky-inner {
-			transform: scale(1);
-		}
-
-		.h1-container {
-			opacity: 1;
+		#intro #usp li h3::before {
+			scale: 1;
 		}
 	}
 }

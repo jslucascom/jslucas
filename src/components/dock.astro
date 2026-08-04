@@ -1,0 +1,41 @@
+---
+// Liquid pill dock — recreated from https://codepen.io/cat999/pen/MWxBJer.
+// A shared shape slides beneath whichever link is active; logic lives in dock.js.
+import SvgFilter from "./svg-filter.astro";
+export interface Props {
+	links?: { href: string; label: string }[];
+}
+
+const {
+	links = [
+		{ href: "#intro", label: "Intro" },
+		{ href: "#portfolio", label: "Work" },
+		{ href: "#values", label: "Values" },
+		{ href: "#contact", label: "Contact" },
+	],
+} = Astro.props;
+---
+
+<!-- spacer holds this element's flow height so switching .dock to fixed doesn't shrink the page -->
+<div class="dock-container">
+	<div id="dock">
+		<span class="svg-pill" aria-hidden="true">
+			<div class="dock-wrap">
+				<div class="dock-list">
+					{
+						links.map((link) => (
+							<a href={link.href} class="dock-link">
+								<div class="dock-link-bg" />
+								<p class="dock-link-text">{link.label}</p>
+							</a>
+						))
+					}
+					<div class="dock-shape">
+						<div class="dock-shape-bg"></div>
+					</div>
+				</div>
+				<SvgFilter shape="pill" />
+			</div>
+		</span>
+	</div>
+</div>

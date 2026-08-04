@@ -12,3 +12,20 @@
 @mixin clamp-text($min-px, $preferred-px, $max-px) {
 	font-size: clamp(#{math.div($min-px, 16)}rem, #{vw($preferred-px)}, #{math.div($max-px, 16)}rem) !important;
 }
+
+// Builds an @font-face block. $formats maps file extension to CSS format name.
+@mixin font-face($family, $file, $weight: normal, $style: normal, $formats: ('woff2': 'woff2', 'woff': 'woff')) {
+	$srcs: ();
+	@each $ext, $format in $formats {
+		$srcs: append($srcs, url('/jslucas/fonts/#{$file}.#{$ext}') format('#{$format}'), comma);
+	}
+
+	@font-face {
+		font-family: $family;
+		src: $srcs;
+		font-weight: $weight;
+		font-stretch: normal;
+		font-style: $style;
+		font-display: swap;
+	}
+}

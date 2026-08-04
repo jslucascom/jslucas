@@ -18979,7 +18979,7 @@ section#about #h1 .sub-h1 {
     font-size: 1.3227513228vw !important;
 }
 
-section#about .spinning-text-container {
+section#about .spinning-text-inner {
     position: absolute;
     top: 16.5343915344vw;
     right: 3.9682539683vw;
@@ -19000,17 +19000,17 @@ section#about .spinning-text-container {
     -webkit-backdrop-filter: url(#circle-filter) saturate(1);
 }
 
-section#about .spinning-text-container #spin-text {
+section#about .spinning-text-inner #spin-text {
     transform-origin: center center;
     animation: spin 20s linear infinite;
     fill: #BBBDB7 !important;
 }
 
-section#about .spinning-text-container #spin-text #textPath {
+section#about .spinning-text-inner #spin-text #textPath {
     display: flex;
 }
 
-section#about .spinning-text-container #spin-text #textPath span {
+section#about .spinning-text-inner #spin-text #textPath span {
     display: inline-flex;
 }
 

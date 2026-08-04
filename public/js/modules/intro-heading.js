@@ -22,14 +22,15 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 // in the site's own fonts (ZT Nature, with "expand" in RL Madena) and
 // exported as flat vector paths — no live font/glyph conversion needed,
 // SVGLoader just extrudes whatever paths are in the file.
-const TYPO_SVG_URL = '/jslucas/fonts/three/ready-to-expand.svg';
+const TYPO_SVG_URL = '/jslucas/images/trying-to-grow.svg';
 
 export function initIntroHeading() {
 	const container = document.querySelector('#intro-heading-canvas-container');
 	if (!container) return;
 
-	const colorBg = 'hotpink'; // #ff69b4
-	const colorTypo = '#EDE9DE'; // dark pink
+	// const colorBg = '#EDE9DE';
+	const colorBg = '#EDE9DE';
+	const colorTypo = '#222222';
 
 	const nearDist = 0.1;
 	const farDist = 10000;
@@ -51,8 +52,12 @@ export function initIntroHeading() {
 	renderer.setSize(width, height);
 	container.appendChild(renderer.domElement);
 
-	const light = new THREE.DirectionalLight(0xffdffd, 1.8);
-	light.position.set(-15, 0, 70);
+	// const light = new THREE.DirectionalLight(0xffdffd, 1.8);
+	const light = new THREE.DirectionalLight(0xeeeeee, 1.8);
+	const lightBaseX = -15;
+	const lightBaseY = 0;
+	const lightZ = 70;
+	light.position.set(lightBaseX, lightBaseY, lightZ);
 	scene.add(light);
 
 	// Converts a screen-pixel distance to world units at the text's depth
@@ -64,10 +69,8 @@ export function initIntroHeading() {
 	};
 	const verticalOffsetPx = 100;
 
-	// Visible width in world units at the text's depth (z=0) — depends on
-	// the camera's aspect ratio, which tracks the container's actual pixel
-	// size (see getSize()/handleResize below). Since the container is
-	// styled at 90vw, this shrinks and grows right along with it.
+	// Visible width in world units at the text's depth (z=0) — tracks the camera's aspect ratio.
+	// Container width comes from _section.scss (per-breakpoint overrides live there).
 	const getVisibleWidth = () => {
 		const visibleHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 		return visibleHeight * camera.aspect;
@@ -109,8 +112,8 @@ export function initIntroHeading() {
 	const SETTLE_EPSILON = 0.0005;
 
 	function isSettled() {
-		return Math.abs(targetRotX - group.rotation.x) < SETTLE_EPSILON &&
-			Math.abs(targetRotY - group.rotation.y) < SETTLE_EPSILON;
+		return Math.abs(targetLightX - light.position.x) < SETTLE_EPSILON &&
+			Math.abs(targetLightY - light.position.y) < SETTLE_EPSILON;
 	}
 
 	function shouldRender() {
@@ -139,8 +142,8 @@ export function initIntroHeading() {
 		animationFrameId = requestAnimationFrame(animate);
 
 		const ct = 0.08;
-		group.rotation.x += (targetRotX - group.rotation.x) * ct;
-		group.rotation.y += (targetRotY - group.rotation.y) * ct;
+		light.position.x += (targetLightX - light.position.x) * ct;
+		light.position.y += (targetLightY - light.position.y) * ct;
 
 		renderer.render(scene, camera);
 	}
@@ -192,17 +195,13 @@ export function initIntroHeading() {
 		(err) => console.error('[intro-heading] SVG failed to load', err)
 	);
 
-	// MOUSE/TOUCH TILT EFFECT — a subtle tilt-card style effect (like the
-	// classic CSS `rotateX/rotateY` hover card): the pointer position is
-	// normalized to -1..1 across the container and mapped to a small rotation,
-	// maxTilt degrees at most. Only tracks the pointer while it's actually
-	// over the canvas' bounds. The container has pointer-events:none (so it
-	// doesn't block clicks on the hero), so hover is detected by comparing
-	// coordinates against getBoundingClientRect() rather than relying on
-	// enter/leave events on the container itself.
-	const maxTilt = THREE.MathUtils.degToRad(8);
-	let targetRotX = 0;
-	let targetRotY = 0;
+	// MOUSE/TOUCH LIGHT EFFECT — the pointer position is normalized to -1..1
+	// across the container and mapped to the directional light's x/y, so the
+	// shine moves with the cursor instead of the typography tilting.
+	const lightRangeX = 40;
+	const lightRangeY = 40;
+	let targetLightX = lightBaseX;
+	let targetLightY = lightBaseY;
 
 	const mouseFX = {
 		isInside(cX, cY) {
@@ -213,15 +212,15 @@ export function initIntroHeading() {
 			const rect = container.getBoundingClientRect();
 			const nx = (cX - rect.left - rect.width / 2) / (rect.width / 2); // -1..1
 			const ny = (cY - rect.top - rect.height / 2) / (rect.height / 2); // -1..1
-			targetRotY = -nx * maxTilt;
-			targetRotX = ny * maxTilt;
+			targetLightX = lightBaseX + nx * lightRangeX;
+			targetLightY = lightBaseY - ny * lightRangeY;
 		},
 		onMouseMove(e) {
 			if (mouseFX.isInside(e.clientX, e.clientY)) {
 				mouseFX.setTarget(e.clientX, e.clientY);
 			} else {
-				targetRotX = 0;
-				targetRotY = 0;
+				targetLightX = lightBaseX;
+				targetLightY = lightBaseY;
 			}
 			startRenderLoop();
 		},
@@ -230,8 +229,8 @@ export function initIntroHeading() {
 			if (mouseFX.isInside(touch.clientX, touch.clientY)) {
 				mouseFX.setTarget(touch.clientX, touch.clientY);
 			} else {
-				targetRotX = 0;
-				targetRotY = 0;
+				targetLightX = lightBaseX;
+				targetLightY = lightBaseY;
 			}
 			startRenderLoop();
 		},

@@ -16,75 +16,66 @@ const ANIMATIONS_ENABLED = true; // set false to disable the 3D laptop
 // Visual target values only — timing/duration comes from scroll-controls.js via setLaptopSpinTarget().
 const animationControls = {
 	// Scale (multiplier of base model size), tracks spinProgress.
-	startScale: .65,
-	endScale: 5, // was midScale before the grow stage was removed — old endScale (15) was the grow stage's target, not spin's
+	startScale: .9,
+	endScale: 3,
 
 	// X position (horizontal), tracks spinProgress.
-	startX: -.9,
+	startX: -.5,
 	endX: 0,
 
 	// Y position (vertical), tracks spinProgress.
-	startY: -.4,
-	endY: -5.5, // was midY before the grow stage was removed — old endY (-16) was the grow stage's target, not spin's
+	startY: 0,
+	endY: -2.9,
 
 	// Y-rotation (left/right spin), tracks spinProgress.
 	startRotationY: Math.PI * -1.24,
 	endRotationY: 0,
 
 	// X-rotation (tilt), tracks spinProgress.
-	startRotationX: .1,
-	endRotationX: -.35,
+	startRotationX: .2,
+	endRotationX: -.62,
 
 	// Floating animation
-	floatingEnabled: false,
-	floatingAmount: 0.15,
+	floatingEnabled: true,
+	floatingAmount: 0.1,
 	floatingSpeed: 0.0005,
 
 	// Lid hinge (degrees) — drives the "Bevels_2" node directly, tracks spinProgress.
 	startLidAngle: 45,
-	endLidAngle: 90
+	endLidAngle: 80
 };
 
 // ============================================
 // LIGHTING CONTROLS
 // ============================================
+// Five lights total: ambient fill, key, animated back/rim, a fill on the
+// shadow side, and a light aimed only at the open interior. Dropped the lid
+// light (was pure black — no visible effect).
 const lightingControls = {
-	// Flat ambient fill applied evenly to every surface.
-	ambientIntensity: 5,
+	// Flat ambient fill — keeps unlit faces from going pure black.
+	ambientIntensity: 1.2,
 
-	// Key light — primary directional light, casts the main shadow.
-	mainIntensity: 4,
+	// Key light — primary directional light.
+	mainIntensity: 2.2,
 	mainPosition: { x: 5, y: 10, z: 7 },
 
-	// Back light — intensity animated on scroll, see dynamicBackLight below.
+	// Back/rim light — separates the lid from the background; intensity
+	// animated on scroll (dynamicBackLight below), so no static fallback needed.
 	backLightEnabled: true,
-	backIntensity: 4,
+	dynamicBackLight: true,
+	backLightStartIntensity: 1,
+	backLightEndIntensity: .5,
 	backPosition: { x: 0, y: 5, z: -10 },
 
-	// Fill light — softens shadows left by the main light.
-	fillIntensity: 4,
+	// Fill light — lifts the shadowed side so the case doesn't look flat.
+	fillIntensity: .8,
 	fillPosition: { x: -5, y: 5, z: -5 },
 
-	// When true, backLight intensity interpolates between start/end each frame.
-	dynamicBackLight: true,
-	backLightStartIntensity: 3,
-	backLightEndIntensity: 2,
-
-	// Lid light — highlights the exterior lid/logo as it rotates into view.
-	lidIntensity: 3,
-	lidPosition: { x: 0, y: 3, z: 10 },
-
-	// Keyboard light — lights the open interior (keyboard/trackpad).
-	keyboardIntensity: 2,
-	keyboardPosition: { x: 0, y: 10, z: 2 }
+	// Interior light — aimed down into the open keyboard/interior side only.
+	// Dimmed 20% (1.1 -> 0.88) on top of the material darkening below.
+	interiorIntensity: 0.1,
+	interiorPosition: { x: 0, y: 10, z: 2 }
 };
-
-// ============================================
-// BASELINE DIMENSIONS
-// ============================================
-// 16:9 render target, scaled to fill 100vh — see handleResize().
-const baselineWidth = 1600;
-const baselineHeight = 900;
 
 // ============================================
 // MODULE STATE
@@ -106,9 +97,15 @@ let baseScale = 1;
 // Set via setLaptopSpinTarget(), called by scroll-controls.js's initLaptopSpin().
 let spinProgress = 0;
 let spinTarget = 0;
-let spinDurationMs = 1600; // fallback only
+let spinDurationMs = 2000; // fallback only
 
 let lastFrameTime = null; // for computing dt; reset on render-loop restart to avoid a big first-frame jump
+
+// Floating-only frames (no spin in progress) are throttled well below display refresh.
+// The bob is slow and subtle, so this is invisible but cuts idle GPU work a lot.
+const FLOAT_FPS = 24;
+const FLOAT_FRAME_MS = 1000 / FLOAT_FPS;
+let lastFloatRenderTime = 0;
 
 // Lid hinge rotates purely around local axis (-1, 0, 0), matching the GLB's baked clip.
 const LID_HINGE_AXIS = new THREE.Vector3(-1, 0, 0);
@@ -116,6 +113,77 @@ const LID_HINGE_AXIS = new THREE.Vector3(-1, 0, 0);
 function setLidAngle(degrees) {
 	if (!lidNode) return;
 	lidNode.quaternion.setFromAxisAngle(LID_HINGE_AXIS, THREE.MathUtils.degToRad(degrees));
+}
+
+// ============================================
+// LID STICKERS — single plane parented to the lid node ("Bevels_2") so it
+// moves with it as it opens. Coordinates are local to the lid mesh, whose
+// exterior (back) face sits at y ≈ 0.0255 — confirmed against the logo mesh
+// ("Object_9"), which sits at the same y. Plane matches the panel exactly:
+// x:[-0.55, 0.55], z:[0, 0.77] (z=0 is the hinge edge, z=0.77 the top edge).
+// Artwork is one transparent PNG at that aspect ratio (1.1 : 0.77) — edit
+// stickers-lid.png directly in Photoshop, no code changes needed.
+// ============================================
+const STICKER_WIDTH = 1.1;
+const STICKER_HEIGHT = 0.77;
+// colorSpace must be set explicitly — TextureLoader defaults to linear, which washes out an sRGB PNG.
+const stickerTexture = new THREE.TextureLoader().load('/jslucas/images/stickers-lid.png');
+stickerTexture.colorSpace = THREE.SRGBColorSpace;
+
+// Called once lidNode is available. Plane faces +Y (the lid's true outward
+// normal, matching the logo mesh's side) and sits just proud of the shell, so
+// it's properly occluded once open and only visible pre-open.
+function addLidStickers() {
+	// MeshStandardMaterial (not Basic) so the sticker responds to the scene's
+	// lights instead of rendering at flat, unlit full brightness.
+	const material = new THREE.MeshStandardMaterial({
+		map: stickerTexture,
+		transparent: true,
+		side: THREE.DoubleSide,
+		roughness: 0.7,
+		metalness: 0
+	});
+	const sticker = new THREE.Mesh(new THREE.PlaneGeometry(STICKER_WIDTH, STICKER_HEIGHT), material);
+	sticker.position.set(0, 0.027, STICKER_HEIGHT / 2);
+	sticker.rotation.x = -Math.PI / 2;
+	sticker.rotation.z = Math.PI; // corrects for the 180° flip the x-rotation introduces
+	lidNode.add(sticker);
+}
+
+// ============================================
+// SCREEN OVERLAYS — vignette gradient + camera-dot cover, both parented to
+// the lid node. Positions/sizes measured directly from the GLB's own mesh
+// bounding boxes (screen = "Object_7", camera light = "Object_12"), so they
+// track exactly regardless of hinge angle.
+// depthTest is off and renderOrder set high — sidesteps having to work out
+// which way the interior face normal points; they simply always draw on top.
+// ============================================
+const SCREEN_SIZE = { width: 1.0433, height: 0.6544 };
+const SCREEN_CENTER = { x: 0.0004, y: 0.0104, z: 0.3859 };
+const CAMERA_COVER_SIZE = 0.012;
+const CAMERA_COVER_CENTER = { x: 0.0112, y: 0.0083, z: 0.7401 };
+
+const gradientTexture = new THREE.TextureLoader().load('/jslucas/images/screen-gradient.svg');
+const cameraCoverTexture = new THREE.TextureLoader().load('/jslucas/images/camera-cover.svg');
+
+function addScreenOverlays() {
+	const gradient = new THREE.Mesh(
+		new THREE.PlaneGeometry(SCREEN_SIZE.width, SCREEN_SIZE.height),
+		new THREE.MeshBasicMaterial({ map: gradientTexture, transparent: true, depthTest: false, side: THREE.DoubleSide })
+	);
+	gradient.position.set(SCREEN_CENTER.x, SCREEN_CENTER.y, SCREEN_CENTER.z);
+	gradient.rotation.x = Math.PI / 2;
+	gradient.renderOrder = 10;
+	lidNode.add(gradient);
+
+	const cameraCover = new THREE.Mesh(
+		new THREE.PlaneGeometry(CAMERA_COVER_SIZE, CAMERA_COVER_SIZE),
+		new THREE.MeshBasicMaterial({ map: cameraCoverTexture, transparent: true, depthTest: false, side: THREE.DoubleSide })
+	);
+	cameraCover.position.set(CAMERA_COVER_CENTER.x, CAMERA_COVER_CENTER.y, CAMERA_COVER_CENTER.z);
+	cameraCover.rotation.x = Math.PI / 2;
+	cameraCover.renderOrder = 11;
+	lidNode.add(cameraCover);
 }
 
 // Equivalent to cubic-bezier(0.64, 0, 0.78, 0) — slow start, hard finish.
@@ -135,13 +203,23 @@ export function setLaptopSpinTarget(target, durationMs) {
 	startRenderLoop();
 }
 
+// Jumps spinProgress straight to a scroll-driven value (0–1) — no ramp, so it can't lag behind scrub input.
+export function setLaptopSpinProgress(progress) {
+	if (!initialized) return;
+	spinProgress = progress;
+	spinTarget = progress;
+	startRenderLoop();
+}
+
 // ============================================
 // RENDER LOOP — only runs when needed
 // ============================================
 function shouldRender() {
+	// Floating fades to zero contribution once fully open (spinProgress 1), so
+	// there's nothing left to render for it past that point — stop rather than idle forever.
 	return isVisible && isTabVisible && laptop && (
 		spinProgress !== spinTarget ||
-		animationControls.floatingEnabled
+		(animationControls.floatingEnabled && spinProgress < 1)
 	);
 }
 
@@ -232,6 +310,13 @@ function animate() {
 
 	animationFrameId = requestAnimationFrame(animate);
 
+	// While only floating (no active spin), skip frames to cap at FLOAT_FPS instead of display refresh.
+	if (spinProgress === spinTarget) {
+		const now = performance.now();
+		if (now - lastFloatRenderTime < FLOAT_FRAME_MS) return;
+		lastFloatRenderTime = now;
+	}
+
 	if (laptop) {
 		updateLaptopTransform();
 	}
@@ -282,7 +367,7 @@ export function initLaptop3D() {
 	// Camera
 	camera = new THREE.PerspectiveCamera(
 		45,
-		baselineWidth / baselineHeight, // 16:9
+		window.innerWidth / window.innerHeight,
 		0.1,
 		1000
 	);
@@ -299,8 +384,8 @@ export function initLaptop3D() {
 	});
 	renderer.setSize(window.innerWidth, window.innerHeight);
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
+	// Shadows are off entirely — no shadow map, so no shadow-related config below.
 	renderer.shadowMap.enabled = false;
-	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
 	renderer.toneMappingExposure = 1.0;
 
@@ -316,20 +401,10 @@ export function initLaptop3D() {
 		lightingControls.mainPosition.y,
 		lightingControls.mainPosition.z
 	);
-	mainLight.castShadow = false;
-	mainLight.shadow.mapSize.width = 2048;
-	mainLight.shadow.mapSize.height = 2048;
-	mainLight.shadow.camera.near = 0.5;
-	mainLight.shadow.camera.far = 50;
-	mainLight.shadow.radius = 8; // Blur radius for softer shadows
-	mainLight.shadow.bias = -0.0001; // Prevent shadow acne
 	scene.add(mainLight);
 
 	if (lightingControls.backLightEnabled) {
-		const initialBackIntensity = lightingControls.dynamicBackLight ?
-			lightingControls.backLightStartIntensity :
-			lightingControls.backIntensity;
-		backLight = new THREE.DirectionalLight(0xffffff, initialBackIntensity);
+		backLight = new THREE.DirectionalLight(0xffffff, lightingControls.backLightStartIntensity);
 		backLight.position.set(
 			lightingControls.backPosition.x,
 			lightingControls.backPosition.y,
@@ -338,7 +413,7 @@ export function initLaptop3D() {
 		scene.add(backLight);
 	}
 
-	const fillLight = new THREE.DirectionalLight(0x4477ff, lightingControls.fillIntensity);
+	const fillLight = new THREE.DirectionalLight(0xffffff, lightingControls.fillIntensity);
 	fillLight.position.set(
 		lightingControls.fillPosition.x,
 		lightingControls.fillPosition.y,
@@ -346,40 +421,13 @@ export function initLaptop3D() {
 	);
 	scene.add(fillLight);
 
-	// Rim light removed — decorative only, not worth the per-frame cost.
-
-	// Lid light — highlights the exterior lid/logo as it rotates into view.
-	const lidLight = new THREE.DirectionalLight(0x000000, lightingControls.lidIntensity);
-	lidLight.position.set(
-		lightingControls.lidPosition.x,
-		lightingControls.lidPosition.y,
-		lightingControls.lidPosition.z
+	const interiorLight = new THREE.DirectionalLight(0xffffff, lightingControls.interiorIntensity);
+	interiorLight.position.set(
+		lightingControls.interiorPosition.x,
+		lightingControls.interiorPosition.y,
+		lightingControls.interiorPosition.z
 	);
-	scene.add(lidLight);
-
-	// Keyboard light — lights the open interior (keyboard/trackpad).
-	const keyboardLight = new THREE.DirectionalLight(0xffffff, lightingControls.keyboardIntensity);
-	keyboardLight.position.set(
-		lightingControls.keyboardPosition.x,
-		lightingControls.keyboardPosition.y,
-		lightingControls.keyboardPosition.z
-	);
-	scene.add(keyboardLight);
-
-	// ============================================
-	// SHADOW PLANE - Creates shadow underneath objects
-	// ============================================
-	const shadowPlaneGeometry = new THREE.PlaneGeometry(20, 20);
-	const shadowPlaneMaterial = new THREE.ShadowMaterial({
-		opacity: 0,  // Shadow disabled
-		transparent: true
-	});
-	const shadowPlane = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
-	shadowPlane.rotation.x = -Math.PI / 2; // Rotate to be horizontal
-	shadowPlane.position.y = -2.5; // Position below the laptop
-	shadowPlane.receiveShadow = true;
-	scene.add(shadowPlane);
-	console.log('✓ Shadow plane added (disabled)');
+	scene.add(interiorLight);
 
 	// GLB embeds its own textures/materials — no separate loading pass needed.
 	const modelFile = assetsPath.models + '/macbook-lg.glb';
@@ -400,12 +448,18 @@ export function initLaptop3D() {
 				lidNode = laptop.getObjectByName('Bevels_2');
 				if (lidNode) {
 					setLidAngle(animationControls.startLidAngle);
+					// addLidStickers(); // disabled for now — re-enable once artwork's ready
+					addScreenOverlays();
 				} else {
 					console.warn('⚠ Could not find "Bevels_2" lid node on this model — lid angle controls will have no effect.');
 				}
 
-				// Screen ("Material.002") is unlit flat off-white — a real screen shouldn't catch scene lighting.
-				const screenMaterial = new THREE.MeshBasicMaterial({ color: 0xede9de });
+				// Screen ("Material.002") is unlit flat colour — a real screen shouldn't catch scene lighting.
+				const screenMaterial = new THREE.MeshBasicMaterial({ color: 0xDCD3C6 });
+
+				// Base/keyboard-deck meshes only (not the lid's own "Object_5"/"Object_8") —
+				// their baseColor is set directly in the GLB, so lighting can't touch them; scaled here instead.
+				const INTERIOR_DARK_MESHES = ['Object_18', 'Object_19', 'Object_20', 'Object_29'];
 
 				laptop.traverse((child) => {
 					if (child.isMesh) {
@@ -421,8 +475,10 @@ export function initLaptop3D() {
 							child.material.polygonOffsetUnits = 4;
 						}
 
-						child.castShadow = true;
-						child.receiveShadow = true;
+						if (INTERIOR_DARK_MESHES.includes(child.name)) {
+							child.material = child.material.clone();
+							child.material.color.multiplyScalar(0.8);
+						}
 					}
 				});
 
@@ -509,34 +565,22 @@ export function initLaptop3D() {
 		}
 	});
 
-	// Handle window resize - scale canvas via CSS
+	// Resize the actual render buffer to fill the viewport — no fixed aspect, no CSS scaling.
 	function handleResize() {
-
-		renderer.setSize(baselineWidth, baselineHeight); // Fixed 16:9 size, not window size
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 		const currentWidth = window.innerWidth;
 		const currentHeight = window.innerHeight;
 
-		// Scale to fill viewport height — width follows the fixed 16:9 ratio, can overflow left/right.
-		const scale = currentHeight / baselineHeight;
-		const scaledWidth = baselineWidth * scale;
+		camera.aspect = currentWidth / currentHeight;
+		camera.updateProjectionMatrix();
 
-		// Centre horizontally.
-		const offsetX = (currentWidth - scaledWidth) / 2;
+		renderer.setSize(currentWidth, currentHeight);
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 
-		renderer.domElement.style.transform = `translateX(${offsetX}px) scale(${scale})`;
-		renderer.domElement.style.transformOrigin = 'top left';
-
-		console.log('📐 Window:', currentWidth + 'px', '| Canvas scale:', scale.toFixed(3));
-
-		// Single render
 		if (laptop && isVisible && isTabVisible) {
 			renderer.render(scene, camera);
 		}
 	}
 
 	window.addEventListener('resize', handleResize);
-
-	// Render at fixed baseline resolution, scaled via CSS — avoids full Retina GPU cost.
 	handleResize();
 }

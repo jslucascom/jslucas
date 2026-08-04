@@ -1,316 +1,130 @@
 /* FONTS */
-
-/* Editorial New  */
-@font-face {
-	font-family: 'Editorial New';
-	src: url('/jslucas/fonts/PPEditorialNewUltralight.woff2') format('woff2'),
-		url('/jslucas/fonts/PPEditorialNewUltralight.woff') format('woff');
-	font-weight: normal;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'Editorial New';
-	src: url('/jslucas/fonts/PPEditorialNewUltralightItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/PPEditorialNewUltralightItalic.woff') format('woff');
-	font-weight: 300;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
+// Instrument Serif is loaded via Google Fonts @import in style.scss, not self-hosted here.
+$otf-formats: ('woff2': 'woff2', 'otf': 'opentype');
 
 /* Melancoline */
-@font-face {
-	font-family: 'Melancoline';
-	src: url('/jslucas/fonts/Melancoline.woff2') format('woff2'),
-		url('/jslucas/fonts/Melancoline.woff') format('woff');
-	font-weight: normal;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-
-/* Orsay */
-@font-face {
-	font-family: 'Orsay';
-	src: url('/jslucas/fonts/Orsay.woff2') format('woff2'),
-		url('/jslucas/fonts/Orsay.woff') format('woff');
-	font-weight: normal;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
+@include font-face('Melancoline', 'Melancoline');
 
 /* RL Madena */
-@font-face {
-	font-family: 'RL Madena';
-	src: url('/jslucas/fonts/RL-Madena.woff2') format('woff2'),
-		url('/jslucas/fonts/RL-Madena.woff') format('woff');
-	font-weight: normal;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'RL Madena';
-	src: url('/jslucas/fonts/RL-Madena-Oblique.woff2') format('woff2'),
-		url('/jslucas/fonts/RL-Madena-Oblique.woff') format('woff');
-	font-weight: normal;
-	font-stretch: normal;
-	font-style: oblique;
-	font-display: swap;
+@include font-face('RL Madena', 'RL-Madena');
+@include font-face('RL Madena', 'RL-Madena-Oblique', normal, oblique);
+
+/* PP Agrandir */
+@include font-face('PP Agrandir', 'PPAgrandirWideBlackItalic', 900, italic, ('woff2': 'woff2', 'woff': 'woff', 'ttf': 'truetype'));
+
+/* ZT Nature: weight => (upright file, italic file) */
+$zt-nature-weights: (
+	100: ('ZTNature-Thin', 'ZTNature-ThinItalic'),
+	200: ('ZTNature-ExtraLight', 'ZTNature-ExtraLightItalic'),
+	300: ('ZTNature-Light', 'ZTNature-LightItalic'),
+	400: ('ZTNature-Regular', 'ZTNature-Italic'),
+	500: ('ZTNature-Medium', 'ZTNature-MediumItalic'),
+	600: ('ZTNature-SemiBold', 'ZTNature-SemiBoldItalic'),
+	700: ('ZTNature-Bold', 'ZTNature-BoldItalic'),
+	800: ('ZTNature-ExtraBold', 'ZTNature-ExtraBoldItalic'),
+	900: ('ZTNature-Black', 'ZTNature-BlackItalic')
+);
+
+@each $weight, $files in $zt-nature-weights {
+	@include font-face('ZT Nature', nth($files, 1), $weight, normal, $otf-formats);
+	@include font-face('ZT Nature', nth($files, 2), $weight, italic, $otf-formats);
 }
 
-/* ZT Nature */
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Thin.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Thin.otf') format('opentype');
-	font-weight: 100;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-ThinItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-ThinItalic.otf') format('opentype');
-	font-weight: 100;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-ExtraLight.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-ExtraLight.otf') format('opentype');
-	font-weight: 200;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-ExtraLightItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-ExtraLightItalic.otf') format('opentype');
-	font-weight: 200;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Light.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Light.otf') format('opentype');
-	font-weight: 300;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-LightItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-LightItalic.otf') format('opentype');
-	font-weight: 300;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Regular.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Regular.otf') format('opentype');
+// Opt-in utility for Instrument Serif; add .italic for the italic cut.
+.instrument-serif {
+	font-family: 'Instrument Serif', system-ui, serif;
 	font-weight: 400;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
+
+	&.italic {
+		font-style: italic;
+	}
 }
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Italic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Italic.otf') format('opentype');
-	font-weight: 400;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Medium.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Medium.otf') format('opentype');
-	font-weight: 500;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-MediumItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-MediumItalic.otf') format('opentype');
-	font-weight: 500;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-SemiBold.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-SemiBold.otf') format('opentype');
-	font-weight: 600;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-SemiBoldItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-SemiBoldItalic.otf') format('opentype');
-	font-weight: 600;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Bold.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Bold.otf') format('opentype');
-	font-weight: 700;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-BoldItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-BoldItalic.otf') format('opentype');
-	font-weight: 700;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-ExtraBold.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-ExtraBold.otf') format('opentype');
-	font-weight: 800;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-ExtraBoldItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-ExtraBoldItalic.otf') format('opentype');
-	font-weight: 800;
-	font-stretch: normal;
-	font-style: italic;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-Black.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-Black.otf') format('opentype');
+
+// Opt-in utility for PP Agrandir; only the Wide Black Italic cut is loaded.
+.pp-agrandir {
+	font-family: 'PP Agrandir', system-ui, sans-serif;
 	font-weight: 900;
-	font-stretch: normal;
-	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'ZT Nature';
-	src: url('/jslucas/fonts/ZTNature-BlackItalic.woff2') format('woff2'),
-		url('/jslucas/fonts/ZTNature-BlackItalic.otf') format('opentype');
-	font-weight: 900;
-	font-stretch: normal;
 	font-style: italic;
-	font-display: swap;
 }
 
 /* TYPOGRAPHY */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	font-family: 'ZT Nature', serif;
+h1, .h1,
+h2, .h2,
+h3, .h3,
+h4, .h4,
+h5, .h5,
+h6, .h6 {
+	font-family: 'ZT Nature', system-ui, sans-serif;
+	display: block;
+
+	em {
+		font-family: 'Instrument Serif', system-ui, serif;
+		font-weight: 400;
+
+		&.no-italic {
+			font-style: normal;
+		}
+	}
 }
 
 h1,
 .h1 {
-	// @include clamp-text(72, 80, 88);
-	font-size: vw(140) !important;
-	line-height: 1.15 !important;
-	letter-spacing: vw(-1);
+	text-transform: uppercase;
+	font-family: 'PP Agrandir', system-ui, sans-serif;
+	font-size: vw(155);
+	line-height: .9;
+	letter-spacing: vw(-2);
 
-	span {
-		font-family: 'RL Madena', serif;
+	em {
+		font-size: vw(178);
 	}
 }
 
 h2,
 .h2 {
-	@include clamp-text(48, 56, 64);
-	font-optical-sizing: auto;
-	line-height: 1.4 !important;
-	font-weight: 250;
-
-	span.sans {
-	@include clamp-text(40, 48, 56);
-		font-family: 'ZT Nature', serif;
-		display: block;
-		letter-spacing: -1.5px;
-	}
-
-	span.serif {
-		font-family: 'RL Madena', serif;
-		display: block;
-		letter-spacing: -1px;
-	}
+	// @include clamp-text(48, 56, 64);
+	font-size: vw(28);
+	line-height: 1.4;
+	font-weight: 600;
+	letter-spacing: vw(-.5);
 }
 
 h3,
 .h3 {
-	// @include clamp-text(72, 80, 88);
-	font-size: vw(21) !important;
-	line-height: 1 !important;
-	letter-spacing: vw(-.5);
-	font-weight:600;
+	font-size: vw(22);
+	line-height: 1.4;
+	font-weight: 700;
+}
+
+h4,
+.h4 {
+	font-size: vw(20);
+	line-height: 1.4;
+	font-weight: 700;
+}
+
+h5,
+.h5 {
+	font-size: vw(18);
+	line-height: 1.4;
+	font-weight: 600;
 }
 
 p, .p {
-	@include clamp-text(16, 18, 40);
-	line-height: .64 !important;
+	font-family: 'RL Madena', system-ui, serif;
+	// @include clamp-text(16, 20, 40);
+	font-size: vw(18);
+	line-height: 1.4;
+
+	&.smaller {
+		// @include clamp-text(12, 16, 20);
+		font-size: vw(16);
+	}
 
 	&.bigger {
-		@include clamp-text(20, 24, 48);
+		// @include clamp-text(20, 22, 48);
+		font-size: vw(20);
 	}
-
-	&.serif {
-		font-family: 'RL Madena', serif;
-	}
-}
-
-.p-sm {
-	@include clamp-text(10, 14, 18);
-}
-
-.p-md {
-	@include clamp-text(12, 16, 20);
-}
-
-.p-lg {
-	@include clamp-text(16, 20, 24);
-}
-
-.p-xl {
-	@include clamp-text(24, 28, 32);
-}
-
-i,
-em {
-	font-family: 'RL Madena', serif;
-	display: inline-flex !important;
 }
 
 b,
@@ -320,7 +134,7 @@ strong {
 
 a.skip-link:active,
 a.skip-link:focus {
-    position: absolute !important;
+    position: absolute;
     width: auto;
     height: auto;
     overflow: visible;

@@ -1,75 +1,93 @@
 ---
 import SvgSpinningText from "./svg-spinning-text.astro";
+import Dock from "../components/dock.astro";
+import SvgSpinningTextV2 from "./svg-spinning-text-v2.astro";
 import SvgFilter from "./svg-filter.astro";
 
 export interface Props {
-CustomClass?: string;
+	CustomClass?: string;
 }
-const { CustomClass = "section section-intro sticky-container" } = Astro.props;
+const { CustomClass = "section section-intro" } = Astro.props;
 ---
 
 <section class={CustomClass} id="intro" data-section="intro">
-	<div class="container-fluid justify-content-center align-content-center sticky-inner">
-		<div class="row position-relative">
-			<img src="/jslucas/images/hire-a.svg" alt="starburst" class="burst" />
-			<h1 text-split letters-slide-up trigger-container class="text-center" id="h1" class="h1 mt-3 mb-5">
-				Product <span>Designer</span>
-				<br /><em>who</em> codes!
-			</h1>
-			<div class="spinning-text-container">
-				<SvgSpinningText />
-				<SvgFilter shape="circle" />
+	<div class="container-fluid">
+		<div class="row screen-container">
+			<div class="screen-inner">
+				<h1
+					split-text
+					lines-skew-up
+					trigger-container
+					class="h1 no-split mb-2 text-center"
+					id="h1"
+				>
+					<em>Product&nbsp;&nbsp;Designer</em>
+					<br />who codes!
+				</h1>
+				<h2
+					split-text
+					lines-skew-up
+					trigger-container
+					class="h5 no-split text-center"
+				>
+					(Spoiler alert: that's me!)
+				</h2>
 			</div>
+			<SvgSpinningText />
 		</div>
-		<div data-intro-columns class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 py-5" id="usp">
-			<div class="col d-flex align-items-start gap-3">
-				<div class="icon-bullet pink mt-1"></div>
+		<ul
+			data-intro-columns
+			class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 list-group list-group-horizontal no-split"
+			id="usp"
+		>
+			<li class="col align-items-start pl-3">
 				<div>
-					<h3 text-split letters-slide-up class="mb-2 fs-4">
+					<h3 split-text lines-skew-up class="no-split">
 						User Experience
 					</h3>
-					<p text-split letters-slide-up class="serif">
-						Making user-informed decisions that lead to better questions
-						and better outcomes.
+					<p split-text lines-skew-up class="smaller no-split">
+						I make user-informed decisions<br />
+						that solve real problems and<br />
+						deliver better outcomes.
 					</p>
 				</div>
-			</div>
-			<div class="col d-flex align-items-start gap-3">
-				<div class="icon-bullet blue mt-1"></div>
+			</li>
+			<li class="col align-items-start pl-3">
 				<div>
-					<h3 text-split letters-slide-up class="mb-2 fs-4">
-						Design Systems
-					</h3>
-					<p text-split letters-slide-up class="serif">
-						Building robust, scalable design foundations that enable
-						teams to move faster.
-					</p>
-				</div>
-			</div>
-			<div class="col d-flex align-items-start gap-3">
-				<div class="icon-bullet orange mt-1"></div>
-				<div>
-					<h3 text-split letters-slide-up class="mb-2 fs-4">
+					<h3 split-text lines-skew-up class="no-split">
 						User Interface
 					</h3>
-					<p text-split letters-slide-up class="serif">
-						Crafting polished, engaging interfaces without sacrificing
-						clarity or accessibility.
+					<p split-text lines-skew-up class="smaller no-split">
+						I craft polished, accessible<br />
+						interfaces that balance usability<br />
+						with visual quality.
 					</p>
 				</div>
-			</div>
-			<div class="col d-flex align-items-start gap-3">
-				<div class="icon-bullet green mt-1"></div>
+			</li>
+			<li class="col align-items-start pl-3">
 				<div>
-					<h3 text-split letters-slide-up class="mb-2 fs-4">
+					<h3 split-text lines-skew-up class="no-split">
+						Design Systems
+					</h3>
+					<p split-text lines-skew-up class="smaller no-split">
+						I build robust, scalable design<br />
+						systems that help teams move<br />
+						faster and stay consistent.
+					</p>
+				</div>
+			</li>
+			<li class="col align-items-start pl-3">
+				<div>
+					<h3 split-text lines-skew-up class="no-split">
 						Front-end Development
 					</h3>
-					<p text-split letters-slide-up class="serif">
-						Bridging design and engineering from concept to code,
-						ensuring a cleaner, more seamless handover.
+					<p split-text lines-skew-up class="smaller no-split">
+						I write production-ready front-<br />
+						end code that turns designs into<br />
+						polished, functional products.
 					</p>
 				</div>
-			</div>
-		</div>
+			</li>
+		</ul>
 	</div>
 </section>
