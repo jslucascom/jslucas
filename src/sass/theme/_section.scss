@@ -75,24 +75,20 @@ section {
 			}
 		}
 
-		#simple-solution {
-			overflow: hidden;
-			position: absolute;
-			top: 50vh;
-			left: 0;
-			width: 100vw;
-			height: 50vh;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-		}
-
 		#laptop {
 			position: absolute;
 			top: 0;
 			left: 0;
 			width: 100vw;
 			height: 100vh;
+		}
+
+		#simple-solution {
+			position: absolute;
+			bottom: vw(96);
+			left: 50%;
+			transform: translateX(-50%);
+			z-index: 200;
 		}
 	}
 

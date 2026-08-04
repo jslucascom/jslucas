@@ -101,11 +101,20 @@ let spinDurationMs = 2000; // fallback only
 
 let lastFrameTime = null; // for computing dt; reset on render-loop restart to avoid a big first-frame jump
 
-// Floating-only frames (no spin in progress) are throttled well below display refresh.
-// The bob is slow and subtle, so this is invisible but cuts idle GPU work a lot.
+// Floating-only frames (no scroll input arriving) are throttled well below display
+// refresh — the bob is slow and subtle, so this is invisible but cuts idle GPU work a lot.
 const FLOAT_FPS = 24;
 const FLOAT_FRAME_MS = 1000 / FLOAT_FPS;
 let lastFloatRenderTime = 0;
+
+// setLaptopSpinProgress jumps spinProgress/spinTarget together each call, so scroll
+// scrubbing never trips the spinProgress!==spinTarget check — track real input recency instead.
+let lastSpinInputTime = 0;
+const SCRUB_IDLE_MS = 200; // no throttling until this long after the last scroll update
+
+// Keeps rendering briefly once fully open, rather than cutting off the instant progress hits 1.
+let spinCompleteAt = null;
+const SPIN_COMPLETE_GRACE_MS = 500;
 
 // Lid hinge rotates purely around local axis (-1, 0, 0), matching the GLB's baked clip.
 const LID_HINGE_AXIS = new THREE.Vector3(-1, 0, 0);
@@ -155,8 +164,8 @@ function addLidStickers() {
 // the lid node. Positions/sizes measured directly from the GLB's own mesh
 // bounding boxes (screen = "Object_7", camera light = "Object_12"), so they
 // track exactly regardless of hinge angle.
-// depthTest is off and renderOrder set high — sidesteps having to work out
-// which way the interior face normal points; they simply always draw on top.
+// depthTest is on so the lid's own solid mesh correctly hides these when the
+// screen is facing away from the camera (closed/back view) — see fix below.
 // ============================================
 const SCREEN_SIZE = { width: 1.0433, height: 0.6544 };
 const SCREEN_CENTER = { x: 0.0004, y: 0.0104, z: 0.3859 };
@@ -167,9 +176,14 @@ const gradientTexture = new THREE.TextureLoader().load('/jslucas/images/screen-g
 const cameraCoverTexture = new THREE.TextureLoader().load('/jslucas/images/camera-cover.svg');
 
 function addScreenOverlays() {
+	// polygonOffset nudges these in front of the coincident screen mesh — same fix as
+	// "Object_4" below, needed now depthTest is on (avoids both z-fighting and lid bleed-through).
 	const gradient = new THREE.Mesh(
 		new THREE.PlaneGeometry(SCREEN_SIZE.width, SCREEN_SIZE.height),
-		new THREE.MeshBasicMaterial({ map: gradientTexture, transparent: true, depthTest: false, side: THREE.DoubleSide })
+		new THREE.MeshBasicMaterial({
+			map: gradientTexture, transparent: true, side: THREE.DoubleSide,
+			polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8
+		})
 	);
 	gradient.position.set(SCREEN_CENTER.x, SCREEN_CENTER.y, SCREEN_CENTER.z);
 	gradient.rotation.x = Math.PI / 2;
@@ -178,7 +192,10 @@ function addScreenOverlays() {
 
 	const cameraCover = new THREE.Mesh(
 		new THREE.PlaneGeometry(CAMERA_COVER_SIZE, CAMERA_COVER_SIZE),
-		new THREE.MeshBasicMaterial({ map: cameraCoverTexture, transparent: true, depthTest: false, side: THREE.DoubleSide })
+		new THREE.MeshBasicMaterial({
+			map: cameraCoverTexture, transparent: true, side: THREE.DoubleSide,
+			polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8
+		})
 	);
 	cameraCover.position.set(CAMERA_COVER_CENTER.x, CAMERA_COVER_CENTER.y, CAMERA_COVER_CENTER.z);
 	cameraCover.rotation.x = Math.PI / 2;
@@ -200,14 +217,19 @@ export function setLaptopSpinTarget(target, durationMs) {
 	if (!initialized) return;
 	if (typeof durationMs === 'number') spinDurationMs = durationMs;
 	spinTarget = target;
+	lastSpinInputTime = performance.now();
 	startRenderLoop();
 }
 
 // Jumps spinProgress straight to a scroll-driven value (0–1) — no ramp, so it can't lag behind scrub input.
 export function setLaptopSpinProgress(progress) {
 	if (!initialized) return;
+	// scroll-controls.js keeps calling this at progress===1 for the rest of the hero's pinned
+	// range (the grow stage, past SPIN_END) — only treat it as "still spinning" if it actually moved.
+	const stillMoving = progress !== spinProgress;
 	spinProgress = progress;
 	spinTarget = progress;
+	if (stillMoving) lastSpinInputTime = performance.now();
 	startRenderLoop();
 }
 
@@ -215,12 +237,12 @@ export function setLaptopSpinProgress(progress) {
 // RENDER LOOP — only runs when needed
 // ============================================
 function shouldRender() {
-	// Floating fades to zero contribution once fully open (spinProgress 1), so
-	// there's nothing left to render for it past that point — stop rather than idle forever.
-	return isVisible && isTabVisible && laptop && (
-		spinProgress !== spinTarget ||
-		(animationControls.floatingEnabled && spinProgress < 1)
-	);
+	if (!isVisible || !isTabVisible || !laptop) return false;
+	if (spinProgress !== spinTarget) return true; // eased setLaptopSpinTarget() path still moving
+	if (performance.now() - lastSpinInputTime < SCRUB_IDLE_MS) return true; // scroll input still arriving
+	if (spinProgress < 1) return animationControls.floatingEnabled; // idle pre-open — floating bob only
+	// Fully open and idle — keep rendering briefly past completion, then stop.
+	return spinCompleteAt !== null && performance.now() - spinCompleteAt < SPIN_COMPLETE_GRACE_MS;
 }
 
 function startRenderLoop() {
@@ -310,9 +332,17 @@ function animate() {
 
 	animationFrameId = requestAnimationFrame(animate);
 
-	// While only floating (no active spin), skip frames to cap at FLOAT_FPS instead of display refresh.
-	if (spinProgress === spinTarget) {
-		const now = performance.now();
+	// Mark the moment the spin first reaches fully open, so the grace period above has a start time.
+	if (spinProgress >= 1) {
+		if (spinCompleteAt === null) spinCompleteAt = performance.now();
+	} else {
+		spinCompleteAt = null;
+	}
+
+	// Only throttle once scroll input has genuinely stopped — never during an active scrub,
+	// even though setLaptopSpinProgress() sets spinProgress === spinTarget on every call.
+	const now = performance.now();
+	if (now - lastSpinInputTime >= SCRUB_IDLE_MS) {
 		if (now - lastFloatRenderTime < FLOAT_FRAME_MS) return;
 		lastFloatRenderTime = now;
 	}

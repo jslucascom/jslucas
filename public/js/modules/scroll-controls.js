@@ -75,7 +75,43 @@ function initHeroReveal() {
 	// ease: "none" throughout — the scrub supplies the smoothing, in both directions, for free.
 	if (h1) tl.fromTo(h1, { "--burst-angle": "20deg", "--burst-amount": 0, "--burst-y": "-10vw" }, { "--burst-angle": "0deg", "--burst-amount": 1, "--burst-y": "-17vw", ease: "none", duration: H1_DURATION }, H1_START);
 	if (laptopInner) tl.fromTo(laptopInner, { scale: 1 }, { scale: 2.2, ease: "none", duration: 1 - SPIN_END }, SPIN_END);
-	if (screenInner) tl.fromTo(screenInner, { scale: .5, y: 120 }, { scale: 1, y: 0, ease: "none", duration: GROW_DURATION }, SPIN_END);
+	if (screenInner) tl.fromTo(screenInner, { scale: .4, y: 120 }, { scale: 1, y: 0, ease: "none", duration: GROW_DURATION }, SPIN_END);
+}
+
+// ─── "Simple solution" anchor scroll ───────────────────────────────────
+// Native scroll-behavior:smooth measured ~1512px/s here — half that, per Jason's request.
+const SIMPLE_SOLUTION_SCROLL_SPEED = 756; // px/sec
+
+function initSimpleSolutionScroll() {
+	const link = document.querySelector("#simple-solution");
+	const target = link && document.querySelector(link.getAttribute("href"));
+	if (!link || !target) return;
+
+	link.addEventListener("click", (e) => {
+		e.preventDefault();
+		const startY = window.scrollY;
+		// #intro sits at scrollY 0 in the DOM (per _section.scss) — its real target comes from
+		// scroll-margin-top (-200vh, offsetting for the pinned hero), so factor that in by hand.
+		const scrollMarginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+		const destY = target.getBoundingClientRect().top + startY - scrollMarginTop;
+
+		// Passing behavior:"auto" per-call wasn't enough — Chrome still smooths a rapid run of small
+		// scrollTo() calls against the root's CSS scroll-behavior, causing a stall-then-snap. Turn it
+		// off at the source for the duration of this tween instead.
+		const root = document.documentElement;
+		const prevScrollBehavior = root.style.scrollBehavior;
+		root.style.scrollBehavior = "auto";
+
+		const distance = Math.abs(destY - startY);
+		const proxy = { y: startY };
+		gsap.to(proxy, {
+			y: destY,
+			duration: Math.max(distance / SIMPLE_SOLUTION_SCROLL_SPEED, 0.3),
+			ease: "power1.inOut",
+			onUpdate: () => window.scrollTo(0, proxy.y),
+			onComplete: () => { root.style.scrollBehavior = prevScrollBehavior; }
+		});
+	});
 }
 
 // Entry point — call once on DOMContentLoaded.
@@ -89,4 +125,5 @@ export function initScrollControls() {
 	initTextSplit();
 	initHeroReveal();
 	initDock();
+	initSimpleSolutionScroll();
 }
