@@ -44,7 +44,6 @@ function initHeroReveal() {
 	const main = document.querySelector("#main");
 	const screenInner = document.querySelector("#intro .screen-inner");
 	const laptopInner = document.querySelector("#laptop-3d-canvas-inner");
-	const splitTween = getSplitTween(h1);
 	if (!hero) return;
 
 	const SPIN_END = 0.5; // spin owns the first half of #hero's scrub span
@@ -62,7 +61,9 @@ function initHeroReveal() {
 			scrub: 1,
 			onUpdate(self) {
 				setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
-				splitTween?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
+				// looked up fresh each time, not captured once — SplitText's onSplit can resolve
+				// asynchronously (font loading), so an early capture can permanently miss the tween.
+				getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
 
 				const isActive = self.progress >= 1;
 				main?.classList.toggle("active", isActive);

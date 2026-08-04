@@ -203,9 +203,10 @@ function addScreenOverlays() {
 	lidNode.add(cameraCover);
 }
 
-// Equivalent to cubic-bezier(0.64, 0, 0.78, 0) — slow start, hard finish.
-function easeInQuint(t) {
-	return t ** 5;
+// Gentle at both ends, steady through the middle — quintic in either direction crammed
+// nearly all the motion into one end of the spin's scroll range and felt like a sudden flick.
+function easeInOutCubic(t) {
+	return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 // ============================================
@@ -276,7 +277,7 @@ function updateLaptopTransform() {
 			: Math.max(spinProgress - step, spinTarget);
 	}
 
-	const easedProgress = easeInQuint(spinProgress);
+	const easedProgress = easeInOutCubic(spinProgress);
 
 	laptop.rotation.y = animationControls.startRotationY -
 		(easedProgress * (animationControls.startRotationY - animationControls.endRotationY));
