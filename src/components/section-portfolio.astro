@@ -4,20 +4,177 @@ import SvgFilter from "./svg-filter.astro";
 export interface Props {
 	CustomClass?: string;
 }
-const { CustomClass = "section section-portfolio" } = Astro.props;
+const { CustomClass = "section section-portfolio sticky-container dark" } =
+	Astro.props;
 ---
 
-<section class={CustomClass} id="portfolio" data-section="portfolio">
-	<div class="container-fluid justify-content-start align-content-center">
-		<div class="row">
-			<div class="col">
-				<img src="images/jslucas-logo-dark-ellipse-metal.png" alt="" />
+<section
+	class={CustomClass}
+	id="portfolio"
+	data-section="portfolio"
+	data-horizontal-scroll
+>
+	<div
+		class="container-fluid sticky-inner"
+	>
+		<div class="row horizontal-scroll">
+			<h2 split-text letters-slide-up class="h2 mb-0 mt-3">Selec<i>ted work</i></h2>
+
+			<div class="skills">
+				<h3 class="h3 mb-0">Browse by skill:</h3>
+				<label class="tag-button" for="all">
+					<input type="radio" name="skill-filter" id="all" /> All
+				</label>
+				<label class="tag-button" for="ux-ui">
+					<input type="radio" name="skill-filter" id="ux-ui" class="tag-filter" /> UX / UI Design
+				</label>
+				<label class="tag-button" for="des-sys">
+					<input type="radio" name="skill-filter" id="des-sys" class="tag-filter" /> Design Systems
+				</label>
+				<label class="tag-button" for="front-end">
+					<input type="radio" name="skill-filter" id="front-end" class="tag-filter" /> Front-end Development
+				</label>
+				<label class="tag-button" for="branding">
+					<input type="radio" name="skill-filter" id="branding" class="tag-filter" /> Branding
+				</label>
 			</div>
-			<div class="col">
-				<p>For twelve years I've built a career on bridging the gap between design and development, and friends, I’ve seen it all*.</p>
-				<p>My work spans the full product lifecycle, from concept to code, shaping an approach where design decisions are grounded in logic and technical risks are spotted early. The result is an end-to-end service that is technically informed, faster to ship and—most importantly—better for the end user.</p>
-				<p>* Heavy use of hyperbole. I’m only one man.</p>
+			<div class="horizontal-scroll__track">
+				<a class="gallery-card is-visible ux-ui des-sys" href="/jslucas/work/fiskars/">
+					<div class="gallery-card__media thumb-bg--green">
+						<img src="images/portfolio/fiskars/fiskars-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">Fisk</span>ars Gr<span class="serif">oup</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui des-sys front-end" href="#">
+					<div class="gallery-card__media thumb-bg--blue">
+						<img src="images/portfolio/primark/primark-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0">Pri<span class="serif">mark</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+							<li class="tag-front-end"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui des-sys front-end" href="/jslucas/work/learn-win/">
+					<div class="gallery-card__media thumb-bg--salmon">
+						<img src="images/portfolio/learn-win/learn-win-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">Lea</span>rn &amp; Win <span class="serif">Tok</span>en Sy<span class="serif">stem</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+							<li class="tag-front-end"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui des-sys branding" href="#">
+					<div class="gallery-card__media thumb-bg--pink">
+						<img src="images/portfolio/pfizer/pfizer-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0">Pfi<span class="serif">zer</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+							<li class="tag-branding"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui des-sys front-end branding" href="#">
+					<div class="gallery-card__media thumb-bg--sandstone">
+						<img src="images/portfolio/comma-thread/comma-thread-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">Co</span>mma <span class="serif">and </span>Thr<span class="serif">ead</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+							<li class="tag-front-end"></li>
+							<li class="tag-branding"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui des-sys front-end" href="#">
+					<div class="gallery-card__media thumb-bg--yellow">
+						<img src="images/portfolio/86talent/86talent-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">86Ta</span>lent</h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-des-sys"></li>
+							<li class="tag-front-end"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui front-end branding" href="#">
+					<div class="gallery-card__media thumb-bg--purple">
+						<img src="images/portfolio/currys/currys-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0">Cu<span class="serif">rrys</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-front-end"></li>
+							<li class="tag-branding"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible ux-ui front-end" href="#">
+					<div class="gallery-card__media thumb-bg--orange">
+						<img src="images/portfolio/sainsburys-energy/sainsburys-energy-thumbnail.webp" alt=""/>
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">Sai</span>nsbu<span class="serif">ry's</span> Ene<span class="serif">rgy</span></h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-ux-ui"></li>
+							<li class="tag-front-end"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible branding" href="#">
+					<div class="gallery-card__media thumb-bg--rose">
+						<img src="images/portfolio/east-london-pride/east-london-pride-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0"><span class="serif">Ea</span>st <span class="serif">Lo</span>ndon <span class="serif">Pri</span>de</h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-branding"></li>
+						</ul>
+					</div>
+				</a>
+				<a class="gallery-card is-visible branding" href="#">
+					<div class="gallery-card__media thumb-bg--pink">
+						<img src="images/portfolio/pop-waves/pop-waves-thumbnail.webp" alt="" />
+					</div>
+					<div class="gallery-card__meta">
+						<h4 class="h4 mb-0">Po<span class="serif">p Wave</span>s</h4>
+						<ul class="gallery-card__tags">
+							<li class="tag-branding"></li>
+						</ul>
+					</div>
+				</a>
 			</div>
 		</div>
 	</div>
+
+	<script type="module" is:inline>
+		import { initTagFilter } from "/jslucas/js/modules/tag-filter.js";
+
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", initTagFilter);
+		} else {
+			initTagFilter();
+		}
+	</script>
 </section>

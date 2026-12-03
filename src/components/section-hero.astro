@@ -1,6 +1,6 @@
 ---
-import JSIntroHeading from "./js-intro-heading.astro";
-import JsLaptop3D from "./js-laptop-3d.astro";
+import JSHeroHeading from "./js-hero-heading.astro";
+import JSLaptop3D from "./js-laptop-3d.astro";
 
 export interface Props {
 	customClass?: string;
@@ -8,10 +8,28 @@ export interface Props {
 const { customClass = "section section-hero sticky-container" } = Astro.props;
 ---
 
+<!-- <div class="scroll-position"></div> -->
 <section class={`${customClass}`} id="hero">
-	<div class="sticky-inner">
-		<JSIntroHeading />
-		<JsLaptop3D />
-		<a href="#intro" class="btn btn--glow btn--lg" id="simple-solution">My solution is simple</a>
+	<div class="sticky-inner container-fluid justify-content-between">
+		<div class="row">
+			<div class="col">
+				<img src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="" width="64" />
+			</div>
+		</div>
+		<div class="row">
+			<div class="col">
+				<JSHeroHeading />
+				<JSLaptop3D />
+			</div>
+		</div>
+		<div class="row">
+			<div class="col text-center">
+				<div class="mag-zone">
+					<a href="#intro" class="mag-btn" id="simple-solution">
+						<span class="mag-btn__label">My solution is simple</span>
+					</a>
+				</div>
+			</div>
+		</div>
 	</div>
 </section>

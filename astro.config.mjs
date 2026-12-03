@@ -1,19 +1,31 @@
 import { defineConfig } from 'astro/config';
+import comments from './integrations/comments/index.mjs';
 
 export default defineConfig({
   // Served as a GitHub Pages project site at jslucascom.github.io/jslucas/.
   // If this ever moves to a custom domain or a github.io root repo, change
   // `base` back to '/' and revert the matching hardcoded "/jslucas/" asset
-  // paths in layout.astro, js-laptop-3d.astro, js-intro-heading.astro,
-  // svg-logo.astro, section-intro.astro and intro-heading.js.
+  // paths in layout.astro, js-laptop-3d.astro, js-hero-heading.astro,
+  // svg-logo.astro, section-intro.astro and hero-heading.js.
   site: 'https://jslucascom.github.io',
   base: '/jslucas/',
   output: 'static',
+  // Dev-only comment mode (click anything to pin a note); notes go to comments/comments.json
+  integrations: [await comments()],
+  // Prefetch internal pages on link hover so navigation feels instant
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   server: {
     open: true,
+    // Expose dev server on the local network (test on a phone via the printed Network URL)
+    host: true,
   },
   vite: {
     css: {
+      // Dev only: lets DevTools show the .scss file/line for each rule instead of the page URL
+      devSourcemap: true,
       preprocessorOptions: {
         scss: {
           // Use Dart Sass's modern API (silences the "legacy JS API" deprecation warning)

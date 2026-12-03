@@ -1,0 +1,51 @@
+---
+export interface Props {
+	CustomClass?: string;
+}
+const { CustomClass = "section section-about" } = Astro.props;
+---
+
+<section class={CustomClass} id="about" data-section="about">
+	<div class="container-fluid d-flex flex-column gap-5">
+		<div class="row">
+			<h2 split-text letters-slide-up class="h2">Thou<i>ghtful</i> des<i>ign</i> <i>deci</i>sions,
+			<br />from <i>disco</i>very to depl<i>oyment.</i> </h2>
+		</div>
+		<ul data-intro-columns class="row row-cols-2 row-cols-md-4 list-group list-group-horizontal" id="usp">
+			<li class="col align-items-start pl-3">
+				<h3 split-text lines-skew-up class="h3">User Experience</h3>
+				<p split-text lines-skew-up class="mb-0">
+					I make user-informed decisions<br />
+					that solve real problems and<br />
+					deliver quantitive outcomes.
+				</p>
+			</li>
+			<li class="col align-items-start pl-3">
+				<h3 split-text lines-skew-up class="h3">User Interface</h3>
+				<p split-text lines-skew-up class="mb-0">
+					I craft polished, accessible<br />
+					interfaces that balance usability<br />
+					with quality engagement.
+				</p>
+			</li>
+			<li class="col align-items-start pl-3">
+				<h3 split-text lines-skew-up class="h3">Design Systems</h3>
+				<p split-text lines-skew-up class="mb-0">
+					I build robust, scalable design<br />
+					systems that help teams move<br />
+					faster and stay consistent.
+				</p>
+			</li>
+			<li class="col align-items-start pl-3">
+				<h3 split-text lines-skew-up class="h3">
+					Front-end Development
+				</h3>
+				<p split-text lines-skew-up class="mb-0">
+					I write production-ready front-<br />
+					end code that turns concepts into<br />
+					efficient, functional products.
+				</p>
+			</li>
+		</ul>
+	</div>
+</section>

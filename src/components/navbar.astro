@@ -1,0 +1,61 @@
+---
+import SvgFilter from "./svg-filter.astro";
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="header container-fluid">
+	<div class="row">
+		<div class="col">
+			<!-- <a class="cs-back" href={base}>
+				<span class="cs-back__icon" aria-hidden="true">
+					↙
+				</span>
+				<span class="cs-back__text">Back to homepage</span>
+			</a> -->
+		</div>
+		<div class="col d-flex justify-content-center">
+			<a href={base} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
+				<span class="site-logo svg-ellipse" aria-hidden="true">
+					<img
+						src={`${base}images/logo/jslucas-logo-dark-oval-flat-no-border.svg`}
+						alt="Jslucas"
+					/>
+					<!-- Light copy of the logo, shown only where a .dark section sits behind it (header-invert.js) -->
+					<span class="site-logo__light" data-invert></span>
+				</span>
+				<SvgFilter shape="ellipse" />
+			</a>
+		</div>
+		<div class="col d-flex justify-content-end">
+			<nav id="nav">
+				<ul class="nav">
+					<!-- <li class="nav-item">
+						<a class="nav-link active" aria-current="page" href="#">
+							Intro
+						</a>
+					</li> -->
+					<li class="nav-item">
+						<a class="nav-link" href="#portfolio" data-invert>
+							Work
+						</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" href="#" data-invert>
+							Values
+						</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link cta cta--front-end" href="#contact" data-scroll="jump" data-invert>
+							Let’s talk
+						</a>
+					</li>
+				</ul>
+			</nav>
+		</div>
+	</div>
+</header>
+
+<script type="module" is:inline>
+	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";
+	initHeaderInvert();
+</script>

@@ -1,0 +1,374 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/learn-win/${file}`;
+
+const email = `${base}#contact`; // homepage contact form, keeps the address out of the HTML
+
+const overview = [
+	{ label: "Role", text: "Lead Product Designer" },
+	{ label: "Scope", text: "Platform UX and multi-brand design system" },
+	{ label: "Tools", text: "Figma, Figma Variables, Atomic Design" },
+	{
+		label: "Skills",
+		skills: [
+			{ label: "UX / UI Design", tag: "ux-ui" },
+			{ label: "Design Systems", tag: "des-sys" },
+		],
+	},
+];
+
+
+const story = [
+	{
+		n: "02.",
+		label: "The challenge",
+		title: "Learning that had to fit between customers",
+		body: "Colleagues learn on their phones in short bursts, between customers or on breaks. Earlier campaigns started strongly, then lost people week on week: awkward registration, unclear progress, and no clear home for the next module. The platform had to be quick to enter and worth their time.",
+	},
+	{
+		n: "03.",
+		label: "The tension",
+		title: "One home, several brands",
+		body: "Each brand manager needed their brand shown accurately, while colleagues needed to feel they were in one place. A single look would flatten the brands. Separate builds would repeat the work for every campaign, with brand identities still being finalised as the system took shape.",
+	},
+	{
+		n: "04.",
+		label: "The solution",
+		title: "A tokenised system with brands as modes",
+		body: "I led the UX from sitemap and user flows to wireframes and high-fidelity screens, and built the design system on atomic design. Brand colour and imagery live in one set of Figma variables, so a campaign switches brand by changing a mode, not by redrawing screens.",
+	},
+];
+
+const decisions = [
+	{
+		title: "Brands as modes, not as files",
+		body: "All brands live in one Figma file as modes of a single variable collection. Switching a screen from one brand to another is a dropdown on the top-level frame, so there are no separate brand libraries to keep in step.",
+	},
+	{
+		title: "A flat colour scale before semantic tokens",
+		body: "Each brand gets one primary scale, from 100 to 700, built in OKLCH so the steps feel even. I held back a semantic layer until light and dark modes were a real requirement, so names don't break when a colour is reused.",
+	},
+	{
+		title: "Brand imagery by instance swap",
+		body: "Variables can't switch components, so each card exposes an instance swap property for its brand's image bank. Imagery changes per brand without detaching anything.",
+	},
+	{
+		title: "Automation over manual entry",
+		body: "Tokens go into Figma by import, never by hand. I export the live collection first, capture its current mode IDs, inject each brand's values and re-import, which keeps colours consistent and removes typing errors.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "Designing the system before the brands existed",
+		body: [
+			"Brand identities were still being approved while the system was being built, and the campaign content was out of our hands. I kept colour tokens as a simple scale per brand, so a late identity meant swapping values rather than renaming or rebuilding. Since we couldn't control the content, I shaped how it was presented: short, scannable modules instead of walls of text.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "Two campaigns, one system",
+		body: [
+			"I delivered the sitemap, user flows and modular framework, then wireframes and high-fidelity designs for registration, dashboard, campaign module and quiz. Two campaign hubs, with five modules each and a shared quiz interface, were then designed on the same components.",
+			"The build team got a tokenised system rather than one-off screens. Adding a campaign now means choosing a brand mode and dropping in content.",
+		],
+	},
+];
+
+// Placeholder link until that case study exists.
+const pager = [
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Fiskars Group",
+		href: `${base}work/fiskars/`,
+		thumb: `${base}images/portfolio/fiskars/fiskars-thumbnail.webp`,
+		thumbBg: "green",
+		tags: ["ux-ui", "des-sys"],
+	},
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Primark",
+		href: `${base}#portfolio`,
+		thumb: `${base}images/portfolio/primark/primark-thumbnail.webp`,
+		thumbBg: "blue",
+		tags: ["ux-ui", "des-sys", "front-end"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="Learn & Win | Case study | Jason Lucas"
+	description="One learning platform, four appliance brands, each keeping its own voice. A case study by Jason Lucas."
+>
+	<div class="cs-page">
+		<header class="cs-hero cs-hero--glow">
+			<div class="container cs-hero__bar">
+				<a class="cs-back" href={base}>
+					<span class="cs-back__icon" aria-hidden="true">↙</span>
+					<span class="cs-back__text">Back to homepage</span>
+				</a>
+
+				<a class="cs-logo" href={base} aria-label="Jason Lucas, homepage">
+					<img
+						src={`${base}images/logo/jslucas-logo-light-oval-flat.svg`}
+						alt="Jslucas"
+						width="134"
+						height="40"
+					/>
+				</a>
+
+				<div class="cs-actions">
+					<a class="cs-talk" href={email}>
+						<span class="cs-talk__dot" aria-hidden="true"></span>
+						let’s talk
+					</a>
+					<a class="cs-icon-btn" href={email} aria-label="Contact Jason">
+						<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+							<circle cx="8" cy="8" r="2.6" />
+							<path d="M10.6 8v1.1a1.7 1.7 0 0 0 3.4 0V8a6 6 0 1 0-2.4 4.8" stroke-linecap="round" />
+						</svg>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("learn-win-mobile-registration-phone.webp")}
+				alt="Learn & Win mobile registration screen on an angled phone, with a four-step progress indicator and email and country fields"
+				width="380"
+				height="500"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("learn-win-mobile-dashboard-phone.webp")}
+				alt="Learn & Win mobile dashboard on an angled phone, showing a welcome message, module progress and score tiles"
+				width="308"
+				height="450"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-4 cs-inset-start">
+							<h1 id="cs-title" class="cs-title">Learn &amp; Win Token System</h1>
+							<p class="cs-lead">
+								One learning platform, four appliance brands, each keeping its own voice.
+							</p>
+							<p class="cs-body">
+								I led the UX and UI design of Learn &amp; Win, a mobile-first learning platform for
+								retail colleagues, and built it on a tokenised, multi-brand design system so each
+								campaign takes on its brand without being rebuilt.
+							</p>
+						</div>
+
+						<div class="col-lg-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="cs-overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`cs-dot cs-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("learn-win-platform-desktop-dashboard-screens.webp")}
+						alt="Learn & Win desktop dashboard in a dark theme with a welcome message, progress tiles and campaign cards, beside a purple brand module page"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-context">
+					<h2 id="cs-context" class="cs-overline cs-panel__head">
+						<span class="cs-accent">01.</span>
+						<span class="cs-overline__italic">Context</span>
+					</h2>
+
+					<div class="cs-panel__intro">
+						<h3 class="cs-h5">One platform to replace a patchwork of campaign sites</h3>
+						<p class="cs-body cs-body--sm">
+							A major European appliance group trains retail colleagues through weekly learning
+							campaigns, each ending in a short quiz and a prize draw. Every campaign had been built
+							as its own site. The group wanted one always-on platform that could host learning for
+							all four of its brands, across independent and national retailers.
+						</p>
+					</div>
+
+					<div class="cs-roadmap" role="region" aria-label="Project roadmap, scrolls sideways on small screens" tabindex="0">
+						<img
+							class="cs-roadmap__img"
+							src={img("learn-win-project-roadmap-timeline.png")}
+							alt="Project roadmap across Discovery, Production and Delivery, with Define, Design and Develop lanes from brand audit and insights through tokens, components and templates to platform build, testing and deployment"
+							width="2479"
+							height="792"
+							loading="lazy"
+						/>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("learn-win-mobile-registration-flow-screens.webp")}
+						alt="Four Learn & Win mobile registration screens: register now, where do you work, tell us about you, and how it works"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Challenge, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="cs-overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="cs-overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="cs-h5">{item.title}</h3>
+											<p class="cs-body cs-body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("learn-win-design-system-components-isometric.webp")}
+						alt="Learn & Win design system components laid out in perspective: buttons, checkboxes, radios and campaign cards in active, completed and winner states"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="cs-overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="cs-overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="cs-h5">{d.title}</h3>
+									<p class="cs-body cs-body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("learn-win-brand-mode-prototype-campaign-card.webp")}
+						alt="Prototype of a Learn & Win campaign card with an orange glow, a progress bar and two buttons, beside an empty drop zone for testing brand modes"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="cs-overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="cs-overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="cs-h5">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="cs-body cs-body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<nav class="cs-pager" aria-label="More projects">
+			<div class="container">
+				<ul class="cs-pager__list">
+					{
+						pager.map((p) => (
+							<li class={`cs-pager__item cs-pager__item--${p.dir.toLowerCase()}`}>
+								<a class="cs-pager__link" href={p.href}>
+									<span class="cs-pager__dir">
+										<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
+									</span>
+									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`}>
+										<img src={p.thumb} alt="" loading="lazy" />
+									</span>
+									<span class="cs-pager__meta">
+										<span class="cs-pager__name">{p.name}</span>
+										<span class="cs-pager__tags">
+											{p.tags.map((t) => (
+												<span class={`cs-dot cs-dot--${t}`} />
+											))}
+										</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</nav>
+	</div>
+</CaseStudyLayout>

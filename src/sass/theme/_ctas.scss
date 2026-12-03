@@ -11,7 +11,7 @@
 // Tokens. Only two colours to set: the fill and the focus ring.
 // Everything else derives from the fill via HSL lightness, below.
 $btn-color: $off-black;
-$btn-focus-color: $accent-blue; // independent of the fill, doesn't derive from it
+$btn-focus-color: $accent-branding; // independent of the fill, doesn't derive from it
 
 // How far each state moves from $btn-color, in HSL lightness points.
 $btn-hover-amount: 15%; // lighter
@@ -20,7 +20,7 @@ $btn-active-amount: 15%; // darker
 $btn-bg: $btn-color;
 $btn-bg-hover: color.adjust($btn-color, $lightness: $btn-hover-amount);
 $btn-bg-active: color.adjust($btn-color, $lightness: -$btn-active-amount);
-$btn-text: $off-white;
+$btn-text: $ivory;
 $btn-ring: $btn-focus-color;
 $btn-ring-width: 3px;
 $btn-ring-offset: 3px; // gap between button edge and ring
@@ -37,7 +37,7 @@ $btn-press-move: 2px; // small sink, independent of any shadow
 $btn-sizes: (
 	sm: (min-height: vw(48), padding: 0 vw(32), font-size: vw(12)),
 	md: (min-height: vw(48), padding: 0 vw(40), font-size: vw(14)),
-	lg: (min-height: vw(56), padding: 0 vw(48), font-size: vw(16)),
+	lg: (min-height: vw(48), padding: 0 vw(40), font-size: vw(16)),
 );
 
 // Sonar ring: scale up, fade out, reset each cycle.
@@ -62,9 +62,9 @@ $btn-sizes: (
 	justify-content: center;
 	border: none;
 	border-radius: vw(4);
-	font-family: inherit;
-	// text-transform: uppercase;
-	font-weight: 500;
+	@include font-sans;
+	text-transform: uppercase;
+	font-weight: 900;
 	font-style: italic;
 	letter-spacing: vw(.5);
 	color: $btn-text;
@@ -120,7 +120,8 @@ $btn-sizes: (
 	&--stroke {
 		background-color: $btn-text;
 		color: $btn-bg;
-		border: 3px solid $btn-bg !important;
+		border: 2px solid $btn-bg !important;
+		box-shadow: 0px 0px 0px 2px $ivory;
 	}
 
 	// fix later
@@ -183,7 +184,6 @@ $btn-sizes: (
 			border: 1px solid rgba($btn-bg, 0.6);
 			border-radius: 999px;
 			backdrop-filter: url(#pill-filter) saturate(1);
-			-webkit-backdrop-filter: url(#pill-filter) saturate(1);
 			animation: btn-pulse-ring $btn-pulse-duration ease-out infinite;
 			pointer-events: none;
 		}
@@ -200,5 +200,52 @@ $btn-sizes: (
 			padding: map.get($props, padding);
 			font-size: map.get($props, font-size);
 		}
+	}
+}
+
+// Magnetic CTA. Pull driven by magnetic-button.js.
+.mag-zone {
+	--mag-pad: #{vw(48)}; // hit area beyond the button. Negative margin keeps layout unchanged.
+	display: inline-flex;
+	padding: var(--mag-pad);
+	margin: calc(var(--mag-pad) * -1);
+}
+
+.mag-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: vw(48);
+	padding: 0 vw(40);
+	border-radius: 999px;
+	overflow: hidden;
+	@include font-sans;
+	@include font-sans;
+	text-transform: uppercase;
+	font-weight: 900;
+	font-style: italic;
+	letter-spacing: vw(.5);
+	font-size: vw(16);
+	color: $off-black;
+	text-decoration: none;
+	background: linear-gradient(165.72deg, #fff 21.15%, hsl(45 20% 60%) 81.93%);
+	background: radial-gradient(61.62% 92.03% at 50% 16.41%, #FFFFFF 0%, #CFCDC9 72.17%, #9E9B94 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
+	box-shadow: inset 0px -4px 38px #6B6861;
+	outline: $btn-ring-width solid transparent;
+	outline-offset: $btn-ring-offset;
+	transition: outline-color 0.15s ease;
+	will-change: transform;
+
+	&:hover {
+		color: $off-black;
+	}
+
+	&:focus-visible {
+		outline-color: $btn-ring;
+	}
+
+	&__label {
+		position: relative;
+		pointer-events: none;
 	}
 }

@@ -17,8 +17,8 @@
 		aspect-ratio: 1000 / 300;
 	}
 
-	&.filter-pill {
-		aspect-ratio: 1000 / 220;
+	&.filter-dock {
+		aspect-ratio: 328 / 40;
 		border-radius: 999px;
 	}
 }
@@ -33,7 +33,6 @@
 	z-index: 999999;
 	background: hsl(0 0% 0% / 0);
 	backdrop-filter: url(#displacement-filter) saturate(1);
-	-webkit-backdrop-filter: url(#displacement-filter) saturate(1);
 	box-shadow:
 		0 0 2px 1px rgba(255, 255, 255, 0.15) inset,
 		0 0 10px 4px rgba(255, 255, 255, 0.15) inset,
@@ -47,21 +46,22 @@
 
 /* Displacement glass filter */
 
-
-.svg-circle {
-	backdrop-filter: url(#circle-filter);
-	-webkit-backdrop-filter: url(#circle-filter);
+main.active {
+	.svg-circle {
+		backdrop-filter: url(#circle-filter);
+	}
 }
 
-.svg-ellipse {
-	backdrop-filter: url(#ellipse-filter);
-	-webkit-backdrop-filter: url(#ellipse-filter);
-}
+// #brand-mark and #dock live outside #main, so they key off body.hero-active (scroll-controls.js)
+body.hero-active {
+	.svg-ellipse {
+		backdrop-filter: url(#ellipse-filter);
+	}
 
-.svg-pill {
-	backdrop-filter: url(#pill-filter);
-	-webkit-backdrop-filter: url(#pill-filter);
-	border-radius: 999px;
+	.svg-dock {
+		backdrop-filter: url(#dock-filter);
+		border-radius: 999px;
+	}
 }
 
 .icon-bullet {
@@ -72,19 +72,25 @@
 	max-height: vw(21);
 	border-radius: vw(12);
 
-	&.pink {
-		background-color: $accent-pink;
+	&.user-exp {
+		background-color: $accent-ux-ui;
 	}
 
-	&.blue {
-		background-color: $accent-blue;
+	&.user-int {
+		background-color: $accent-branding;
 	}
 
-	&.orange {
-		background-color: $accent-orange;
+	&.desi-sys {
+		background-color: $accent-des-sys;
 	}
 
-	&.green {
-		background-color: $accent-green;
+	&.fend-dev {
+		background-color: $accent-front-end;
+	}
+}
+// Thumbnail gradient backgrounds. Sets --thumb-bg; the element decides where to paint it.
+@each $name, $stops in $thumb-gradients {
+	.thumb-bg--#{$name} {
+		--thumb-bg: linear-gradient(#{$thumb-gradient-angle}, #{nth($stops, 1)}, #{nth($stops, 2)});
 	}
 }

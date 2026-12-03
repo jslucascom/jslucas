@@ -1,22 +1,20 @@
-// Instrument Serif — loaded via Google Fonts, unlike the self-hosted theme fonts below.
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+// Google Fonts. Steal Deal is self-hosted via _typography.scss.
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Roboto+Flex:opsz,wght,XOPQ,XTRA,YOPQ,YTDE,YTFI,YTLC,YTUC@8..144,100..1000,96,468,79,-203,738,514,712&display=swap');
 
+@import "theme/mixins"; // functions first: theme/variables calls vw()
 @import "theme/variables";
 @import "assets/bootstrap5/bootstrap";
 
-@import "theme/mixins";
 @import "theme/animations";
 @import "theme/global";
 @import "theme/typography";
 @import "theme/ctas";
 @import "theme/components";
 @import "theme/custom-cursor";
-@import "theme/homepage";
-@import "theme/header";
-@import "theme/dock";
 @import "theme/gradient-bg";
 @import "theme/3d-laptop";
 @import "theme/section";
+@import "theme/case-study";
 @import "theme/footer";
 @import "theme/model-credit";
 @import "theme/split-text";

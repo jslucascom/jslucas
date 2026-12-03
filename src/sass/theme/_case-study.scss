@@ -1,0 +1,873 @@
+// CASE STUDY PAGES
+// Scoped to .case-study. Sizes are px/rem, not vw(), so mobile stays readable.
+
+$cs-graphite: #55504D;
+$cs-ivory: #F7F4ED;
+$cs-linen: #F2EBE3;
+$cs-pebble: $pebble;
+$cs-rule: 0.5px solid $cs-graphite;
+$cs-radius: 16px;
+
+// Body face (self-hosted, see _typography.scss).
+$cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
+
+@mixin cs-overline {
+	@include font-sans;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.8;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.case-study {
+	background-color: $off-black;
+	color: $cs-linen;
+
+
+	main.cs-main {
+		position: static;
+		opacity: 1;
+		pointer-events: auto;
+		color: inherit;
+	}
+
+	.container {
+		--bs-gutter-x: clamp(2rem, 80vw, 12rem);
+		max-width: 1512px;
+	}
+
+	// Focus ring, keyboard only.
+	a:focus-visible,
+	.cs-ds:focus-visible {
+		outline: 2px solid $accent-branding;
+		outline-offset: 3px;
+	}
+
+}
+
+// Zero-specificity resets. Undo sitewide rules built for the one-page layout.
+:where(.case-study) {
+	section {
+		display: block;
+		position: static;
+		min-width: 0;
+		padding: 0;
+		font-size: inherit;
+		transition: none;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	ul,
+	dl,
+	dd,
+	figure {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	h1,
+	h2,
+	h3,
+	p {
+		margin: 0;
+		font-style: normal;
+	}
+}
+
+.cs-page {
+	position: relative;
+	overflow-x: clip;
+}
+
+// TYPE
+.case-study .cs-title {
+	@include font-display-serif;
+	font-size: clamp(2.75rem, 4.2vw, 4rem);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+	position: static;
+
+	&::after {
+		content: none;
+	}
+}
+
+.cs-lead {
+	@include font-display-sans;
+	margin-top: 1rem;
+	font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+	line-height: 1.6;
+	letter-spacing: 0.04em;
+	color: $cs-linen;
+}
+
+.case-study .cs-body {
+	font-family: $cs-font-body;
+	font-size: 16px;
+	font-weight: 300;
+	line-height: 1.8;
+	color: $cs-linen;
+
+	&--sm {
+		font-size: 14px;
+	}
+}
+
+.case-study .cs-lead + .cs-body {
+	margin-top: 1rem;
+}
+
+.case-study .cs-h5 {
+	@include font-display-sans;
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: 0.04em;
+	text-transform: none;
+	color: $cs-linen;
+}
+
+.case-study .cs-overline {
+	@include cs-overline;
+	color: $cs-ivory;
+
+	&__italic {
+		font-style: italic;
+	}
+
+	&--rule {
+		padding-bottom: 8px;
+		margin-bottom: 8px;
+		border-bottom: $cs-rule;
+		color: $cs-linen;
+	}
+}
+
+.cs-accent {
+	color: $accent-des-sys;
+
+	// Astro trims the space between the two spans.
+	+ .cs-overline__italic {
+		margin-left: 0.4em;
+	}
+}
+
+.cs-dot {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 999px;
+
+	&--ux-ui {
+		background-color: $accent-ux-ui;
+	}
+
+	&--des-sys {
+		background-color: $accent-des-sys;
+	}
+
+	&--front-end {
+		background-color: $accent-front-end;
+	}
+
+	&--branding {
+		background-color: $accent-branding;
+	}
+}
+
+// LAYOUT
+.cs-stack {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(3rem, 5.3vw, 5rem);
+	padding-bottom: clamp(3rem, 5.3vw, 5rem);
+}
+
+.case-study .cs-row {
+	--bs-gutter-x: 1.5rem;
+	--bs-gutter-y: 1.5rem;
+
+	@include media-breakpoint-up(lg) {
+		--bs-gutter-x: 2.5rem;
+		--bs-gutter-y: 2.5rem;
+	}
+}
+
+.cs-inset-start,
+.cs-inset-end {
+	@include media-breakpoint-up(lg) {
+		--inset: calc(var(--bs-gutter-x) * 0.5 + 40px);
+	}
+}
+
+.cs-inset-start {
+	@include media-breakpoint-up(lg) {
+		padding-left: var(--inset);
+	}
+}
+
+.cs-inset-end {
+	@include media-breakpoint-up(lg) {
+		padding-right: var(--inset);
+	}
+}
+
+// HERO
+.cs-hero {
+	position: relative;
+	height: clamp(18rem, 34.4vw, 32.5rem);
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.8);
+	}
+
+	&__img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		max-width: none;
+	}
+
+	&__bar {
+		position: absolute;
+		z-index: 2;
+		top: 16px;
+		left: 50%;
+		transform: translateX(-50%);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		@include media-breakpoint-up(md) {
+			top: 40px;
+		}
+	}
+}
+
+.cs-back,
+.cs-actions {
+	flex: 1 1 0;
+	display: flex;
+	align-items: center;
+}
+
+.cs-back {
+	@include font-sans;
+	gap: 8px;
+	font-size: 12px;
+	font-style: italic;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: $cs-ivory;
+
+	&__icon {
+		font-style: normal;
+		font-size: 16px;
+	}
+
+	&__text {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		@include media-breakpoint-down(md) {
+			@include visually-hidden;
+		}
+	}
+}
+
+.cs-logo {
+	flex: none;
+	width: 110px;
+
+	@include media-breakpoint-up(md) {
+		width: 134px;
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}
+
+.cs-actions {
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.cs-talk {
+	@include font-sans;
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	height: 32px;
+	padding: 0 16px 0 11px;
+	border: $cs-rule;
+	border-radius: 48px;
+	font-size: 10px;
+	font-style: italic;
+	font-weight: 1000;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	// color: $cs-ivory;
+	white-space: nowrap;
+
+	&__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background-color: $accent-front-end;
+		box-shadow: 0 0 0 3px rgba($accent-front-end, 0.3);
+	}
+}
+
+.cs-icon-btn {
+	display: none;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: $cs-rule;
+	border-radius: 50%;
+	color: $cs-ivory;
+
+	@include media-breakpoint-up(md) {
+		display: grid;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.cs-talk,
+	.cs-icon-btn {
+		transition: background-color 0.2s ease;
+
+		&:hover {
+			background-color: rgba($cs-ivory, 0.12);
+		}
+	}
+}
+
+// PHONES
+// In flow on small screens, overlaps hero and overview from xl.
+.cs-phones {
+	position: relative;
+	z-index: 3;
+	width: min(80%, 340px);
+	aspect-ratio: 552 / 720;
+	margin: -6rem auto 2rem;
+
+	img {
+		position: absolute;
+		height: auto;
+	}
+
+	&__left {
+		left: 0;
+		bottom: 0;
+		width: 68.5%;
+	}
+
+	&__right {
+		right: 0;
+		top: 0;
+		width: 55.4%;
+	}
+
+	@include media-breakpoint-up(xl) {
+		position: absolute;
+		left: 50%;
+		top: 9.26vw;
+		width: min(36.5vw, 552px);
+		margin: 0;
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+}
+
+// OVERVIEW
+.cs-overview {
+	padding-top: 0;
+
+	@include media-breakpoint-up(xl) {
+		padding-top: clamp(3rem, 5.8vw, 5.5rem);
+	}
+}
+
+.cs-facts {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+
+	&__row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 24px;
+		padding-top: 16px;
+		border-top: 0.8px solid $cs-graphite;
+	}
+
+	&__value {
+		@include font-display-sans;
+		font-size: 14px;
+		line-height: 1.8;
+		text-align: right;
+		text-wrap: balance;
+	}
+}
+
+.cs-skills {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.cs-skill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px 8px 8px;
+	border: 0.8px solid $cs-pebble;
+	border-radius: 50px;
+	font-size: 14px;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+// SHOTS
+.cs-shot {
+	overflow: hidden;
+	margin: 0;
+	border-radius: $cs-radius;
+	background: linear-gradient(132deg, #4D5544 0%, #20261D 100%);
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		object-fit: cover;
+	}
+
+	&--wide {
+		aspect-ratio: 4 / 3;
+
+		@include media-breakpoint-up(md) {
+			aspect-ratio: 1320 / 640;
+		}
+	}
+
+	&--square {
+		aspect-ratio: 1;
+	}
+}
+
+// CARDS
+.cs-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 2rem;
+	padding: 24px;
+	border: $cs-rule;
+	border-radius: $cs-radius;
+
+	@include media-breakpoint-up(md) {
+		padding: 40px;
+	}
+
+	@include media-breakpoint-up(lg) {
+		min-height: 400px;
+	}
+
+	&--fill {
+		height: 100%;
+	}
+
+	&__label {
+		padding-bottom: 12px;
+		border-bottom: $cs-rule;
+	}
+
+	&__copy {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+
+		p+p {
+			margin-top: 4px;
+		}
+	}
+
+	&__arrow {
+		display: none;
+		position: absolute;
+		top: 50%;
+		right: -40.5px;
+		overflow: visible;
+		transform: translateY(-50%);
+
+		@include media-breakpoint-up(lg) {
+			display: block;
+		}
+	}
+}
+
+// Stagger the story cards down the page from lg.
+// Offsets add the row gutter, which .row > * already applies.
+.cs-stagger-1 {
+	@include media-breakpoint-up(lg) {
+		margin-top: calc(var(--bs-gutter-y) + 80px);
+	}
+}
+
+.cs-stagger-2 {
+	@include media-breakpoint-up(lg) {
+		margin-top: calc(var(--bs-gutter-y) + 160px);
+	}
+}
+
+// PANEL (04 system, 05 decisions)
+.cs-panel {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 40px;
+	padding: 24px;
+	border: $cs-rule;
+	border-radius: $cs-radius;
+
+	@include media-breakpoint-up(md) {
+		padding: 40px;
+	}
+
+	&__head {
+		padding-bottom: 12px;
+		border-bottom: $cs-rule;
+	}
+
+	&--tall {
+		@include media-breakpoint-up(md) {
+			gap: 64px;
+			padding-bottom: 64px;
+		}
+	}
+}
+
+// SYSTEM DIAGRAM
+// Copy rows sit beside the exported PNG. Three equal rows meet its three tiers.
+.cs-system {
+	display: grid;
+	gap: 32px;
+	width: 100%;
+	max-width: 1094px;
+	margin-inline: auto;
+
+	@include media-breakpoint-up(lg) {
+		grid-template-columns: minmax(0, 414fr) minmax(0, 640fr);
+		gap: 40px;
+		align-items: stretch;
+	}
+
+	&__tiers {
+		display: grid;
+
+		@include media-breakpoint-up(lg) {
+			grid-template-rows: repeat(3, 1fr);
+			align-items: center;
+		}
+	}
+
+	&__img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}
+
+.cs-tier__copy {
+	margin: 0 0 24px;
+
+	@include media-breakpoint-up(lg) {
+		margin: 0;
+	}
+}
+
+// BRAND TOGGLE
+.cs-switch {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+
+	> .cs-overline {
+		@include media-breakpoint-up(md) {
+			padding-left: 40px;
+		}
+	}
+
+	&__track {
+		position: relative;
+		display: flex;
+		padding: 8px;
+		border-radius: 100px;
+		background-image: linear-gradient(155deg, #B4B2B1 0%, #9E9994 100%);
+
+		// Sliding thumb. Moves when Fiskars is checked.
+		&::before {
+			content: '';
+			position: absolute;
+			top: 8px;
+			left: 8px;
+			width: 120px;
+			height: 36px;
+			border-radius: 64px;
+			background-color: $cs-ivory;
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(103, 110, 118, 0.1);
+		}
+	}
+
+	&__opt {
+		@include font-sans;
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 120px;
+		height: 36px;
+		border-radius: 64px;
+		font-size: 12px;
+		font-style: italic;
+		font-weight: 1000;
+		letter-spacing: 0.02em;
+		line-height: 1;
+		text-transform: uppercase;
+		color: $off-black;
+		cursor: pointer;
+	}
+
+	// Keyboard focus lands on the hidden radio, so ring the label.
+	#brand-core:focus-visible~.cs-switch__track label[for='brand-core'],
+	#brand-fiskars:focus-visible~.cs-switch__track label[for='brand-fiskars'] {
+		outline: 2px solid $accent-branding;
+		outline-offset: 2px;
+	}
+
+	&:has(#brand-fiskars:checked) &__track::before {
+		transform: translateX(120px);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&__track::before {
+			transition: transform 0.3s cubic-bezier(0.34, 1.3, 0.64, 1);
+		}
+	}
+}
+
+// Swipe reveal. Both sheets are clipped to complementary halves, so
+// transparent areas never show the other brand. Edge travels right to left.
+.cs-ds {
+	flex: 1 0 100%;
+	margin-top: 8px;
+	overflow-x: auto;
+
+	&__stage {
+		display: grid;
+		min-width: 56rem;
+	}
+
+	// Layers hold the shadow, so the clip on the image cuts it too.
+	&__layer {
+		grid-area: 1 / 1;
+	}
+
+	// Core is always the left half, so it sits on top and shades the divide.
+	&__layer--core {
+		z-index: 1;
+		filter: drop-shadow(10px 0 14px rgba(0, 0, 0, 0.45));
+	}
+
+	&__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-width: none;
+		clip-path: inset(0 0 0 0);
+	}
+
+	&__img--fiskars {
+		clip-path: inset(0 0 0 100%);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&__img {
+			transition: clip-path 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+		}
+	}
+}
+
+.cs-switch:has(#brand-fiskars:checked) {
+	.cs-ds__img--core {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	.cs-ds__img--fiskars {
+		clip-path: inset(0 0 0 0);
+	}
+}
+
+.cs-decision .cs-h5 + .cs-body {
+	margin-top: 16px;
+}
+
+// PAGER
+.cs-pager {
+	padding-block: 64px;
+	background-color: $cs-linen;
+	color: $off-black;
+
+	&__list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 40px;
+		justify-content: center;
+
+		@include media-breakpoint-up(md) {
+			grid-template-columns: repeat(2, minmax(0, 414px));
+		}
+	}
+
+	&__link {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		height: 100%;
+	}
+
+	&__item--previous &__dir {
+		@include media-breakpoint-up(md) {
+			text-align: right;
+		}
+	}
+
+	&__dir {
+		@include font-display-serif;
+		margin-bottom: 8px;
+		font-size: 2rem;
+		line-height: 1.4;
+
+		.sans {
+			@include font-display-sans;
+		}
+
+		.italic {
+			font-style: italic;
+		}
+	}
+
+	&__thumb {
+		display: block;
+		aspect-ratio: 414 / 310;
+		overflow: hidden;
+		border-radius: 6px;
+		background-color: $off-black-3;
+		background-image: var(--thumb-bg, none);
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	&__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	&__name {
+		@include font-display-serif;
+		font-size: 1.5rem;
+		line-height: 1.6;
+		color: $cs-graphite;
+	}
+
+	&__tags {
+		display: flex;
+		gap: 8px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		&__thumb img {
+			transition: transform 0.4s ease;
+		}
+
+		&__link:hover &__thumb img {
+			transform: scale(1.04);
+		}
+	}
+}
+
+// LEARN & WIN
+// Dark hero glow, no photo. Timeline sits in the context panel.
+.cs-hero--glow {
+	--glow: 190, 60, 20;
+	--glow-base: #150510;
+
+	// Sunrise from the top edge, fading into the page colour at the bottom.
+	background:
+		linear-gradient(to bottom, rgba($off-black, 0) 45%, $off-black 100%),
+		radial-gradient(70% 130% at 50% -22.5%, rgba(var(--glow), 0.5), transparent 70%),
+		var(--glow-base);
+
+	&::after {
+		display: none;
+	}
+}
+
+// Fiskars: same glow as Learn & Win, orange over a deep brown.
+.cs-hero--glow-orange {
+	--glow: 215, 110, 20;
+	--glow-base: #1c120b;
+}
+
+.cs-panel__intro {
+	max-width: 48rem;
+	margin-inline: auto;
+
+	.cs-h5 + .cs-body {
+		margin-top: 16px;
+	}
+}
+
+// Exported roadmap PNG. Scrolls sideways on small screens.
+.cs-roadmap {
+	overflow-x: auto;
+
+	&__img {
+		display: block;
+		width: 100%;
+		min-width: 48rem;
+		height: auto;
+		max-width: none;
+	}
+}

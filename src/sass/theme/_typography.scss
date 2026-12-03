@@ -1,124 +1,180 @@
 /* FONTS */
-// Instrument Serif is loaded via Google Fonts @import in style.scss, not self-hosted here.
-$otf-formats: ('woff2': 'woff2', 'otf': 'opentype');
 
-/* Melancoline */
-@include font-face('Melancoline', 'Melancoline');
-
-/* RL Madena */
-@include font-face('RL Madena', 'RL-Madena');
-@include font-face('RL Madena', 'RL-Madena-Oblique', normal, oblique);
-
-/* PP Agrandir */
-@include font-face('PP Agrandir', 'PPAgrandirWideBlackItalic', 900, italic, ('woff2': 'woff2', 'woff': 'woff', 'ttf': 'truetype'));
-
-/* ZT Nature: weight => (upright file, italic file) */
-$zt-nature-weights: (
-	100: ('ZTNature-Thin', 'ZTNature-ThinItalic'),
-	200: ('ZTNature-ExtraLight', 'ZTNature-ExtraLightItalic'),
-	300: ('ZTNature-Light', 'ZTNature-LightItalic'),
-	400: ('ZTNature-Regular', 'ZTNature-Italic'),
-	500: ('ZTNature-Medium', 'ZTNature-MediumItalic'),
-	600: ('ZTNature-SemiBold', 'ZTNature-SemiBoldItalic'),
-	700: ('ZTNature-Bold', 'ZTNature-BoldItalic'),
-	800: ('ZTNature-ExtraBold', 'ZTNature-ExtraBoldItalic'),
-	900: ('ZTNature-Black', 'ZTNature-BlackItalic')
-);
-
-@each $weight, $files in $zt-nature-weights {
-	@include font-face('ZT Nature', nth($files, 1), $weight, normal, $otf-formats);
-	@include font-face('ZT Nature', nth($files, 2), $weight, italic, $otf-formats);
-}
-
-// Opt-in utility for Instrument Serif; add .italic for the italic cut.
-.instrument-serif {
-	font-family: 'Instrument Serif', system-ui, serif;
+// Instrument Serif and Roboto Flex come from Google Fonts (style.scss). The rest are self-hosted.
+@font-face {
+	font-family: 'SFC Steal Deal';
+	src: url('/jslucas/fonts/SFCStealDeal.woff2') format('woff2'),
+		url('/jslucas/fonts/SFCStealDeal.woff') format('woff');
 	font-weight: 400;
-
-	&.italic {
-		font-style: italic;
-	}
+	font-style: normal;
+	font-display: swap;
 }
 
-// Opt-in utility for PP Agrandir; only the Wide Black Italic cut is loaded.
-.pp-agrandir {
-	font-family: 'PP Agrandir', system-ui, sans-serif;
-	font-weight: 900;
+// ZT Nature: variable (wght 100–900), base face for body copy.
+@font-face {
+	font-family: 'ZT Nature Variable';
+	src: url('/jslucas/fonts/ZTNatureVariable-VF.ttf') format('truetype-variations'),
+		url('/jslucas/fonts/ZTNatureVariable-VF.ttf') format('truetype');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'ZT Nature Variable';
+	src: url('/jslucas/fonts/ZTNatureVariable-Italic-VF.ttf') format('truetype-variations'),
+		url('/jslucas/fonts/ZTNatureVariable-Italic-VF.ttf') format('truetype');
+	font-weight: 100 900;
 	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Sans';
+	src: url('/jslucas/fonts/NeoFormaSans-Regular.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSans-Regular.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Sans';
+	src: url('/jslucas/fonts/NeoFormaSans-Italic.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSans-Italic.woff') format('woff');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Sans';
+	src: url('/jslucas/fonts/NeoFormaSans-Bold.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSans-Bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Sans';
+	src: url('/jslucas/fonts/NeoFormaSans-BoldItalic.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSans-BoldItalic.woff') format('woff');
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Serif';
+	src: url('/jslucas/fonts/NeoFormaSerif-Regular.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSerif-Regular.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Serif';
+	src: url('/jslucas/fonts/NeoFormaSerif-Italic.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSerif-Italic.woff') format('woff');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Serif';
+	src: url('/jslucas/fonts/NeoFormaSerif-Bold.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSerif-Bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'NeoForma Serif';
+	src: url('/jslucas/fonts/NeoFormaSerif-BoldItalic.woff2') format('woff2'),
+		url('/jslucas/fonts/NeoFormaSerif-BoldItalic.woff') format('woff');
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
 }
 
 /* TYPOGRAPHY */
-h1, .h1,
-h2, .h2,
-h3, .h3,
-h4, .h4,
-h5, .h5,
-h6, .h6 {
-	font-family: 'ZT Nature', system-ui, sans-serif;
-	display: block;
+h1,
+.h1,
+h2,
+.h2,
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5,
+h6,
+.h6 {
+	@include font-display-sans;
+	font-style: italic;
+	line-height: 1.4;
+	// text-transform: uppercase;
 
-	em {
-		font-family: 'Instrument Serif', system-ui, serif;
-		font-weight: 400;
+	i {
+		@include font-display-serif;
+	}
 
-		&.no-italic {
-			font-style: normal;
-		}
+	.sans {
+		@include font-display-sans;
+	}
+
+	.serif {
+		@include font-display-serif;
 	}
 }
 
 h1,
 .h1 {
-	text-transform: uppercase;
-	font-family: 'PP Agrandir', system-ui, sans-serif;
-	font-size: vw(155);
-	line-height: .9;
+	font-size: vw(164);
+	line-height: 1.1;
 	letter-spacing: vw(-2);
-
-	em {
-		font-size: vw(178);
-	}
 }
 
 h2,
 .h2 {
-	// @include clamp-text(48, 56, 64);
-	font-size: vw(28);
-	line-height: 1.4;
-	font-weight: 600;
-	letter-spacing: vw(-.5);
+	font-size: vw(64);
+	font-style: normal;
 }
 
 h3,
 .h3 {
-	font-size: vw(22);
-	line-height: 1.4;
-	font-weight: 700;
+	@include font-sans;
+	font-size: vw(14);
+	letter-spacing: vw(1);
+	font-weight: 900;
+	text-transform: uppercase;
 }
 
 h4,
 .h4 {
-	font-size: vw(20);
-	line-height: 1.4;
-	font-weight: 700;
+	font-size: vw(22);
+	font-style: normal;
+	line-height: 1;
+	letter-spacing: vw(.8);
 }
 
 h5,
 .h5 {
 	font-size: vw(18);
-	line-height: 1.4;
-	font-weight: 600;
 }
 
-p, .p {
-	font-family: 'RL Madena', system-ui, serif;
+p,
+.p {
 	// @include clamp-text(16, 20, 40);
 	font-size: vw(18);
-	line-height: 1.4;
 
 	&.smaller {
 		// @include clamp-text(12, 16, 20);
-		font-size: vw(16);
+		font-size: vw(14);
 	}
 
 	&.bigger {
@@ -132,14 +188,86 @@ strong {
 	font-weight: 600;
 }
 
+.font-display {
+	@include font-display;
+}
+
+.font-sans {
+	@include font-sans;
+}
+
+.font-serif,
+em,
+i {
+
+	&.no-italic {
+		font-style: normal;
+	}
+}
+
 a.skip-link:active,
 a.skip-link:focus {
-    position: absolute;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    height: 32px;
-    z-index: 400;
-    clip: auto;
-    white-space: normal;
+	position: absolute;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	height: 32px;
+	z-index: 400;
+	clip: auto;
+	white-space: normal;
+}
+
+// Pill CTA with a coloured dot, matching .tag-button in the portfolio filter.
+// Pick the dot colour with a modifier (.cta--front-end etc.) or style="--tag-colour: …".
+.cta {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	border: 1px solid var(--pill-border, #{$dark}); // $dark-grey inside .dark
+	border-radius: 99px;
+	cursor: pointer;
+	line-height: 1;
+	text-decoration: none;
+	padding: vw(6) vw(10) vw(6) vw(28);
+
+	font-weight: 900;
+	text-transform: uppercase;
+	font-style: italic;
+	margin-bottom: 0;
+	color: $off-black;
+
+	&::before {
+		content: "";
+		display: block;
+		width: vw(18);
+		height: vw(18);
+		position: absolute;
+		left: vw(6);
+		top: 50%;
+		transform: translateY(-50%);
+		border-radius: 999px;
+		background-color: var(--tag-colour, #{$off-black});
+	}
+
+	&:hover,
+	&:focus {
+		color: $off-black;
+	}
+
+	&--ux-ui {
+		--tag-colour: #{$accent-ux-ui};
+	}
+
+	&--branding {
+		--tag-colour: #{$accent-branding};
+	}
+
+	&--des-sys {
+		--tag-colour: #{$accent-des-sys};
+	}
+
+	&--front-end {
+		--tag-colour: #{$accent-front-end};
+	}
 }

@@ -1,27 +1,4 @@
 /* SECTION */
-// registered so GSAP's scrub can tween these as real interpolatable values, not just strings.
-// Must be tweened in scroll-controls.js as "--burst-angle"/"--burst-amount" (custom properties) —
-// plain rotate/scale keys are GSAP's own transform shorthand and would spin/scale the whole h1.
-// inherits: true is required — GSAP writes these onto the real h1 element, and h1::before can
-// only read that value if it inherits it; inherits:false would leave ::before stuck at initial-value forever.
-@property --burst-angle {
-	syntax: '<angle>';
-	inherits: true;
-	initial-value: 20deg;
-}
-
-@property --burst-amount {
-	syntax: '<number>';
-	inherits: true;
-	initial-value: 0;
-}
-
-@property --burst-y {
-	syntax: '<length>';
-	inherits: true;
-	initial-value: -10vw;
-}
-
 section {
 	display: flex;
 	flex-direction: column;
@@ -29,28 +6,24 @@ section {
 	justify-content: center;
 	font-size: 2rem;
 	min-width: 100vw;
-	min-height: 100vh;
 	position: relative;
+	transition: background-color .4s;
+	padding-top: calc(var(--bs-gutter-x) * 0.5);
+	padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 
-	&.sticky-container {
-		min-height: 200vh;
+	// Dark mode. Text inherits $ivory; secondary text reads --text-muted. Pill borders are
+	// $dark-grey. The fixed header reverses over these sections too (header-invert.js).
+	&.dark {
+		background-color: $off-black;
+		color: $ivory;
+		--text-muted: #{$grey};
+		--pill-border: #{$dark-grey}; // .tag-button, .cta
 
-		.sticky-inner {
-			position: sticky;
-			top: 0;
-			left: 0;
-			min-height: 100vh;
-			width: 100vw;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
+		.cta,
+		.cta:hover,
+		.cta:focus {
+			color: $ivory; // .cta hardcodes $off-black
 		}
-	}
-
-	&#laptop {
-		justify-content: flex-start;
-		position: absolute;
-		top: 0;
 	}
 
 	&#hero {
@@ -59,12 +32,10 @@ section {
 		top: 0;
 		min-height: 300vh;
 
-		#intro-heading-canvas-container {
+		#hero-heading-canvas {
 			position: absolute;
 			top: 0;
-			bottom: 0;
 			left: 50%;
-			// width: 1260px;
 			width: 100vw;
 			transform: translateX(-50%);
 			pointer-events: none;
@@ -78,204 +49,640 @@ section {
 		#laptop {
 			position: absolute;
 			top: 0;
-			left: 0;
+			left: 50%;
 			width: 100vw;
 			height: 100vh;
+			z-index: 1;
+			margin-left: -50vw;
+			pointer-events: none;
 		}
 
 		#simple-solution {
+			position: relative;
+			margin-bottom: vw(40);
+		}
+	}
+
+	&#screen {
+		position: sticky;
+		top: 0;
+		z-index: 9999;
+		justify-content: start;
+		// Exactly the viewport, not 16:10: a fixed ratio overflowed narrower viewports and clipped the hero.
+		// laptop-3d.js fits whatever ratio this is into the model's screen, which --screen-color fills round.
+		width: 100vw;
+		height: 100vh;
+		--screen-color: #{$screen}; // laptop-3d.js paints the model's screen this too, filling round #screen's fit
+		background-color: var(--screen-color);
+		transition: opacity .4s, background-color .6s, filter .4s;
+		transform-origin: 0 0;
+		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
+		backface-visibility: hidden;
+		opacity: .96;
+		filter: blur(.5px);
+		gap: vw(40);
+		justify-content: center;
+
+		#usp {
 			position: absolute;
-			bottom: vw(96);
-			left: 50%;
-			transform: translateX(-50%);
-			z-index: 200;
+			bottom: 0;
+			left: 0;
+			padding-top: 0;
+			padding-bottom: calc(var(--bs-gutter-x) * 0.5);
+
+			// Grid, not .row/.col: zero column padding, so edges line up with the containers above/below
+			.intro-columns {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+
+				@include media-breakpoint-up(md) {
+					grid-template-columns: repeat(4, minmax(0, 1fr));
+				}
+			}
+		}
+
+		.container-fluid {
+			gap: vw(32);
+		}
+
+		.sticky-inner {
+			perspective: 50vw;
+			aspect-ratio: 16 / 10;
+			padding-top: vw(80);
+			padding-bottom: vw(80);
+		}
+
+		h1 {
+			position: relative;
+			overflow: visible;
+			visibility: hidden; // until scroll-controls.js has split it (.is-ready), so unsplit text never flashes
+
+			&.is-ready {
+				visibility: visible;
+			}
+			display: flex;
+			flex-direction: column;
+
+			span.font-display {
+				display: flex;
+				font-style: normal;
+				font-size: vw(72);
+				// background-image: url('/jslucas/images/badge.svg');
+				background-image:url("data:image/svg+xml,%3csvg width='160' height='90' viewBox='0 0 100% 100%' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M160 45C160 45 125.596 47.1915 132 74C112.798 62.5106 95.9968 70.851 80 90C63.9968 70.851 47.1987 66.3404 28 74C34.3955 47.1915 1.81981e-05 45 1.81981e-05 45C1.81981e-05 45 34.4045 42.8085 28 16C47.2013 23.6596 64.0032 19.1489 80 0C96.0032 19.1489 112.801 23.6596 132 16C125.604 42.8085 160 45 160 45Z' fill='%23F2911B'/%3e%3c/svg%3e");
+				background-size: 100% 100%;
+				width: vw(280);
+				aspect-ratio: 16/9;
+				justify-content: center;
+				align-items: center;
+				z-index: -1;
+				padding-top: vw(6);
+				padding-left: vw(6);
+				letter-spacing: 1px;
+				position: absolute;
+				top: 0%;
+				left: 50%;
+				transform: rotate(-3.2deg) translateX(-37vw) translateY(-9vw) scale(var(--badge-scale, 1));
+			}
+
+			&:after {
+				content: '';
+				display: block;
+				width: vw(440);
+				height: vw(22);
+				position: absolute;
+				z-index: -1;
+				left: 48%;
+				bottom: vw(10);
+				background-image: url("data:image/svg+xml,%3csvg width='449' height='21' viewBox='0 0 449 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4.74629 10.6227C3.42161 10.684 2.17796 11.2694 1.28909 12.2536C0.400216 13.2375 -0.0610576 14.5397 0.00656939 15.87C0.0741959 17.2004 0.665133 18.4491 1.6492 19.3378C2.63328 20.2268 3.92989 20.6831 5.25396 20.6098C5.25396 20.6098 5.25396 20.6098 5.25396 20.6098C12.6375 20.2011 20.1001 19.781 27.5599 19.3578C94.5093 15.5431 161.375 11.586 228.323 9.2206C291.289 7.05854 354.352 5.95347 417.181 9.13033C421.132 9.33748 425.064 9.57132 428.958 9.87247C432.636 10.165 436.336 10.4891 439.786 11.0568C440.659 11.2051 441.497 11.3709 442.204 11.5686C442.551 11.6633 442.88 11.7874 442.946 11.8234C442.955 11.827 442.943 11.8237 442.871 11.7722C442.836 11.746 442.792 11.712 442.728 11.6533C442.651 11.5818 442.552 11.4799 442.444 11.3296C442.257 11.1127 441.886 10.3036 441.986 9.58414C442.02 9.23575 442.125 8.92681 442.239 8.69909C442.361 8.46168 442.432 8.3753 442.516 8.26928C442.683 8.0717 442.754 8.03009 442.789 8.00136C442.827 7.97463 442.819 7.98308 442.797 7.9954C442.753 8.02308 442.626 8.08767 442.495 8.14443C442.35 8.20774 442.189 8.27097 442.019 8.33276C441.844 8.39668 441.646 8.46314 441.468 8.52036C440.674 8.77277 439.879 8.97991 438.98 9.19401C438.209 9.37672 437.541 9.85954 437.123 10.5342C436.705 11.209 436.57 12.0204 436.749 12.7919C436.928 13.5635 437.407 14.2325 438.08 14.6538C438.753 15.0751 439.565 15.2141 440.337 15.0384C440.337 15.0384 440.337 15.0384 440.337 15.0384C441.337 14.8085 442.235 14.5876 443.275 14.2677C443.512 14.1946 443.784 14.1059 444.051 14.0115C444.183 13.9648 444.312 13.9175 444.438 13.8693C444.576 13.8163 444.732 13.7536 444.875 13.6931C445.022 13.6303 445.15 13.5734 445.309 13.4973C445.48 13.4146 445.649 13.327 445.818 13.2305C445.969 13.1443 446.196 13.0049 446.414 12.8412C446.525 12.759 446.636 12.6692 446.749 12.568C446.884 12.4472 447.047 12.2854 447.197 12.1023C447.356 11.9024 447.475 11.7491 447.658 11.3927C447.828 11.0527 447.966 10.6326 448.01 10.1741C448.139 9.23797 447.665 8.16296 447.356 7.78732C447.182 7.54624 447.002 7.3543 446.828 7.19352C446.684 7.06097 446.559 6.96237 446.43 6.86758C446.302 6.77434 446.176 6.69286 446.054 6.6189C445.94 6.55092 445.856 6.50441 445.759 6.45287C444.959 6.04638 444.449 5.90231 443.881 5.72946C442.797 5.41834 441.831 5.228 440.833 5.04734C436.972 4.37911 433.236 4.02948 429.465 3.69331C425.494 3.35029 421.522 3.0787 417.538 2.83413C354.413 -0.923522 291.184 -0.376227 228.076 1.2244C160.985 2.99406 94.0082 6.35688 27.0484 9.57113C19.5881 9.92762 12.1266 10.2809 4.74629 10.6227Z' fill='%23F2911B'/%3e%3c/svg%3e");
+				background-size: 100%;
+				background-repeat: no-repeat;
+				// Wipes in from the left. scroll-controls.js scrubs --underline-reveal with the heading reveal
+				clip-path: inset(0 calc(100% - var(--underline-reveal, 100%)) 0 0);
+			}
 		}
 	}
 
 	&#intro {
-		justify-content: start;
 		min-height: 350vh;
-		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
+	}
+
+	&#about {
+
+		.about-logo {
+			transform: scale(1.5) translateY(20px);
+			transform-origin: right;
+		}
+
+		.sticky-inner {
+			padding-top: vw(80);
+			padding-bottom: vw(80);
+		}
+	}
+
+	&#contact {
+		min-height: 100vh;
 
 		.container-fluid {
-			position: sticky;
-			top: 0;
-			min-height: 100vh;
+			display: flex;
+			justify-content: center;
+		}
+
+		.contact {
 			display: flex;
 			flex-direction: column;
-			justify-content: center;
-			gap: vw(40);
-			--bs-gutter-x: 6vw;
-			padding-top: vw(120);
-			padding-bottom: vw(120);
-
-			@include media-breakpoint-up(lg) {
-				--bs-gutter-x: 14vw;
-			}
-
+			gap: vw(24);
+			width: 100%;
+			max-width: 760px;
 		}
 
-		// scale/y here are the pre-scrub fallback pose — GSAP's fromTo() in scroll-controls.js drives them once JS runs
-		.screen-inner {
-			transform: scale(.5) translateY(120px);
+		.contact__intro {
+			margin-bottom: 0;
+			font-size: max(16px, #{vw(20)});
+			color: var(--text-muted, #{$dark-grey});
+		}
 
-			h1 {
-				position: relative;
-				overflow: visible;
+		.contact-form {
+			display: flex;
+			flex-direction: column;
+			gap: vw(20);
+			margin-top: vw(16);
 
-				&::before {
-					content: '';
-					display: block;
-					background-image: url('/jslucas/images/hire-a.svg');
-					background-size: 100%;
-					position: absolute;
-					left: 0;
-					top: 50%;
-					width: vw(300);
-					height: vw(140);
-					z-index: -1;
-					transform: translateX(6vw) translateY(var(--burst-y)) rotate(var(--burst-angle)) scale(var(--burst-amount));
-					animation-delay: 2s;
+			&__row {
+				display: grid;
+				grid-template-columns: 1fr;
+				gap: vw(20);
+
+				@include media-breakpoint-up(md) {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
 			}
-		}
 
-		.spinning-text-container {
-			cursor: pointer;
-			width: vw(320);
-			aspect-ratio: 1 / 1;
-			scale: 0;
-			rotate: 90deg;
-			position: fixed;
-			left: 50%;
-			top: 50%;
-			transform: translateX(25vw) translateY(-10vw);
-			bottom: vw(-14);
-			right: vw(140);
+			&__field {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+			}
 
-			.spinning-text-inner {
-				font-weight: 400;
-				background-image: url('/jslucas/images/memojis.png');
-				background-size: cover;
-				background-position: left;
-				background-repeat: no-repeat;
-				border-radius: 50%;
-				overflow: hidden;
-				transition: scale ease-out 130ms;
+			&__label {
+				@include font-sans;
+				font-size: max(12px, #{vw(12)});
+				font-weight: 900;
+				font-style: italic;
+				text-transform: uppercase;
+			}
+
+			input,
+			textarea {
+				width: 100%;
+				padding: 12px 16px;
+				border: 1px solid var(--pill-border, #{$dark-grey});
+				border-radius: 12px;
+				background-color: transparent;
+				color: inherit;
+				font: inherit;
+				font-size: max(16px, #{vw(18)}); // 16px floor stops iOS zooming in on focus
+				transition: border-color .15s ease;
 
 				&:hover {
-					scale: 1.1;
-					background-position: center;
+					border-color: currentColor;
 				}
 
-				&:active {
-					scale: 0.9;
-					background-position: right;
+				&:focus-visible {
+					outline: 3px solid $accent-branding;
+					outline-offset: 2px;
 				}
+			}
 
-				.spin-svg {
+			textarea {
+				resize: vertical;
+				min-height: 160px;
+			}
+
+			// Honeypot: off-screen rather than display:none, which some bots skip
+			&__hp {
+				position: absolute;
+				left: -9999px;
+				width: 1px;
+				height: 1px;
+				opacity: 0;
+			}
+
+			&__actions {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: vw(20);
+			}
+
+			&__status {
+				margin-bottom: 0;
+				font-size: max(14px, #{vw(16)});
+
+				&:empty {
+					display: none;
+				}
+			}
+
+			&[data-state="error"] .contact-form__status {
+				color: #B3261E;
+			}
+		}
+	}
+
+	&#portfolio {
+
+		.h2 {
+			line-height: 1.2;
+			height: vw(60);
+		}
+
+		.horizontal-scroll {
+			display: flex;
+			flex-direction: column;
+			gap: vw(28);
+			overflow: hidden;
+			width: 100vw;
+			margin-left: calc(50% - 50vw);
+			--h-scroll-gutter: calc(#{$container-padding-x} / 2 - #{$grid-gutter-width} / 2); // same gutter both ends, so the last card gets the breathing room the first one does
+			padding-left: var(--h-scroll-gutter);
+			padding-right: var(--h-scroll-gutter);
+		}
+
+		.horizontal-scroll__track {
+			display: flex;
+			align-items: flex-end;
+			gap: vw(40);
+			width: max-content;
+			will-change: transform;
+			transform-origin: top;
+			--height: #{vw(480)};
+			min-height: var(--height); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
+		}
+
+		.gallery-card {
+			display: flex;
+			flex: 0 0 auto;
+			flex-direction: column;
+			gap: vw(16);
+			color: inherit; // off-black from main, ivory in .dark
+			text-decoration: none;
+			overflow: hidden;
+			aspect-ratio: 3 / 4;
+			height: var(--height);
+
+			&:not(.is-visible) {
+				display: none;
+			}
+
+			&__media {
+				border-radius: 4px;
+				overflow: hidden;
+				background-color: $off-black-3;
+				background-image: var(--thumb-bg, none); // gradient from .thumb-bg--{name}
+				height: var(--height);
+				aspect-ratio: 3 / 4;
+
+				img {
 					display: block;
 					width: 100%;
 					height: 100%;
+					object-fit: cover;
+				}
+			}
 
-					#circlePath {
-						stroke: $off-black;
-					}
+			@media (prefers-reduced-motion: no-preference) {
+				&__media img {
+					transition: transform 0.4s ease;
+				}
 
-					.spin-text {
-						transform-origin: center center;
-						animation: spin 20s linear infinite;
-						// fill: $off-black !important;
-						font-size: 6px;
-						font-style: italic;
-						letter-spacing: 0px;
-						font-weight: 800;
-						text-transform: uppercase;
-						scale: .94;
+				&:hover .gallery-card__media img,
+				&:focus-visible .gallery-card__media img {
+					transform: scale(1.05);
+				}
+			}
 
-						#textPath {
-							display: flex;
+			&__meta {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+			}
 
-							span {
-								display: inline-flex;
-							}
+			&__index {
+				@include font-sans;
+				font-size: vw(13);
+				color: var(--text-muted, #{$dark-grey});
+			}
+
+			&__tags {
+				display: flex;
+				gap: vw(4);
+				list-style: none;
+				margin: 0;
+				padding: 0;
+
+				li {
+					@include font-sans;
+					font-size: vw(12);
+					text-transform: uppercase;
+					letter-spacing: 0.04em;
+					color: var(--text-muted, #{$dark-grey});
+				}
+			}
+		}
+
+		.skills {
+			width: 100%;
+			display: flex;
+			text-align: left;
+			flex-wrap: wrap;
+			justify-content: left;
+			gap: vw(12);
+			align-content: center;
+
+			h3 {
+				display: flex;
+				align-items: center;
+				margin-right: vw(8);
+			}
+
+			.tag-button {
+				position: relative;
+				border: 1px solid var(--pill-border, #{$dark-grey});
+				border-radius: 99px;
+				cursor: pointer;
+				display: flex;
+				flex: 0 0 auto;
+				font-size: vw(14);
+				line-height: 1;
+				@include font-sans;
+				padding: vw(6) vw(10) vw(6) vw(28);
+
+				&::before {
+					content: "";
+					display: block;
+					width: vw(16);
+					height: vw(16);
+					position: absolute;
+					left: vw(6);
+					border-radius: 999px;
+					top: 50%;
+					transform: translateY(-50%);
+					background-color: var(--tag-colour, #{$off-black});
+				}
+
+				&[for="ux-ui"] {
+					--tag-colour: #{$accent-ux-ui};
+				}
+
+				&[for="branding"] {
+					--tag-colour: #{$accent-branding};
+				}
+
+				&[for="des-sys"] {
+					--tag-colour: #{$accent-des-sys};
+				}
+
+				&[for="front-end"] {
+					--tag-colour: #{$accent-front-end};
+				}
+
+				input {
+					opacity: 0;
+					position: absolute;
+					top: 0;
+					left: 0;
+					right: 0;
+					bottom: 0;
+					cursor: pointer;
+				}
+
+			}
+
+			// Dim unselected tags only once a skill is picked. On load and "All", every tag stays full.
+			&:has(.tag-filter:checked) .tag-button:not(:has(input:checked)) {
+				opacity: .4;
+			}
+		}
+
+		.box-container {
+			display: flex;
+			flex-direction: row;
+			justify-content: center;
+			align-content: flex-start;
+			flex-wrap: wrap;
+			height: 300px;
+		}
+
+		.item {
+			display: inline-flex;
+			justify-content: center;
+			align-items: center;
+			color: var(--color-just-black);
+			width: 200px;
+			height: 150px;
+			margin: 5px;
+			border-radius: 10px;
+		}
+
+		.logo {
+			position: absolute;
+			width: 60px;
+			bottom: 20px;
+			right: 30px;
+		}
+
+		@media screen and (max-width: 300px) {
+			.tag-button {
+				width: 100%
+			}
+		}
+
+		.gallery-card__tags li {
+			display: block;
+			width: vw(16);
+			height: vw(16);
+			border-radius: 999px;
+
+			&::before {
+				content: '';
+			}
+
+			&.tag-ux-ui {
+				background-color: $accent-ux-ui;
+			}
+
+			&.tag-des-sys {
+				background-color: $accent-des-sys;
+			}
+
+			&.tag-front-end {
+				background-color: $accent-front-end;
+			}
+
+			&.tag-branding {
+				background-color: $accent-branding;
+			}
+		}
+
+	}
+
+	.spinning-text-container {
+		cursor: pointer;
+		width: vw(320);
+		aspect-ratio: 1 / 1;
+		scale: 0;
+		rotate: 90deg;
+		// #intro's .sticky-inner is already viewport-pinned while stuck, so this rides along on that
+		// instead of position:fixed.
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translateX(25vw) translateY(-10vw);
+		bottom: vw(-14);
+		right: vw(140);
+
+		.spinning-text-inner {
+			font-weight: 400;
+			background-image: url('/jslucas/images/memojis.png');
+			background-size: cover;
+			background-position: left;
+			background-repeat: no-repeat;
+			border-radius: 50%;
+			overflow: hidden;
+			transition: scale ease-out 130ms;
+
+			&:hover {
+				scale: 1.1;
+				background-position: center;
+			}
+
+			&:active {
+				scale: 0.9;
+				background-position: right;
+			}
+
+			.spin-svg {
+				display: block;
+				width: 100%;
+				height: 100%;
+
+				#circlePath {
+					stroke: $off-black;
+				}
+
+				.spin-text {
+					transform-origin: center center;
+					animation: spin 20s linear infinite;
+					// fill: $off-black !important;
+					font-size: 6px;
+					font-style: italic;
+					letter-spacing: 0px;
+					font-weight: 800;
+					text-transform: uppercase;
+					scale: .94;
+
+					#textPath {
+						display: flex;
+
+						span {
+							display: inline-flex;
 						}
 					}
 				}
 			}
 		}
-
-		#usp {
-			position: relative;
-			pointer-events: none;
-			padding-right: vw(40);
-
-			#hero-btn {
-				position: absolute;
-				top: 0;
-				left: 50%;
-				transform: translateX(-50%);
-			}
-
-			li {
-				padding-left: vw(56);
-				display: flex;
-
-				h3 {
-					position: relative;
-					overflow: visible;
-					width: 110%;
-
-					&::before {
-						content: "";
-						display: block;
-						width: vw(16);
-						height: vw(16);
-						position: absolute;
-						border-radius: 999px;
-						top: 50%;
-						transform: translateY(-50%);
-						left: vw(-28);
-						scale: 0;
-						transition: scale .6s;
-					}
-				}
-
-				&:nth-child(1) {
-
-					h3::before {
-						background-color: $accent-pink;
-					}
-				}
-
-				&:nth-child(2) {
-
-					h3::before {
-						background-color: $accent-blue;
-						animation-delay: 3s;
-					}
-				}
-
-				&:nth-child(3) {
-
-					h3::before {
-						background-color: $accent-orange;
-						animation-delay: 1.2s;
-					}
-				}
-
-				&:nth-child(4) {
-
-					h3::before {
-						background-color: $accent-green;
-						animation-delay: 1.8s;
-					}
-				}
-			}
-		}
 	}
 
-	&#about {
-		min-height: 200vh;
+	// #usp {
+	// 	position: relative;
+	// 	pointer-events: none;
+	// 	padding-left: vw(72);
+	// 	// padding-right: vw(24);
+
+	// 	#hero-btn {
+	// 		position: absolute;
+	// 		top: 0;
+	// 		left: 50%;
+	// 		transform: translateX(-50%);
+	// 	}
+
+	// 	li {
+	// 		padding-left: vw(32);
+	// 		display: flex;
+	// 		flex-direction: column;
+
+	// 		h3 {
+	// 			position: relative;
+	// 			overflow: visible;
+	// 			width: 110%;
+
+	// 			&::before {
+	// 				content: "";
+	// 				display: block;
+	// 				width: vw(18);
+	// 				height: vw(18);
+	// 				position: absolute;
+	// 				border-radius: 999px;
+	// 				top: 50%;
+	// 				transform: translateY(-50%);
+	// 				left: vw(-28);
+	// 				scale: 0;
+	// 				transition: scale .3s; // fast, un-staggered hide — reveal's transition (below) overrides this while #usp.is-revealed
+	// 			}
+	// 		}
+
+	// 		&:nth-child(1) {
+
+	// 			h3::before {
+	// 				background-color: $accent-ux-ui;
+	// 			}
+	// 		}
+
+	// 		&:nth-child(2) {
+
+	// 			h3::before {
+	// 				background-color: $accent-branding;
+	// 			}
+	// 		}
+
+	// 		&:nth-child(3) {
+
+	// 			h3::before {
+	// 				background-color: $accent-des-sys;
+	// 			}
+	// 		}
+
+	// 		&:nth-child(4) {
+
+	// 			h3::before {
+	// 				background-color: $accent-front-end;
+	// 			}
+	// 		}
+	// 	}
+
+	// 	// --dot-delay is set per <li> by initUspReveal() in scroll-controls.js, matching its text stagger.
+	// 	&.is-revealed li h3::before {
+	// 		scale: 1;
+	// 		transition: scale .6s;
+	// 		transition-delay: var(--dot-delay, 0s);
+	// 	}
+	// }
+}
+
+/* Scroll stage — any element, not just <section>. CSS holds, ScrollTrigger only scrubs. */
+.sticky-container {
+	--scroll-distance: 100vh;
+	min-height: calc(100vh + var(--scroll-distance));
+	justify-content: flex-start;
+
+	.sticky-inner {
+		position: sticky;
+		top: 0;
+		left: 0;
+		min-height: 100vh;
+		flex-direction: column;
+		display: flex;
+		justify-content: center;
+		padding-top: calc(var(--bs-gutter-x) * 0.5);
+		padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 	}
 }

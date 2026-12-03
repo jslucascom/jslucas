@@ -1,0 +1,437 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/fiskars/${file}`;
+
+const email = `${base}#contact`; // homepage contact form, keeps the address out of the HTML
+
+const overview = [
+	{ label: "Role", text: "Lead Design Systems Designer" },
+	{ label: "Scope", text: "Three-tier, fully tokenised design system" },
+	{ label: "Tools", lines: ["Figma, Adobe Creative Suite,", "Agile Workflow, Atomic Design, Jira"] },
+	{
+		label: "Skills",
+		skills: [
+			{ label: "UX / UI Design", tag: "ux-ui" },
+			{ label: "Design Systems", tag: "des-sys" },
+		],
+	},
+];
+
+const story = [
+	{
+		n: "01.",
+		label: "Context",
+		title: "Fourteen brands that had grown up separately",
+		body: "Fiskars Group owns 14 global brands, from Fiskars to Gerber Gear. Each brand had built its own components over time, so the same button, card and form field existed in slightly different versions across the group. Developers rebuilt them site by site, and a fix in one place never reached the others.",
+	},
+	{
+		n: "02.",
+		label: "Tension",
+		title: "Consistency without cohesion",
+		body: "The group needed one way of building. The brands needed to stay distinct. A single shared library would flatten Gerber into Fiskars; separate libraries meant every fix was made fourteen times.",
+	},
+	{
+		n: "03.",
+		label: "Solution",
+		title: "Define a single source of truth",
+		body: "I led the Core UI Library, defining its token structure and its atoms, molecules and organisms, then led the Fiskars and Gerber Gear brand libraries built on top of it. I led the team setting the rules for what belonged in core versus a brand library, and worked with developers so the tokens in Figma matched the ones in code.",
+	},
+];
+
+const tiers = [
+	{
+		title: "Tier one: Foundation",
+		copy: "A “blank” framework that visually contrasts the brand libraries. Core atoms, molecules, and organisms are defined within a structure that is solid, yet able to be expanded upon.",
+	},
+	{
+		title: "Tier two: Brand components",
+		copy: "Each brand’s respective styles, assets, atoms, molecules, and organisms are designed in these libraries. Tokenisation enables toggling between brands.",
+	},
+	{
+		title: "Tier three: Brand UI",
+		copy: "Brand templates and pages are constructed using pre-existing components. Any foundational changes should be made at core, and published to each step.",
+	},
+];
+
+const decisions = [
+	{
+		title: "A blank core framework; more than a wireframe",
+		body: "The core library provides a neutral system framework for brands to build upon. If we instead styled it with Fiskars branding, every other brand would inherit Fiskars’s assumptions, and unnecessary effort would be spent undoing them.",
+	},
+	{
+		title: "Three tiers, not two",
+		body: "Brand components and brand pages live in separate libraries. Pages can only use published components, so nobody can quietly fork a button inside a template.",
+	},
+	{
+		title: "Brand switching, powered by tokens",
+		body: "Every brand decision is a token mapped back to core. Switching a design from Fiskars to Gerber becomes a token swap, not a redraw.",
+	},
+	{
+		title: "Changes only flow down",
+		body: "Foundational fixes happen at core and are published down; local patches aren’t allowed. One fix reaches all brands, and libraries can’t drift apart.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "Getting designers to stop detaching components",
+		body: [
+			"Early on, brand designers detached core components whenever they needed a small change, which quietly broke the chain of updates. Rather than lock things down, I added the variants they kept reaching for into core, and set a simple rule: if you need to detach, raise it, and we decide together whether it belongs in the system.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "Fourteen brands on one structure",
+		body: [
+			"All 14 brand libraries now sit on the same core. A fix to a core component reaches every brand through two publishes, and a design moves from Fiskars to Gerber by switching tokens rather than redrawing.",
+			"The bigger change was behavioural. Brand designers started new pages from existing templates instead of blank files, and conversations with developers moved from “why doesn’t this match?” to “which variant is this?”",
+		],
+	},
+];
+
+// Placeholder links until those case studies exist.
+const pager = [
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Primark",
+		href: `${base}#portfolio`,
+		thumb: `${base}images/portfolio/primark/primark-thumbnail.webp`,
+		thumbBg: "blue",
+		tags: ["ux-ui", "des-sys", "front-end"],
+	},
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Learn & Win Token System",
+		href: `${base}work/learn-win/`,
+		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.webp`,
+		thumbBg: "salmon",
+		tags: ["ux-ui", "des-sys", "front-end"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="Fiskars Group | Case study | Jason Lucas"
+	description="One design system, scalable across 14 global brands, versatile to each unique voice. A case study by Jason Lucas."
+>
+	<div class="cs-page">
+		<header class="cs-hero cs-hero--glow cs-hero--glow-orange">
+			<div class="container cs-hero__bar">
+				<a class="cs-back" href={base}>
+					<span class="cs-back__icon" aria-hidden="true">↙</span>
+					<span class="cs-back__text">Back to homepage</span>
+				</a>
+
+				<a class="cs-logo" href={base} aria-label="Jason Lucas, homepage">
+					<img
+						src={`${base}images/logo/jslucas-logo-light-oval-flat.svg`}
+						alt="Jslucas"
+						width="134"
+						height="40"
+					/>
+				</a>
+
+				<div class="cs-actions">
+					<a class="cs-talk" href={email}>
+						<span class="cs-talk__dot" aria-hidden="true"></span>
+						let’s talk
+					</a>
+					<a class="cs-icon-btn" href={email} aria-label="Contact Jason">
+						<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+							<circle cx="8" cy="8" r="2.6" />
+							<path d="M10.6 8v1.1a1.7 1.7 0 0 0 3.4 0V8a6 6 0 1 0-2.4 4.8" stroke-linecap="round" />
+						</svg>
+					</a>
+				</div>
+			</div>
+		</header>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("fiskars-mobile-product-listing-axes.webp")}
+				alt="Fiskars mobile product listing page for axes and forest tools, with filter and sort controls"
+				width="378"
+				height="496"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("fiskars-mobile-homepage-sale-banner.webp")}
+				alt="Fiskars mobile homepage with a search bar and a 25% off promotional banner"
+				width="306"
+				height="450"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-4 cs-inset-start">
+							<h1 id="cs-title" class="cs-title">Fiskars</h1>
+							<p class="cs-lead">
+								One design system, scalable across 14 global brands, versatile to each unique voice.
+							</p>
+							<p class="cs-body">
+								I led the design of a three-tier, tokenised design system that lets Fiskars Group’s
+								14 global brands share one structure, while Fiskars still looks like Fiskars and
+								Gerber still looks like Gerber.
+							</p>
+						</div>
+
+						<div class="col-lg-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="cs-overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.lines && row.lines.map((line, i) => (
+													<>
+														{i > 0 && <br />}
+														{line}
+													</>
+												))}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`cs-dot cs-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("fiskars-website-homepage-category-screens.webp")}
+						alt="Fiskars homepage and a product category page on angled desktop screens"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Context, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="cs-overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="cs-overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="cs-h5">{item.title}</h3>
+											<p class="cs-body cs-body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<div class="row cs-row">
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("fiskars-mobile-screens-mockup.webp")}
+								alt="Fiskars mobile designs on angled phone screens"
+								width="640"
+								height="640"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("fiskars-website-desktop-monitor-mockup.webp")}
+								alt="Fiskars desktop website on a monitor, showing a special edition banner and an Inspiration and tips section"
+								width="640"
+								height="640"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+				</div>
+
+				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-system">
+					<h2 id="cs-system" class="cs-overline cs-panel__head">
+						<span class="cs-accent">04.</span>
+						<span class="cs-overline__italic">The system</span>
+					</h2>
+
+					<div class="cs-system">
+						<div class="cs-system__tiers">
+							{
+								tiers.map((tier) => (
+									<div class="cs-tier__copy">
+										<h3 class="cs-overline cs-overline--rule cs-overline__italic">{tier.title}</h3>
+										<p class="cs-body cs-body--sm">{tier.copy}</p>
+									</div>
+								))
+							}
+						</div>
+						<img
+							class="cs-system__img"
+							src={img("fiskars-design-system-structure-diagram.png")}
+							alt="Design system structure: the Core UI Library publishes to the Fiskars and Gerber UI libraries, which each publish to their brand UI, with room to add more brands"
+							width="1280"
+							height="1280"
+							loading="lazy"
+						/>
+					</div>
+				</section>
+
+				<section class="cs-brands" aria-label="Design system, switch between brand themes">
+					<div class="cs-switch" role="radiogroup" aria-labelledby="cs-switch-label">
+						<span id="cs-switch-label" class="cs-overline cs-overline__italic">Toggle brand:</span>
+						<input class="visually-hidden" type="radio" name="brand" id="brand-core" value="core" checked />
+						<input class="visually-hidden" type="radio" name="brand" id="brand-fiskars" value="fiskars" />
+						<div class="cs-switch__track">
+							<label class="cs-switch__opt" for="brand-core">Core</label>
+							<label class="cs-switch__opt" for="brand-fiskars">Fiskars</label>
+						</div>
+
+						<div class="cs-ds" role="region" aria-label="Design system component sheet, scrolls sideways on small screens" tabindex="0">
+							<div class="cs-ds__stage">
+							<div class="cs-ds__layer cs-ds__layer--core">
+							<img
+								class="cs-ds__img cs-ds__img--core"
+								src={img("fiskars-design-system-core-theme-components.webp")}
+								alt="Core theme component sheet: buttons, radios, toggles, a product listing page and a product card"
+								width="1320"
+								height="724"
+								loading="eager"
+								decoding="async"
+							/>
+							</div>
+							<div class="cs-ds__layer cs-ds__layer--fiskars">
+							<img
+								class="cs-ds__img cs-ds__img--fiskars"
+								src={img("fiskars-design-system-fiskars-theme-components.webp")}
+								alt="Fiskars theme component sheet: the same components restyled in Fiskars orange"
+								width="1320"
+								height="724"
+								loading="eager"
+								decoding="async"
+							/>
+							</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="cs-overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="cs-overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="cs-h5">{d.title}</h3>
+									<p class="cs-body cs-body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide">
+					<img
+						src={img("fiskars-web-pages-desktop-collage.webp")}
+						alt="Collage of Fiskars web pages on tilted screens"
+						width="1320"
+						height="640"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="cs-overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="cs-overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="cs-h5">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="cs-body cs-body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<nav class="cs-pager" aria-label="More projects">
+			<div class="container">
+				<ul class="cs-pager__list">
+					{
+						pager.map((p) => (
+							<li class={`cs-pager__item cs-pager__item--${p.dir.toLowerCase()}`}>
+								<a class="cs-pager__link" href={p.href}>
+									<span class="cs-pager__dir">
+										<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
+									</span>
+									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`}>
+										<img src={p.thumb} alt="" loading="lazy" />
+									</span>
+									<span class="cs-pager__meta">
+										<span class="cs-pager__name">{p.name}</span>
+										<span class="cs-pager__tags">
+											{p.tags.map((t) => (
+												<span class={`cs-dot cs-dot--${t}`} />
+											))}
+										</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</nav>
+	</div>
+</CaseStudyLayout>

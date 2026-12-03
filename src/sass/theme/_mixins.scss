@@ -13,19 +13,27 @@
 	font-size: clamp(#{math.div($min-px, 16)}rem, #{vw($preferred-px)}, #{math.div($max-px, 16)}rem) !important;
 }
 
-// Builds an @font-face block. $formats maps file extension to CSS format name.
-@mixin font-face($family, $file, $weight: normal, $style: normal, $formats: ('woff2': 'woff2', 'woff': 'woff')) {
-	$srcs: ();
-	@each $ext, $format in $formats {
-		$srcs: append($srcs, url('/jslucas/fonts/#{$file}.#{$ext}') format('#{$format}'), comma);
-	}
+@function vh($value) {
+	@return calc($value / 860 * 100vh);
+}
 
-	@font-face {
-		font-family: $family;
-		src: $srcs;
-		font-weight: $weight;
-		font-stretch: normal;
-		font-style: $style;
-		font-display: swap;
-	}
+// Base face for body copy.
+@mixin font-body {
+	font-family: 'ZT Nature Variable', system-ui, sans-serif;
+}
+
+@mixin font-sans {
+	font-family: 'Roboto Flex', system-ui, sans-serif;
+}
+
+@mixin font-display {
+	font-family: 'SFC Steal Deal', system-ui, sans-serif;
+}
+
+@mixin font-display-serif {
+	font-family: 'NeoForma Serif', system-ui, serif;
+}
+
+@mixin font-display-sans {
+	font-family: 'NeoForma Sans', system-ui, sans-serif;
 }

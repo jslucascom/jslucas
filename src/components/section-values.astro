@@ -8,9 +8,32 @@ const { CustomClass = "section section-values" } = Astro.props;
 ---
 
 <section class={CustomClass} id="values" data-section="values">
-	<div class="container-fluid justify-content-start align-content-center">
-		<div class="row">
-			<img src="images/placeholder.png" alt="">
+	<div class="container-fluid sticky-container" data-text-reveal data-hold-vh="15" style="--scroll-distance: 215vh">
+		<div class="sticky-inner">
+			<div class="row align-items-end text-reveal">
+				<div class="col-6">
+					<img src="images/logo/jslucas-logo-dark-ellipse-metal.png" alt="" class="about-logo"
+					/>
+				</div>
+				<div class="col-4">
+					<h2 split-text chars-scroll-reveal class="h2"><i>Lo</i><i class="font-sans">ve co</i>de,<br><i class="font-sans">Lo</i><i>ve d</i><i class="font-sans">es</i><i>ign.</i></h2>
+					<p split-text chars-scroll-reveal class="text-justify">
+						For the past twelve years I've built a career on bridging
+						the gap between design and development. And friends, <i>I’ve seen it all*</i
+						>.
+					</p>
+					<p split-text chars-scroll-reveal class="text-justify">
+						My work spans from concept to code, meaning design decisions
+						are made with fewer assumptions and technical risks are
+						spotted early. I deliver products that are faster to ship,
+						technically solid and, most importantly, provide an improved
+						experience for the end user.
+					</p>
+					<p split-text chars-scroll-reveal class="no-split">
+						<i>* Heavy use of hyperbole. I am only one man.</i>
+					</p>
+				</div>
+			</div>
 		</div>
 	</div>
 </section>

@@ -1,27 +1,22 @@
 // 3D LAPTOP ANIMATION
-#laptop-3d-canvas-container {
-	position: absolute;
-	top: 0;
-	width: 100vw;
-	height: 500vh;
-	z-index: 220;
-	pointer-events: none;
+#laptop {
+	transform: translate(var(--laptop-zoom-x, 0), var(--laptop-zoom-y, 0)) scale(var(--laptop-zoom, 1)); // laptop-3d.js. Zooms until the screen covers the viewport
+}
 
-	#laptop-3d-canvas-inner {
-		position: sticky;
-		top: 0;
-		width: 100vw;
-		height: 100vh;
-		display: flex;
-		flex-direction: column;
-		padding-top: vw(0);
-		padding-bottom: vw(0);
+// Zoom complete: everything in #hero is behind the DOM screen, so stop painting it. Comes back on scroll-up.
+// visibility, not display: ScrollTrigger still measures #hero
+#hero.is-zoomed {
+	visibility: hidden;
+}
+
+// Rides #hero's .sticky-inner, already pinned for the whole 200vh scrub. No track of its own.
+#laptop-3d-canvas {
+	width: 100%;
+	height: 100%;
+	z-index: 800;
+
+	canvas {
 		z-index: 800;
-		scale: 1; // pre-scrub fallback pose — scroll-controls.js's GSAP timeline tweens this 1 → 2.2 directly
-
-		canvas {
-			z-index: 800;
-		}
 	}
 }
 
@@ -29,7 +24,7 @@
 	position: absolute;
 	left: 50vw;
 	top: 70vh;
-	z-index: 1;
+	z-index: -1;
 	mix-blend-mode: soft-light;
 	transform: translate(-50%, -50%) scale(1);
 	width: vw(1000);
@@ -39,29 +34,14 @@
 
 #laptop-3d-loading {
 	position: fixed;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
+	top: 0;
+	left: 0;
+	bottom: 0;
+	right: 0;
 	color: white;
 	font-size: 18px;
-	z-index: 100;
+	z-index: 9999;
 	background: rgba(0, 0, 0, 0.8);
 	padding: 20px 40px;
 	border-radius: 10px;
-}
-
-#laptop-3d-error-message {
-	position: fixed;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-	color: #ff4444;
-	font-size: 16px;
-	z-index: 100;
-	background: rgba(0, 0, 0, 0.9);
-	padding: 30px;
-	border-radius: 10px;
-	max-width: 80%;
-	display: none;
-	text-align: center;
 }

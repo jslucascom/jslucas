@@ -1,0 +1,69 @@
+---
+import Navbar from "../components/navbar.astro";
+
+export interface Props {
+	CustomClass?: string;
+}
+const { CustomClass = "section section-screen" } = Astro.props;
+---
+
+<div class="sticky-screen-container" id="intro">
+	<section class={CustomClass} id="screen" data-section="screen">
+		<Navbar />
+		<div class="container-fluid">
+			<div class="row">
+				<div class="col">
+					<h1 class="h1 mt-5 mb-5 text-center" id="h1">
+						<span class="font-display">Hire a</span>
+						<span>
+							<i>Pro</i>du<i>ct</i> <i>Desi</i>gn<i>er</i>
+						</span>
+						<span>
+							<i>W</i>ho Cod<i>es!</i>
+						</span>
+					</h1>
+				</div>
+			</div>
+		</div>
+		<div class="container-fluid" id="usp">
+			<div
+				data-intro-columns
+				class="intro-columns d-grid gap-5"
+			>
+				<div>
+					<h3 split-text lines-skew-up class="h3">
+						User Experience
+					</h3>
+					<p split-text lines-skew-up class="mb-0 smaller">
+						I make user-informed decisions that solve real problems and deliver quantitive outcomes.
+					</p>
+				</div>
+				<div>
+					<h3 split-text lines-skew-up class="h3">
+						User Interface
+					</h3>
+					<p split-text lines-skew-up class="mb-0 smaller">
+						I craft polished, accessible interfaces that balance usability with quality engagement.
+					</p>
+				</div>
+				<div>
+					<h3 split-text lines-skew-up class="h3">
+						Design Systems
+					</h3>
+					<p split-text lines-skew-up class="mb-0 smaller">
+						I build robust, scalable design systems that help teams move faster and stay consistent.
+					</p>
+				</div>
+				<div>
+					<h3 split-text lines-skew-up class="h3">
+						Front-end Development
+					</h3>
+					<p split-text lines-skew-up class="mb-0 smaller">
+						I write production-ready front-end code that turns concepts into efficient, functional products.
+					</p>
+				</div>
+			</div>
+		</div>
+		<!-- <SvgSpinningText /> -->
+	</section>
+</div>

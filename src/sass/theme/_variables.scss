@@ -2,30 +2,58 @@
 // To overwrite a Bootstrap variable you don´t have to touch the Bootstrap folder.
 // Just copy a variable from src/sass/assets/bootstrap5/_variables.scss, paste it here and edit the value.
 
-$accent-pink: 		#DE5487;
-$accent-blue:		#0BADBF;
-$accent-orange: 	#F2911B;
-$accent-green: 		#B9BF04;
+$accent-ux-ui: 		#DE5487;
+$accent-branding:	#0BADBF;
+$accent-des-sys: 	#F2911B;
+$accent-front-end: 	#B9BF04;
 
 $dark:				#1C1B25;
 $black: 			#000000;
-$off-black: 		#18171A;
+$off-black: 		#0A0A0A;
 $off-black-1:		#111111;
 $off-black-2:		#222222;
 $off-black-3: 		#333333;
-$dark-grey: 		#555555;
+$dark-grey: 		#55504D;
 $grey:				#BBBDB7;
-$off-white:			#EDE9DE;
+$screen:			#E3DDD5;
+$ivory:				#F2EBE3;
+$pebble:			#9C9796; // case-study pill borders
 
-$off-white-trans:	rgba(237, 233, 222, 0.3);
+$ivory-trans:	rgba(242, 235, 227, 0.1);
+
+// Thumbnail background gradients (Figma "Gradient" variables: Start -> End).
+// Thumbnails are transparent; .thumb-bg--{name} paints the gradient behind them in CSS.
+$thumb-gradient-angle: 115deg;
+$thumb-gradients: (
+	yellow:    (#E8B45A, #C77A18),
+	taupe:     (#CCAEA3, #795B53),
+	navy:      (#315E78, #143952),
+	purple:    (#B3A0D4, #60478F),
+	rose:      (#DEB0B2, #A96872),
+	green:     (#4D5544, #20261D),
+	pink:      (#D79DB8, #914C72),
+	blue:      (#84A1AE, #345C70),
+	orange:    (#DD986E, #A94D25),
+	sandstone: (#BFB4B0, #70605C),
+	charcoal:  (#383838, #141414),
+	pebble:    (#B4B2B1, #9E9994),
+	salmon:    (#C6605D, #782629),
+	dark-teal: (#0E1F1F, #030909),
+);
 
 $primary: $off-black-3; // Once we've changed the value, we'll also make it the primary brand color.
 
+// Header reversal mask: opaque between --inv-a and --inv-b (the .dark band behind the element,
+// set per element by header-invert.js), transparent elsewhere.
+$inv-band: linear-gradient(to bottom,
+		transparent var(--inv-a, 0px), #000 var(--inv-a, 0px),
+		#000 var(--inv-b, 0px), transparent var(--inv-b, 0px));
+
 // Grid gutter width
-$grid-gutter-width: 4vw;
+$grid-gutter-width: vw(40);
 
 // Container padding (this affects the horizontal margins)
-$container-padding-x: 12vw;
+$container-padding-x: vw(96);
 
 // Or if you want to control spacing more granularly:
 $spacer: 1rem; // Base spacer unit
@@ -42,3 +70,6 @@ $spacers: (
 $container-max-widths: (
 	sm: 1320px
 );
+
+// Bootstrap nav override (must load before bootstrap)
+$nav-link-font-size: vw(10);

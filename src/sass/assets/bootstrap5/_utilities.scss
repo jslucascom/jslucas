@@ -498,7 +498,9 @@ $utilities: map-merge(
       values: (
         start: left,
         end: right,
+        right: right,
         center: center,
+        justify: justify,
       )
     ),
     "text-decoration": (
