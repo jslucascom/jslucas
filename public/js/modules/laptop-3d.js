@@ -30,6 +30,10 @@ const ZOOM = { cover: 1, settleFrom: .6 };
 // the model's screen rather than over the bezel. Eases out over the settle, so it's exact by the end of the spin.
 const SPIN_INSET = 0.03;
 
+// Closed laptop's resting height above the viewport's middle, as a fraction of viewport height (centreRestPose).
+// Shadow sits separately at 65vh (.laptop-shadow).
+const REST_RAISE = 0.15;
+
 // Below this aspect the camera widens, so the laptop scales with viewport width instead of height.
 const FIT = { fov: 45, aspect: 16 / 10 };
 
@@ -161,6 +165,37 @@ function prepareModel(gltf) {
 	laptop.position.z = -box.getCenter(new THREE.Vector3()).z * baseScale * SPIN.scale[0];
 
 	scene.add(laptop);
+	centreRestPose();
+}
+
+// Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette is centred across the viewport and
+// REST_RAISE of the viewport height above its middle. Re-solved whenever the camera's fov changes.
+function centreRestPose() {
+	const p = new THREE.Vector3(), target = new THREE.Vector3();
+	for (let i = 0; i < 3; i++) {
+		applyPose(0, 0);
+		laptop.updateMatrixWorld(true);
+		camera.updateMatrixWorld();
+		let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, sumZ = 0, n = 0;
+		laptop.traverse((child) => {
+			const pos = child.isMesh && child.geometry.attributes.position;
+			if (!pos) return;
+			for (let v = 0; v < pos.count; v++) {
+				p.fromBufferAttribute(pos, v).applyMatrix4(child.matrixWorld).project(camera);
+				minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+				minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+				sumZ += p.z; n++;
+			}
+		});
+		if (!n) return;
+		// Shift by the world-space gap between the silhouette's centre and its target, at the laptop's depth.
+		// NDC spans 2 for the full viewport height, so a raise of r viewport heights is 2r in NDC.
+		const depth = sumZ / n;
+		target.set(0, REST_RAISE * 2, depth).unproject(camera);
+		p.set((minX + maxX) / 2, (minY + maxY) / 2, depth).unproject(camera);
+		SPIN.x[0] += target.x - p.x;
+		SPIN.y[0] += target.y - p.y;
+	}
 }
 
 // ─── Render ─────────────────────────────────────────────────────────────
@@ -370,12 +405,14 @@ export function initLaptop3D() {
 	// Render buffer fills the viewport, no CSS scaling
 	function handleResize() {
 		camera.aspect = window.innerWidth / window.innerHeight;
+		const prevFov = camera.fov;
 		camera.fov = fitFov(camera.aspect);
 		camera.updateProjectionMatrix();
 		renderer.setSize(window.innerWidth, window.innerHeight);
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 		if (domScreen) setScreenCorners(domScreen.offsetWidth / domScreen.offsetHeight);
 		if (!laptop) return;
+		if (camera.fov !== prevFov) centreRestPose(); // REST_RAISE is a share of the view, so it moves with fov
 		zoomEnd = zoomFrom = openNdc = null; // re-measured for the new viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes
 		if (loop.isVisible()) renderer.render(scene, camera);

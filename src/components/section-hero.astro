@@ -1,5 +1,4 @@
 ---
-import JSHeroHeading from "./js-hero-heading.astro";
 import JSLaptop3D from "./js-laptop-3d.astro";
 
 export interface Props {
@@ -8,28 +7,41 @@ export interface Props {
 const { customClass = "section section-hero sticky-container" } = Astro.props;
 ---
 
-<!-- <div class="scroll-position"></div> -->
 <section class={`${customClass}`} id="hero">
-	<div class="sticky-inner container-fluid justify-content-between">
-		<div class="row">
-			<div class="col">
-				<img src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="" width="64" />
-			</div>
+	<div class="sticky-inner hero">
+		<div class="hero__top">
+			<img class="hero__logo" src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="Jslucas" width="64" height="64" />
+			<nav class="hero__nav" id="hero-nav" aria-label="Primary">
+				<a class="hero__nav-link" href="#portfolio">Work</a>
+				<a class="hero__nav-link" href="#values">Values</a>
+				<a class="hero__talk" href="#contact" data-scroll="skip">
+					<span class="hero__talk-dot" aria-hidden="true"></span>
+					Let’s talk
+				</a>
+			</nav>
 		</div>
-		<div class="row">
-			<div class="col">
-				<JSHeroHeading />
-				<JSLaptop3D />
-			</div>
-		</div>
-		<div class="row">
-			<div class="col text-center">
-				<div class="mag-zone">
-					<a href="#intro" class="mag-btn" id="simple-solution">
-						<span class="mag-btn__label">My solution is simple</span>
-					</a>
-				</div>
-			</div>
-		</div>
+
+		<h1 class="hero__heading">
+			<span class="hero__line hero__line--top">
+				<span>Ready to take</span>
+				<span>your users from</span>
+			</span>
+			<span class="hero__line hero__line--bottom">
+				<span class="hero__big">Intrigued</span>
+				<span class="hero__to">to</span>
+				<span class="hero__big">Invested?</span>
+			</span>
+		</h1>
+
+		<JSLaptop3D />
+
+		<a href="#intro" class="hero__scroll" id="simple-solution">
+			<span class="hero__scroll-label">My solution is simple <b>™</b></span>
+			<svg class="hero__chevrons" width="11" height="24" viewBox="0 0 10.7071 24.0607" fill="none" aria-hidden="true">
+				<path opacity="0.6" d="M0.353553 0.353553L5.35355 5.35355L10.3536 0.353553" stroke="currentColor" />
+				<path opacity="0.8" d="M0.353553 9.35355L5.35355 14.3536L10.3536 9.35355" stroke="currentColor" />
+				<path d="M0.353553 18.3536L5.35355 23.3536L10.3536 18.3536" stroke="currentColor" />
+			</svg>
+		</a>
 	</div>
 </section>

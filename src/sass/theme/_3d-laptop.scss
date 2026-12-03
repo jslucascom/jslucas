@@ -23,10 +23,11 @@
 .laptop-shadow {
 	position: absolute;
 	left: 50vw;
-	top: 70vh;
+	top: 65vh; // under the laptop (laptop-3d.js REST_RAISE)
 	z-index: -1;
 	mix-blend-mode: soft-light;
-	transform: translate(-50%, -50%) scale(1);
+	// The SVG's artwork only spans x 0–614 of its 1000 canvas, so anchor on the artwork's centre (30.7%), not the canvas's
+	transform: translate(-30.7%, -50%) scale(1);
 	width: vw(1000);
 	aspect-ratio: 1000 / 100;
 	// animation: shadow 8s linear infinite;

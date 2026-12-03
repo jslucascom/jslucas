@@ -32,18 +32,146 @@ section {
 		top: 0;
 		min-height: 300vh;
 
-		#hero-heading-canvas {
-			position: absolute;
-			top: 0;
-			left: 50%;
-			width: 100vw;
-			transform: translateX(-50%);
-			pointer-events: none;
+		background-color: $off-black;
+		color: $ivory;
 
-			// per-breakpoint override — JS reads clientWidth on resize, so any value here just works.
-			@include media-breakpoint-down(xl) {
-				width: 100vw;
+		// Figma 1862:8998. Logo + nav / heading / scroll cue, spread top to bottom.
+		.hero {
+			width: 100%;
+			height: 100vh;
+			padding: vw(88);
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.hero__top {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+			position: relative;
+			z-index: 2;
+		}
+
+		.hero__logo {
+			width: max(40px, #{vw(64)});
+			height: auto;
+		}
+
+		.hero__nav {
+			display: flex;
+			align-items: center;
+			gap: max(16px, #{vw(24)});
+		}
+
+		.hero__nav-link,
+		.hero__talk {
+			@include font-sans;
+			font-size: max(11px, #{vw(12)});
+			font-weight: 1000;
+			font-style: italic;
+			line-height: 1;
+			letter-spacing: .02em;
+			text-transform: uppercase;
+			color: $ivory;
+			text-decoration: none;
+			transition: opacity .2s;
+
+			&:hover,
+			&:focus-visible {
+				color: $ivory;
+				opacity: .7;
 			}
+		}
+
+		.hero__talk {
+			display: inline-flex;
+			align-items: center;
+			gap: 12px;
+			height: 32px;
+			padding: 0 16px 0 11px;
+			border: 1px solid $dark-grey;
+			border-radius: 48px;
+		}
+
+		.hero__talk-dot {
+			width: 8px;
+			height: 8px;
+			margin: 2.5px;
+			border-radius: 50%;
+			background: $accent-front-end;
+			box-shadow: 0 0 0 4px rgba($accent-front-end, .24), 0 0 0 4.5px rgba($accent-front-end, .4);
+		}
+
+		.hero__heading {
+			display: flex;
+			flex-direction: column;
+			gap: vw(32);
+			margin: 0;
+			color: $ivory;
+			font-size: inherit;
+			line-height: 1;
+		}
+
+		.hero__line {
+			display: flex;
+			align-items: baseline;
+			white-space: nowrap;
+		}
+
+		// Top line spans the bottom line's width, one phrase at each end.
+		.hero__line--top {
+			justify-content: space-between;
+			@include font-display-sans;
+			font-style: italic;
+			font-weight: 400;
+			font-size: vw(56);
+			word-spacing: .2em;
+		}
+
+		.hero__line--bottom {
+			gap: vw(36);
+		}
+
+		.hero__big {
+			@include font-sans;
+			font-size: vw(112);
+			font-weight: 700;
+			font-style: italic;
+			text-transform: uppercase;
+		}
+
+		.hero__to {
+			@include font-display-sans;
+			font-style: italic;
+			font-size: vw(56);
+		}
+
+		.hero__scroll {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: space-between;
+			height: 64px;
+			position: relative;
+			z-index: 2;
+			@include font-display-sans;
+			font-size: 14px;
+			line-height: 1;
+			color: $ivory;
+			text-decoration: none;
+
+			b {
+				font-weight: 700;
+			}
+
+			&:hover .hero__chevrons {
+				transform: translateY(4px);
+			}
+		}
+
+		.hero__chevrons {
+			transition: transform .3s ease;
 		}
 
 		#laptop {
@@ -55,11 +183,6 @@ section {
 			z-index: 1;
 			margin-left: -50vw;
 			pointer-events: none;
-		}
-
-		#simple-solution {
-			position: relative;
-			margin-bottom: vw(40);
 		}
 	}
 

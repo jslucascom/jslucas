@@ -354,7 +354,7 @@ function initSimpleSolutionScroll() {
 }
 
 // ─── Header nav anchor scroll ──────────────────────────────────────────
-// #nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="skip" links
+// #nav and #hero-nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="skip" links
 // (eg. "Let's talk" → #contact) cut to a screen's height away first, so the glide is one short, smooth
 // move instead of a crawl through every scroll stage in between.
 function skipTo(destY) {
@@ -369,7 +369,7 @@ function skipTo(destY) {
 }
 
 function initNavScroll() {
-	document.querySelectorAll('#nav a[href^="#"]:not([href="#"])').forEach((link) => {
+	document.querySelectorAll('#nav a[href^="#"]:not([href="#"]), #hero-nav a[href^="#"]').forEach((link) => {
 		const section = document.querySelector(link.getAttribute("href"));
 		if (!section) return;
 		link.addEventListener("click", (e) => {
