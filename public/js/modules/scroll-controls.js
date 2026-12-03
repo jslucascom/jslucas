@@ -102,21 +102,8 @@ function initUspReveal(splitReady) {
 
 	// The split tweens only exist once splitting (which waits on fonts) is done, so a hero-active change
 	// before then is applied as soon as they're ready, using whatever the state is by that point.
-	// Height 0 while hidden (padding too, or that would still show), easing to its natural height as it
-	// reveals, and back. The padding comes from CSS each time, so a resize can't leave a stale value behind.
-	gsap.set(usp, { height: 0, paddingBottom: 0, overflow: "hidden" });
-	const naturalPadding = () => {
-		const hidden = usp.style.paddingBottom;
-		usp.style.paddingBottom = "";
-		const value = getComputedStyle(usp).paddingBottom;
-		usp.style.paddingBottom = hidden;
-		return value;
-	};
 	const apply = () => {
 		usp.classList.toggle("is-revealed", heroActive);
-		gsap.to(usp, heroActive
-			? { height: "auto", paddingBottom: naturalPadding(), duration: 1, ease: "power3.out", overwrite: true, clearProps: "paddingBottom" }
-			: { height: 0, paddingBottom: 0, duration: 0.5, ease: "power2.in", overwrite: true });
 		if (heroActive) splits.forEach((el) => revealSplitText(el));
 		else splits.forEach(hideSplitText);
 	};
@@ -255,49 +242,13 @@ function initDock() {
 const INTRO_SNAP_VH = 30; // snap window either side of #intro's resting point
 const SPIN_END = 0.5; // spin owns the first half of #hero's scrub span
 const ZOOM_START = 0.55; // zoom phase: #laptop scale-up and #screen growth, from here to the end
-const H1_START = 0.02; // heading reveal starts as the laptop starts spinning…
-const H1_END = SPIN_END; // …and is complete as the spin finishes
-
-// #h1's reveal, scrubbed by the hero scroll: "Hire a" pops in, the letters slide up, and the underline
-// under "Codes" wipes in UNDERLINE_LEAD seconds (timeline time) before that word's first letter rises.
-const H1_LETTERS_AT = 0.25;
-const H1_LETTER_STAGGER = 0.04;
-const UNDERLINE_LEAD = 0.2;
-let heroHeadingTl = null;
-let heroScroll = null;
-const heroHeadingProgress = (heroProgress) => gsap.utils.clamp(0, 1, (heroProgress - H1_START) / (H1_END - H1_START));
-
-function initHeroHeading(splitReady) {
-	const h1 = document.querySelector("#h1");
-	if (!h1) return;
-	splitReady.then(() => {
-		if (typeof SplitText === "undefined") return h1.classList.add("is-ready");
-		const badge = h1.querySelector(".font-display");
-		const lines = [...h1.children].filter((el) => el !== badge);
-		const { chars } = SplitText.create(lines, { type: "chars", mask: "chars", charsClass: "char" });
-
-		const tl = gsap.timeline({ paused: true });
-		if (badge) {
-			// Scale via a custom property: the badge's own CSS transform (rotate + vw offsets) stays intact
-			tl.fromTo(h1, { "--badge-scale": 0 }, { "--badge-scale": 1, duration: 0.5, ease: "back.out(2)" }, 0);
-			tl.from(badge, { opacity: 0, duration: 0.2 }, 0);
-		}
-		tl.from(chars, { yPercent: 110, duration: 0.7, ease: "expo.out", stagger: H1_LETTER_STAGGER }, H1_LETTERS_AT);
-
-		const text = chars.map((c) => c.textContent).join("");
-		const codesAt = text.indexOf("Cod");
-		const underlineAt = H1_LETTERS_AT + Math.max(codesAt, 0) * H1_LETTER_STAGGER - UNDERLINE_LEAD;
-		tl.fromTo(h1, { "--underline-reveal": "0%" }, { "--underline-reveal": "100%", duration: 0.6, ease: "power2.out" }, Math.max(underlineAt, 0));
-
-		heroHeadingTl = tl;
-		tl.progress(heroHeadingProgress(heroScroll?.progress ?? 0));
-		h1.classList.add("is-ready"); // _section.scss keeps it hidden until here, so the unsplit text never flashes
-	});
-}
+const H1_DURATION = 0.2; // h1 split reveal, scrubbed in onUpdate
+const H1_START = 0.52; // starts right as the spin finishes
 
 function initHeroReveal() {
 	const hero = document.querySelector("#hero");
 	if (!hero) return;
+	const h1 = document.querySelector("#h1");
 	const main = document.querySelector("#main");
 
 	const tl = gsap.timeline({
@@ -311,7 +262,8 @@ function initHeroReveal() {
 				const zoom = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
 				setLaptopZoomProgress(zoom);
 				hero.classList.toggle("is-zoomed", zoom >= 1); // #hero is fully behind the DOM screen, stop painting it
-				heroHeadingTl?.progress(heroHeadingProgress(self.progress));
+				// Looked up fresh each time. SplitText's onSplit can resolve late (font loading)
+				getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
 
 				const isActive = self.progress >= 1;
 				main?.classList.toggle("active", isActive);
@@ -319,7 +271,6 @@ function initHeroReveal() {
 			}
 		}
 	});
-	heroScroll = tl.scrollTrigger;
 
 	// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model
 
@@ -403,11 +354,18 @@ function initSimpleSolutionScroll() {
 }
 
 // ─── Header nav anchor scroll ──────────────────────────────────────────
-// #nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="jump" links
-// (eg. "Let's talk" → #contact) go straight there instead of crawling through the scroll stages on the way.
-function jumpTo(destY) {
-	if (lenis) lenis.scrollTo(destY, { immediate: true, force: true });
-	else window.scrollTo(0, destY);
+// #nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="skip" links
+// (eg. "Let's talk" → #contact) cut to a screen's height away first, so the glide is one short, smooth
+// move instead of a crawl through every scroll stage in between.
+function skipTo(destY) {
+	const lead = window.innerHeight;
+	const fromY = window.scrollY;
+	if (Math.abs(destY - fromY) > lead) {
+		const cutY = destY > fromY ? destY - lead : destY + lead;
+		if (lenis) lenis.scrollTo(cutY, { immediate: true, force: true });
+		else window.scrollTo(0, cutY);
+	}
+	smoothScrollTo(destY, { cap: true });
 }
 
 function initNavScroll() {
@@ -416,7 +374,7 @@ function initNavScroll() {
 		if (!section) return;
 		link.addEventListener("click", (e) => {
 			e.preventDefault();
-			if (link.dataset.scroll === "jump") jumpTo(linkDestY(link, section));
+			if (link.dataset.scroll === "skip") skipTo(linkDestY(link, section));
 			else smoothScrollTo(linkDestY(link, section), { cap: true });
 		});
 	});
@@ -432,7 +390,6 @@ export function initScrollControls() {
 	initSmoothScroll();
 	const splitReady = initTextSplit();
 	initHeroReveal();
-	initHeroHeading(splitReady);
 	initScrollStages(splitReady);
 	initDock();
 	const nav = document.querySelector("#nav");
