@@ -1,33 +1,27 @@
 ---
-// Liquid dock dock — recreated from https://codepen.io/cat999/pen/MWxBJer.
-import SvgFilter from "./svg-filter.astro";
+// Section dock (Figma 1946:9790). Each link's top rule doubles as its section's scroll progress bar,
+// filled by scroll-controls.js (initDock).
 export interface Props {
-	links?: { href: string; label: string; customClass: string; scrollTo?: string }[];
+	links?: { href: string; label: string; scrollTo?: string }[];
 }
 
 const {
 	links = [
-		{ href: "#intro", label: "Intro", customClass: "dock-link", scrollTo: "main-active" },
-		{ href: "#portfolio", label: "Work", customClass: "dock-link" },
-		{ href: "#values", label: "Values", customClass: "dock-link" },
-		{ href: "#contact", label: "Contact", customClass: "dock-link" },
-		// { href: "#cv", label: "View my CV", customClass: "dock-link view-my-cv" },
+		{ href: "#intro", label: "Intro", scrollTo: "intro-copy" },
+		{ href: "#portfolio", label: "Work" },
+		{ href: "#values", label: "Values" },
+		{ href: "#contact", label: "Contact" },
 	],
 } = Astro.props;
 ---
 
-<div id="dock">
-	<span class="svg-dock" aria-hidden="true">
-		<div class="dock-wrap">
-			{
-				links.map((link) => (
-					<a href={link.href} class={link.customClass} data-scroll-to={link.scrollTo}>
-						<p class="dock-link-text">{link.label}</p>
-					</a>
-				))
-			}
-			<div class="dock-shape"></div>
-		</div>
-	</span>
-	<SvgFilter shape="dock" />
-</div>
+<nav id="dock" aria-label="Page sections">
+	{
+		links.map((link) => (
+			<a href={link.href} class="dock-link" data-scroll-to={link.scrollTo}>
+				<span class="dock-link__progress" aria-hidden="true" />
+				<span class="dock-link__text">{link.label}</span>
+			</a>
+		))
+	}
+</nav>

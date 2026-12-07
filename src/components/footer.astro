@@ -1,16 +1,37 @@
 ---
-import SvgFilter from "./svg-filter.astro";
+// Figma "Footer Section" (1733:6336): the metal Jslucas mark, cropped by the footer's top edge, over a
+// © line and social links.
+import { existsSync } from "node:fs";
 
 export interface Props {
 	CustomClass?: string;
 }
-const { CustomClass = "section site-footer" } = Astro.props;
+const { CustomClass = "site-footer" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+// Same CV as section-contact.astro: the local PDF once it's in public/cv/, the old hosted copy until then
+const CV_FILE = "Jason-Lucas-CV.pdf";
+const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
+const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${base}cv/${CV_FILE}` : OLD_CV_URL;
+
+const links = [
+	{ label: "LinkedIn", href: "https://www.linkedin.com/in/lucasjason/" },
+	{ label: "GitHub", href: "https://github.com/jslucascom" },
+	{ label: "Dribbble", href: "https://dribbble.com/" }, // TODO: profile URL
+	{ label: "Download my CV", href: cvUrl },
+];
+const logo = `${base}images/logo/jslucas-logo-light-oval-metal-footer.png`;
 ---
 
-<section class={CustomClass} id="footer" data-section="footer">
-	<div class="container-fluid justify-content-start align-content-center">
-		<div class="row">
-			<img src="images/placeholder.png" alt="">
-		</div>
+<footer class={CustomClass} id="footer" data-section="footer">
+	<!-- Figma stacks a second copy at 10% with an exclusion blend over the first, for its sheen -->
+	<div class="site-footer__logo" aria-hidden="true">
+		<img src={logo} alt="" width="2400" height="720" loading="lazy" />
 	</div>
-</section>
+	<p class="site-footer__copy">Jslucas © {new Date().getFullYear()}</p>
+	<ul class="site-footer__links">
+		{links.map((link) => (
+			<li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>
+		))}
+	</ul>
+</footer>

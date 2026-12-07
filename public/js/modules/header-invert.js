@@ -15,9 +15,18 @@ export function initHeaderInvert() {
 	const last = new Map(); // skip style writes when nothing moved
 
 	const update = () => {
-		const bands = [...document.querySelectorAll(".dark")]
+		const rects = [...document.querySelectorAll(".dark")]
 			.map((d) => d.getBoundingClientRect())
-			.filter((r) => r.height && r.bottom > 0 && r.top < innerHeight);
+			.filter((r) => r.height && r.bottom > 0 && r.top < innerHeight)
+			.sort((p, q) => p.top - q.top);
+		// Touching .dark sections (eg. #values into #contact) are one band, or the light paint would stop at
+		// their shared edge while the header still sits over dark
+		const bands = [];
+		for (const { top, bottom } of rects) {
+			const prev = bands[bands.length - 1];
+			if (prev && top <= prev.bottom + 1) prev.bottom = Math.max(prev.bottom, bottom);
+			else bands.push({ top, bottom });
+		}
 
 		for (const el of els) {
 			const r = el.getBoundingClientRect();

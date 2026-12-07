@@ -9,6 +9,17 @@
 
 html {
 	font-size: 100%;
+	-webkit-text-size-adjust: 100%; // no iOS text inflation in landscape
+	text-size-adjust: 100%;
+}
+
+// See vw() (_mixins.scss)
+:root {
+	--px: calc(100vw / 1512);
+
+	@media (max-width: $mobile-max) {
+		--px: clamp(.9px, calc(100vw / 390), 1.2px);
+	}
 }
 
 body {
@@ -26,7 +37,7 @@ body {
 		#screen {
 			opacity: 1;
 			filter: none; // not blur(0). Any filter breaks position: fixed on #brand-mark/#dock
-			background-color: $ivory;
+			background-color: $linen;
 			// Filter and opacity snap rather than fade in: while either is mid-transition #screen is a
 			// backdrop root, so #brand-mark's glass (on from this same moment) samples #screen's
 			// half-transparent background alone and paints the oval dark for .4s.
@@ -68,7 +79,7 @@ body {
 
 	.sticky-screen-container {
 		position: relative;
-		height: 400vh;
+		height: 350vh; // 200vh hero reveal, then 150vh of #intro (initIntroScroll), as #portfolio rises over it
 
 		.screen-reveal {
 			position: sticky;
@@ -112,16 +123,17 @@ body {
 		position: fixed;
 		top: 0;
 		left: 0;
-		padding-top: calc(var(--bs-gutter-x) * 0.5);
+		padding-top: 32px; // the logo sits as far from the top as #dock does from the bottom
 		padding-bottom: 0;
 		z-index: 2;
 	}
 
 	#brand-mark {
-		width: vw(144);
+		width: vw(160);
 		aspect-ratio: 1000 / 300; // matches logo SVG's own viewBox
 		display: block;
 		position: relative;
+		view-transition-name: site-logo; // the case studies' .cs-logo: held still between pages (Page transitions)
 
 		.site-logo {
 			position: relative;
@@ -131,7 +143,7 @@ body {
 			height: 100%;
 			overflow: hidden;
 			border-radius: 50%;
-			border: 1.6px solid $off-black;
+			border: max(1.6px, #{vw(2.4)}) solid $off-black;
 		}
 
 		// Light oval border, painted over the dark one only inside the .dark band
@@ -140,7 +152,7 @@ body {
 			position: absolute;
 			inset: 0;
 			border-radius: 50%;
-			border: 1.6px solid $ivory;
+			border: max(1.6px, #{vw(2.4)}) solid $ivory;
 			pointer-events: none;
 			mask-image: $inv-band;
 		}
@@ -329,4 +341,74 @@ body {
 	// 		// }
 	// 	}
 	// }
+}
+// ─── Page transitions ───────────────────────────────────────────────────
+// Cross-document view transitions between the homepage and the case studies (both layouts load this
+// stylesheet). The page you're leaving sinks back and fades; the next one wipes up over it from the bottom.
+// Browsers without support just navigate as normal.
+@view-transition {
+	navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-group(root) {
+		animation-duration: 1s;
+	}
+
+	::view-transition-old(root) {
+		animation: page-out .6s cubic-bezier(.7, 0, .84, 0) both;
+	}
+
+	::view-transition-new(root) {
+		animation: page-in .9s cubic-bezier(.16, 1, .3, 1) .2s both;
+	}
+
+	// Into a case study the homepage has already cleared itself to black (page-exit.js), so no wipe: the
+	// pages swap on the spot and the case study's own entrance does the reveal (_case-study.scss, Entrance)
+	html:has(body.case-study)::view-transition-old(root),
+	html:has(body.case-study)::view-transition-new(root) {
+		animation: none;
+	}
+
+	// The header is the same on both pages, so it stays put above the moving pages: the logo holds still
+	// (site-logo: #brand-mark / .cs-logo, same size and place), and the case study's own links fade in and
+	// out around it in place
+	::view-transition-group(site-logo) {
+		animation-duration: .6s;
+	}
+
+	::view-transition-old(cs-back),
+	::view-transition-old(cs-actions) {
+		animation: header-fade .3s ease-in both reverse;
+	}
+
+	::view-transition-new(cs-back),
+	::view-transition-new(cs-actions) {
+		animation: header-fade .5s ease-out .5s both;
+	}
+}
+
+@keyframes header-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes page-out {
+	to {
+		opacity: .3;
+		transform: translateY(-6vh) scale(.96);
+	}
+}
+
+@keyframes page-in {
+	from {
+		clip-path: inset(100% 0 0 0);
+		transform: translateY(8vh);
+	}
+
+	to {
+		clip-path: inset(0 0 0 0);
+		transform: none;
+	}
 }

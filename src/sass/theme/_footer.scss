@@ -8,3 +8,81 @@ footer {
 		padding-bottom: vw(32);
 	}
 }
+
+// Figma "Footer Section" (1733:6336), 1512 × 400: vw() px map one to one
+.site-footer {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	height: vw(360);
+	padding: vw(32) vw(48);
+	overflow: hidden; // crops the mark's top, as Figma
+	background:
+		linear-gradient(rgba(#111, .3), rgba(#111, .3)),
+		linear-gradient(180deg, #E7D1B8 0%, #9C9C9D 100%);
+	color: $ivory;
+
+	@include font-body;
+	font-size: vw(14);
+	line-height: 1;
+}
+
+// 1800 × 540, centred, 179 above the top: the oval runs off both sides, as Figma
+.site-footer__logo {
+	position: absolute;
+	top: vw(-120);
+	left: calc(50% - #{vw(950)});
+	width: vw(1900);
+	height: vw(540);
+	pointer-events: none;
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+	}
+}
+
+.site-footer__logo-sheen {
+	opacity: .1;
+	mix-blend-mode: exclusion;
+}
+
+// The wordmark's own box in the 1800 × 540 logo: 1332 × 225, centred, 4.5 above the middle
+.site-footer__logo .site-footer__logo-mask {
+	inset: auto;
+	top: vw(153);
+	left: vw(234);
+	width: vw(1332);
+	height: vw(225);
+	mix-blend-mode: soft-light;
+}
+
+.site-footer__copy {
+	position: relative;
+	margin: 0;
+}
+
+.site-footer__links {
+	position: relative;
+	display: flex;
+	gap: vw(32);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	a {
+		color: inherit;
+		text-decoration: none;
+		background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+		transition: background-size .3s cubic-bezier(.16, 1, .3, 1);
+
+		&:hover,
+		&:focus-visible {
+			background-size: 100% 1px;
+		}
+	}
+}

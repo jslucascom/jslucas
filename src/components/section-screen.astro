@@ -5,64 +5,53 @@ export interface Props {
 	CustomClass?: string;
 }
 const { CustomClass = "section section-screen" } = Astro.props;
+
+// Figma #intro (583:1179) "usps"
+const skills = [
+	{ title: "User Experience", text: "I make user-informed decisions that solve real problems and deliver better outcomes." },
+	{ title: "User Interface", text: "I craft polished, accessible interfaces that balance usability with visual quality." },
+	{ title: "Design Systems", text: "I build robust, scalable design systems that help teams move faster and stay consistent." },
+	{ title: "Front-end Development", text: "I write production-ready front-end code that turns designs into polished, functional products." },
+];
 ---
 
 <div class="sticky-screen-container" id="intro">
 	<section class={CustomClass} id="screen" data-section="screen">
 		<Navbar />
-		<div class="container-fluid">
-			<div class="row">
-				<div class="col">
-					<h1 class="h1 mt-5 mb-5 text-center" id="h1">
-						<span class="font-display">Hire a</span>
-						<span>
-							<i>Pro</i>du<i>ct</i> <i>Desi</i>gn<i>er</i>
-						</span>
-						<span>
-							<i>W</i>ho Cod<i>es!</i>
-						</span>
-					</h1>
-				</div>
-			</div>
+		<!-- 150vh of content in the 100vh sticky #screen: the title centred in the first 100vh, the tagline and
+		     skills in the 50vh below. Scrolled up by the page after the hero lands (scroll-controls.js, initIntroScroll). -->
+		<div class="intro-scroll">
+		<div class="container-fluid intro-heading">
+			<!-- Serif/sans swaps within words: default h1 face is NeoForma Sans, .serif switches to NeoForma Serif -->
+			<h1 class="h1 intro-title" id="h1">
+				<span class="intro-title__badge">
+					<img src="/jslucas/images/intro-badge.svg" alt="" width="360" height="190" />
+					<span class="font-display">Hire a</span>
+				</span>
+				<span class="intro-title__line">
+					<span class="serif">Pro</span>du<span class="serif">ct Des</span>ign<span class="serif">er</span>
+				</span>
+				<span class="intro-title__line intro-title__line--italic">
+					<span class="serif">W</span>ho Co<span class="serif">des!</span>
+					<img class="intro-title__underline" src="/jslucas/images/intro-underline.svg" alt="" width="475" height="21" />
+				</span>
+			</h1>
 		</div>
-		<div class="container-fluid" id="usp">
-			<div
-				data-intro-columns
-				class="intro-columns d-grid gap-5"
-			>
-				<div>
-					<h3 split-text lines-skew-up class="h3">
-						User Experience
-					</h3>
-					<p split-text lines-skew-up class="mb-0 smaller">
-						I make user-informed decisions that solve real problems and deliver quantitive outcomes.
-					</p>
-				</div>
-				<div>
-					<h3 split-text lines-skew-up class="h3">
-						User Interface
-					</h3>
-					<p split-text lines-skew-up class="mb-0 smaller">
-						I craft polished, accessible interfaces that balance usability with quality engagement.
-					</p>
-				</div>
-				<div>
-					<h3 split-text lines-skew-up class="h3">
-						Design Systems
-					</h3>
-					<p split-text lines-skew-up class="mb-0 smaller">
-						I build robust, scalable design systems that help teams move faster and stay consistent.
-					</p>
-				</div>
-				<div>
-					<h3 split-text lines-skew-up class="h3">
-						Front-end Development
-					</h3>
-					<p split-text lines-skew-up class="mb-0 smaller">
-						I write production-ready front-end code that turns concepts into efficient, functional products.
-					</p>
-				</div>
+		<!-- Revealed as it scrolls into view (scroll-controls.js, initUspReveal) -->
+		<div class="container-fluid intro-tagline" id="usp">
+			<div class="intro-tagline__copy">
+				<p split-text lines-skew-up class="intro-tagline__lead">Thoughtful product decisions, from idea to release.</p>
+				<p split-text lines-skew-up class="intro-tagline__sub">London-based Senior Product Designer</p>
 			</div>
+			<ul class="intro-skills">
+				{skills.map((skill, i) => (
+					<li class="intro-skill" style={`--i: ${i}`}>
+						<h2 class="intro-skill__title">{skill.title}</h2>
+						<p class="intro-skill__text">{skill.text}</p>
+					</li>
+				))}
+			</ul>
+		</div>
 		</div>
 		<!-- <SvgSpinningText /> -->
 	</section>

@@ -1,9 +1,18 @@
 ---
 // SVG chromatic-aberration displacement filters — shape variant is passed as a prop.
 export interface Props {
-	shape?: "circle" | "ellipse" | "dock" | "bubble2";
+	shape?: "circle" | "ellipse" | "dock" | "bubble2" | "cursor";
 }
 const { shape = "" } = Astro.props;
+
+// Cursor lens maps: grey (no shift) in the middle, the red/blue radial ramps (the shift) only round the rim
+const lensMap = (size: number) => {
+	const c = size / 2;
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><defs><radialGradient id="r"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="red"/></radialGradient><radialGradient id="b"><stop offset="0%" stop-color="#000"/><stop offset="100%" stop-color="blue"/></radialGradient></defs><circle cx="${c}" cy="${c}" r="${c}" fill="black"/><circle cx="${c}" cy="${c}" r="${c}" fill="url(#r)"/><circle cx="${c}" cy="${c}" r="${c}" fill="url(#b)" style="mix-blend-mode:difference"/><circle cx="${c}" cy="${c}" r="${c * 0.889}" fill="hsl(0 0% 50% / 0.93)" style="filter:blur(${c * 0.133}px)"/></svg>`;
+	return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+};
+// Ring sizes: link 56, card "View" 90, laptop "View" 120. k: strength relative to the 90px lens
+const cursorLenses = [56, 90, 120].map((size) => ({ size, href: lensMap(size), k: size / 90 }));
 ---
 
 <div class="svg-container">
@@ -85,6 +94,31 @@ const { shape = "" } = Astro.props;
 						<feBlend in="rg" in2="blue" mode="screen" result="output" />
 						<feGaussianBlur in="output" stdDeviation="0.3" />
 					</filter>
+				</defs>
+			</svg>
+		)
+	}
+	{
+		shape === "cursor" && (
+			<svg class="filter filter-cursor" xmlns="http://www.w3.org/2000/svg">
+				<defs>
+					<!-- The custom cursor's lens, one per ring size (_custom-cursor.scss). Sized in px, not %: as a
+					     backdrop-filter, percentage regions don't line up with the element, which left most of it
+					     outside the map and fully shifted. Strength scales with the size. -->
+					{cursorLenses.map(({ size, href, k }) => (
+						<filter id={`cursor-filter-${size}`} color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="0" y="0" width={size} height={size}>
+							<feImage x="0" y="0" width={size} height={size} preserveAspectRatio="none" result="map" href={href} />
+							<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispRed" scale={-60 * k} />
+							<feColorMatrix in="dispRed" type="matrix" values="1 0 0 0 0, 0 0 0 0 0, 0 0 0 0 0, 0 0 0 1 0" result="red" />
+							<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispGreen" scale={-50 * k} />
+							<feColorMatrix in="dispGreen" type="matrix" values="0 0 0 0 0, 0 1 0 0 0, 0 0 0 0 0, 0 0 0 1 0" result="green" />
+							<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="dispBlue" scale={-40 * k} />
+							<feColorMatrix in="dispBlue" type="matrix" values="0 0 0 0 0, 0 0 0 0 0, 0 0 1 0 0, 0 0 0 1 0" result="blue" />
+							<feBlend in="red" in2="green" mode="screen" result="rg" />
+							<feBlend in="rg" in2="blue" mode="screen" result="output" />
+							<feGaussianBlur in="output" stdDeviation="0.3" />
+						</filter>
+					))}
 				</defs>
 			</svg>
 		)

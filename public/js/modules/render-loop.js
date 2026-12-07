@@ -30,7 +30,7 @@ export function createRenderLoop(container, { render, shouldRender = () => true 
 	new IntersectionObserver(([entry]) => {
 		onScreen = entry.isIntersecting;
 		sync();
-	}, { threshold: 0.1 }).observe(container);
+	}, { threshold: 0 }).observe(container); // any of it: zoomed canvases can be mostly off screen and still showing
 
 	document.addEventListener("visibilitychange", () => {
 		tabVisible = !document.hidden;

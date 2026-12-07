@@ -3,6 +3,12 @@
 	transform: translate(var(--laptop-zoom-x, 0), var(--laptop-zoom-y, 0)) scale(var(--laptop-zoom, 1)); // laptop-3d.js. Zooms until the screen covers the viewport
 }
 
+// Mouse over the resting laptop (laptop-3d.js). Page-wide, as the canvas takes no pointer events. Clicking scrolls in.
+html.laptop-hover,
+html.laptop-hover * {
+	cursor: pointer !important;
+}
+
 // Zoom complete: everything in #hero is behind the DOM screen, so stop painting it. Comes back on scroll-up.
 // visibility, not display: ScrollTrigger still measures #hero
 #hero.is-zoomed {
@@ -22,7 +28,7 @@
 
 .laptop-shadow {
 	position: absolute;
-	left: 50vw;
+	left: 50vw; // under the laptop (laptop-3d.js REST_SHIFT)
 	top: 65vh; // under the laptop (laptop-3d.js REST_RAISE)
 	z-index: -1;
 	mix-blend-mode: soft-light;
@@ -33,7 +39,9 @@
 	// animation: shadow 8s linear infinite;
 }
 
+// Hidden unless the model is still loading after a beat (laptop-3d.js LOADING_NOTE_DELAY)
 #laptop-3d-loading {
+	display: none;
 	position: fixed;
 	top: 0;
 	left: 0;
@@ -45,4 +53,8 @@
 	background: rgba(0, 0, 0, 0.8);
 	padding: 20px 40px;
 	border-radius: 10px;
+
+	&.is-visible {
+		display: block;
+	}
 }

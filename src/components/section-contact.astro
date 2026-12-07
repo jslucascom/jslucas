@@ -2,7 +2,7 @@
 export interface Props {
 	CustomClass?: string;
 }
-const { CustomClass = "section section-contact" } = Astro.props;
+const { CustomClass = "section section-contact dark" } = Astro.props;
 
 // Formspree form ID: formspree.io → New form → copy the ID from its endpoint (https://formspree.io/f/<id>).
 // Your email address lives in the Formspree dashboard only; this ID is safe to publish.
@@ -17,9 +17,10 @@ const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url))
 ---
 
 <section class={CustomClass} id="contact" data-section="contact">
-	<div class="container-fluid">
+	<!-- Figma #values (644:2030): a 1320×600 box holding the form (Figma's hairline was only illustrative) -->
+	<div class="contact-box">
 		<div class="contact">
-			<h2 class="h2 mb-0">Let’s <i>talk</i></h2>
+			<h2 class="h2 mb-0">Let’s <i>talk</i>.</h2>
 			<p class="p contact__intro">
 				You can <a href={cvUrl} target="_blank" class="link">download my CV</a>, or connect via <a href="https://www.linkedin.com/in/lucasjason/" target="_blank" class="link">LinkedIn</a>, or you can message me directly:
 			</p>
@@ -51,7 +52,7 @@ const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url))
 				<input type="hidden" name="_subject" value="New message from jslucas portfolio" />
 
 				<div class="contact-form__actions">
-					<button type="submit" class="btn btn--pill btn--lg">Send message</button>
+					<button type="submit" class="btn btn--lg">Send message</button>
 					<p class="contact-form__status" role="status" aria-live="polite"></p>
 				</div>
 			</form>

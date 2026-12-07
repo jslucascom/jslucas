@@ -21,6 +21,7 @@ $btn-bg: $btn-color;
 $btn-bg-hover: color.adjust($btn-color, $lightness: $btn-hover-amount);
 $btn-bg-active: color.adjust($btn-color, $lightness: -$btn-active-amount);
 $btn-text: $ivory;
+$btn-radius: vw(4); // every CTA is a rounded rectangle, never a pill
 $btn-ring: $btn-focus-color;
 $btn-ring-width: 3px;
 $btn-ring-offset: 3px; // gap between button edge and ring
@@ -61,7 +62,7 @@ $btn-sizes: (
 	align-items: center;
 	justify-content: center;
 	border: none;
-	border-radius: vw(4);
+	border-radius: $btn-radius;
 	@include font-sans;
 	text-transform: uppercase;
 	font-weight: 900;
@@ -112,11 +113,7 @@ $btn-sizes: (
 		transform: scale(1) translateY(0);
 	}
 
-	// Shape variants.
-	&--pill {
-		border-radius: 999px;
-	}
-
+	// Shape variants. No pill: CTAs keep the rounded rectangle.
 	&--stroke {
 		background-color: $btn-text;
 		color: $btn-bg;
@@ -152,7 +149,7 @@ $btn-sizes: (
 		}
 	}
 
-	// Icon. Square footprint, pair with &--pill for a perfect circle (eg. a floating chat bubble).
+	// Icon. Square footprint.
 	&--icon {
 		padding: 0;
 		aspect-ratio: 1;
@@ -182,7 +179,7 @@ $btn-sizes: (
 			width: 100%;
 			height: 100%;
 			border: 1px solid rgba($btn-bg, 0.6);
-			border-radius: 999px;
+			border-radius: inherit;
 			backdrop-filter: url(#pill-filter) saturate(1);
 			animation: btn-pulse-ring $btn-pulse-duration ease-out infinite;
 			pointer-events: none;
@@ -217,7 +214,7 @@ $btn-sizes: (
 	justify-content: center;
 	min-height: vw(48);
 	padding: 0 vw(40);
-	border-radius: 999px;
+	border-radius: $btn-radius;
 	overflow: hidden;
 	@include font-sans;
 	@include font-sans;

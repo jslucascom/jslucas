@@ -1,0 +1,456 @@
+// Phone and tablet layout, below $mobile-max. Overrides only; desktop styles live with their sections.
+// Here --px is about a real px (_global.scss), so vw() sizes read as their design px. Layout widths drawn for the
+// 1512 frame are swapped for fluid ones, and the few compositions that must keep their desktop proportions (the
+// intro title, the footer mark) set their own --px from the viewport width.
+
+$gutter-m: 20px; // side margin on phones
+
+@media (max-width: $mobile-max) {
+
+	// ─── Header ─────────────────────────────────────────────────────────
+	// body-qualified to beat _global.scss, which nests these under body
+	body .header {
+		padding-top: 20px;
+	}
+
+	body #brand-mark {
+		width: 112px;
+	}
+
+	// ─── Dock ───────────────────────────────────────────────────────────
+	#dock {
+		bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+		width: min(380px, calc(100vw - #{$gutter-m * 2}));
+	}
+
+	section {
+
+		// ─── Hero ───────────────────────────────────────────────────────
+		&#hero {
+
+			.hero {
+				padding: 20px $gutter-m 28px;
+			}
+
+			// Figma 1983:10877 (377 wide): Ready to take / your users from / INTRIGUED / to INVESTED?, centred,
+			// sat on the scroll cue. The laptop fits itself into the space above (laptop-3d.js restSlot).
+			// Sizes are the frame's px as vw (46 and 56 of 377), capped for tablets.
+			.hero__heading {
+				align-items: center;
+				gap: clamp(12px, 4.2vw, 24px);
+				margin: auto 0 clamp(24px, 6vh, 56px);
+				text-align: center;
+			}
+
+			.hero__line {
+				white-space: normal;
+			}
+
+			.hero__line--top {
+				flex-direction: column;
+				align-items: center;
+				font-size: clamp(30px, 12.2vw, 64px);
+				line-height: 1.25;
+				word-spacing: normal;
+			}
+
+			// Intrigued on its own line, to + Invested? sharing the next
+			.hero__line--bottom {
+				flex-wrap: wrap;
+				justify-content: center;
+				align-items: baseline;
+				column-gap: .25em;
+				row-gap: clamp(4px, 2.6vw, 16px);
+			}
+
+			.hero__big {
+				font-size: clamp(36px, 14.85vw, 80px);
+				line-height: .9;
+
+				&:first-child {
+					flex-basis: 100%;
+				}
+			}
+
+			.hero__to {
+				font-size: clamp(30px, 12.2vw, 64px);
+				line-height: .9;
+			}
+
+			// Under the fitted laptop (laptop-3d.js placeShadow). The artwork is 61.4% of the SVG's width,
+			// so 1.8× the laptop makes it a touch wider than the laptop itself.
+			.laptop-shadow {
+				top: var(--laptop-rest-bottom, 50vh);
+				width: calc(var(--laptop-rest-width, 56vw) * 1.8);
+			}
+		}
+
+		// ─── Intro (#screen) ────────────────────────────────────────────
+		&#screen {
+
+			// The title keeps its desktop composition (badge, underline, serif swaps), scaled to fit the width:
+			// 1260 design px across the screen less the margins
+			.intro-heading {
+				--px: calc((100vw - #{$gutter-m * 2}) / 1260);
+				padding-inline: $gutter-m;
+			}
+
+			.intro-tagline {
+				gap: 20px;
+				padding-top: 36px;
+				padding-inline: $gutter-m;
+			}
+
+			.intro-tagline__lead {
+				max-width: 30ch;
+				font-size: 20px;
+				line-height: 1.4;
+			}
+
+			.intro-skills {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 10px;
+			}
+
+			.intro-skill {
+				gap: 6px;
+				padding: 12px 14px;
+			}
+
+			.intro-skill__title {
+				font-size: 15px;
+				line-height: 1.3;
+			}
+		}
+
+		// ─── Portfolio ──────────────────────────────────────────────────
+		&#portfolio {
+			--card-gap: 16px;
+
+			// Top-aligned under the fixed logo rather than centred, which put the title under it
+			.sticky-inner {
+				justify-content: flex-start;
+				padding-top: 108px; // the logo's foot is at 90
+			}
+
+			.horizontal-scroll {
+				gap: 24px;
+				padding-inline: $gutter-m;
+			}
+
+			.portfolio-header {
+				gap: vw(16); // as desktop (_section.scss)
+			}
+
+			.portfolio-title {
+				font-size: clamp(30px, 9vw, 44px);
+			}
+
+			// One row that scrolls sideways, edge to edge, rather than three rows of pills
+			.skills__pills {
+				flex-wrap: nowrap;
+				gap: 8px;
+				margin-inline: -$gutter-m;
+				padding-inline: $gutter-m;
+				overflow-x: auto;
+				overscroll-behavior-x: contain;
+				scrollbar-width: none;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+			}
+
+			.tag-button {
+				flex: none;
+			}
+
+			.tag-button {
+				height: 32px;
+				padding: 0 12px 0 8px;
+				gap: 6px;
+				font-size: 13px;
+			}
+
+			.tag-button__dot {
+				width: 14px;
+				height: 14px;
+			}
+
+			// Cards sized by the screen, the shorter of most of its width and what fits under the header and
+			// above the dock. The image placements follow (section-portfolio.astro reads --px)
+			.horizontal-scroll__track {
+				--px: min(calc(74vw / 327.6), calc((100svh - 360px) / 466.24)); // 360: logo, header, gaps, dock
+			}
+
+			.gallery-card__title {
+				font-size: 15px;
+			}
+
+			.gallery-card__meta {
+				height: auto;
+			}
+
+			.gallery-card__tags li {
+				width: 11px;
+				height: 11px;
+			}
+		}
+
+		// ─── Values ─────────────────────────────────────────────────────
+		&#values {
+			gap: 40px;
+			padding: 96px $gutter-m 120px;
+
+			// Behind the cards rather than the copy, faint
+			.values-logo {
+				top: auto;
+				bottom: 200px;
+				left: -30vw;
+				width: 120vw;
+				opacity: .35;
+			}
+
+			.values-intro {
+				width: 100%;
+				padding-block: 0;
+			}
+
+			.values-intro__copy {
+				gap: 20px;
+				width: 100%;
+				max-width: 520px;
+				margin-left: 0;
+			}
+
+			.values-title {
+				font-size: clamp(34px, 10vw, 48px);
+				line-height: 1.2;
+			}
+
+			.values-intro__text {
+				width: 100%;
+				font-size: 15px;
+				text-align: left; // justified copy rivers badly in a narrow column
+			}
+
+			// One card under another, full width
+			.values-cards {
+				flex-direction: column;
+				gap: 16px;
+				width: 100%;
+				max-width: 520px;
+			}
+
+			.value-card {
+				width: 100%;
+				height: 400px;
+			}
+
+			.value-card__text {
+				font-size: 15px;
+			}
+		}
+
+		// ─── Contact ────────────────────────────────────────────────────
+		&#contact {
+			min-height: 0;
+			padding: 96px $gutter-m calc(120px + env(safe-area-inset-bottom, 0px)); // room for the parked dock
+
+			.contact-box {
+				min-height: 0;
+				padding: 0;
+			}
+
+			.contact {
+				gap: 20px;
+			}
+
+			.contact-form,
+			.contact-form__row {
+				gap: 16px;
+			}
+
+			.btn {
+				min-height: 48px; // a comfortable tap
+				font-size: 12px;
+			}
+		}
+	}
+
+	// Section headings that aren't drawn per-section
+	.h2 {
+		font-size: clamp(40px, 12vw, 64px);
+	}
+
+	// ─── Footer ─────────────────────────────────────────────────────────
+	// The mark keeps its desktop proportions to the width (it bleeds off both sides, cropped at the top); the
+	// © line and links stack under it.
+	.site-footer {
+		--mark-h: calc(100vw / 1512 * 361); // the mark's visible part: 540 tall, 179 above the top
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-end;
+		gap: 16px;
+		height: auto;
+		min-height: calc(var(--mark-h) + 120px);
+		padding: 24px $gutter-m calc(24px + env(safe-area-inset-bottom, 0px));
+		font-size: 14px;
+	}
+
+	.site-footer__logo {
+		--px: calc(100vw / 1512);
+	}
+
+	.site-footer__links {
+		flex-wrap: wrap;
+		gap: 10px 20px;
+	}
+}
+
+// ─── Phone landscape ────────────────────────────────────────────────────
+// Short and wide: sized by height rather than width, and stacks turned into rows.
+@media (max-width: $mobile-max) and (orientation: landscape) and (max-height: 560px) {
+
+	body .header {
+		padding-top: 14px;
+	}
+
+	body #brand-mark {
+		width: 88px;
+	}
+
+	#dock {
+		bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+	}
+
+	section {
+
+		// Heading on two lines under the laptop: the phrase, then Intrigued to Invested? in one row
+		&#hero {
+
+			.hero {
+				padding: 14px $gutter-m 20px;
+			}
+
+			.hero__heading {
+				gap: 6px;
+				margin-bottom: 3vh;
+			}
+
+			.hero__line--top,
+			.hero__to {
+				font-size: clamp(14px, 5vh, 22px);
+			}
+
+			.hero__line--bottom {
+				flex-direction: row;
+				align-items: baseline;
+				gap: .4em;
+			}
+
+			.hero__big {
+				font-size: clamp(36px, 13vh, 72px);
+			}
+		}
+
+		// Skills in one row of four, so the copy fits between the logo and the dock
+		&#screen {
+
+			.intro-tagline {
+				gap: 14px;
+				padding-top: 20px;
+			}
+
+			.intro-tagline__lead {
+				max-width: 44ch;
+				font-size: 17px;
+			}
+
+			.intro-skills {
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 8px;
+			}
+
+			.intro-skill {
+				padding: 10px 12px;
+			}
+
+			.intro-skill__title {
+				font-size: 13px;
+			}
+
+			.intro-skill__text {
+				font-size: 11px;
+				line-height: 1.35;
+			}
+		}
+
+		// Title and pills share a row; cards sized by what's left of the height
+		&#portfolio {
+
+			.sticky-inner {
+				padding-top: 60px; // under the smaller logo
+			}
+
+			.horizontal-scroll {
+				gap: 14px;
+			}
+
+			.portfolio-header {
+				flex-direction: row;
+				align-items: center;
+				gap: 20px;
+			}
+
+			.portfolio-title {
+				flex: none;
+				font-size: 26px;
+			}
+
+			.skills__pills {
+				flex: 1 1 auto;
+				min-width: 0;
+				margin-inline: 0 (-$gutter-m);
+				padding-inline: 0 $gutter-m;
+			}
+
+			.horizontal-scroll__track {
+				--px: max(.3px, calc((100svh - 250px) / 466.24)); // 250: logo, header, gaps, two-line meta, dock
+			}
+
+			// Narrow cards: the title wraps over the dots rather than running into the next card
+			.gallery-card__meta {
+				flex-direction: column;
+				align-items: flex-start;
+				gap: 4px;
+			}
+
+			.gallery-card__title {
+				font-size: 13px;
+				white-space: normal;
+			}
+		}
+
+		// The cards side by side as on desktop, scaled as a set to the width
+		&#values {
+
+			.values-cards {
+				--px: calc((100vw - #{$gutter-m * 2} - 32px) / 960); // three 320s, two 16 gaps
+				flex-direction: row;
+				max-width: none;
+			}
+
+			.value-card {
+				flex: 1 1 0;
+				height: calc(460 * var(--px));
+			}
+
+			.value-card__text {
+				font-size: 12px;
+				line-height: 1.6;
+			}
+		}
+	}
+}

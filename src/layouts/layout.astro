@@ -24,6 +24,8 @@ const {
 				history.replaceState(null, "", location.pathname + location.search);
 			}
 			if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+			// The preloader shows once per visit (preloader.js sets this as it finishes)
+			try { if (sessionStorage.getItem("jsl-preloaded")) document.documentElement.classList.add("is-preloaded"); } catch {}
 		</script>
 		<meta charset="UTF-8" />
 		<meta
@@ -42,9 +44,83 @@ const {
 				}
 			}
 		</script>
+
+		<!-- Preloader's font, fetched early so the count doesn't paint in a fallback first -->
+		<link rel="preload" href="/jslucas/fonts/NeoFormaSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
+
+		<!-- Preloader critical styles, inline so they apply on first paint before the stylesheet arrives -->
+		<style is:inline>
+			#preloader {
+				position: fixed;
+				inset: 0;
+				z-index: 1000000;
+				display: flex;
+				align-items: flex-end;
+				justify-content: flex-end;
+				padding: 5vw;
+				background: #0a0a0a;
+				color: #f2ebe3;
+			}
+			/* Pulsing ring (after codepen.io/Laniakea_SuperCluster/pen/NyExoM, after Oleg Frolov): an ivory disc with a
+			   preloader-black disc over it. The outer swells and glows, then the inner grows past it and swallows the ring.
+			   Scaled, not resized, so it stays on the compositor. 150px outer, 110px inner, as the pen. */
+			.preloader__ring {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				width: 150px;
+				height: 150px;
+				margin: -75px 0 0 -75px;
+				pointer-events: none;
+			}
+			.preloader__ring::before,
+			.preloader__ring::after {
+				content: "";
+				position: absolute;
+				border-radius: 50%;
+				animation: 2s cubic-bezier(.4, 0, .2, 1) infinite;
+			}
+			.preloader__ring::before {
+				inset: 0;
+				background: #f2ebe3;
+				animation-name: preloader-outer;
+			}
+			.preloader__ring::after {
+				inset: 20px;
+				background: #0a0a0a;
+				animation-name: preloader-inner;
+			}
+			@keyframes preloader-outer {
+				0%, 100% { transform: scale(.7333); box-shadow: 0 0 0 #f2ebe3; }
+				45% { transform: scale(1); box-shadow: 0 0 10px #f2ebe3, 0 0 12px #f2ebe3; }
+				90% { transform: scale(1); box-shadow: 0 0 0 #f2ebe3; }
+			}
+			@keyframes preloader-inner {
+				0%, 100% { transform: scale(1.0455); box-shadow: inset 0 0 0 #0a0a0a; }
+				45% { transform: scale(1); box-shadow: inset 0 0 4px #f2ebe3, inset 0 0 8px #f2ebe3; }
+				99% { transform: scale(1.6364); box-shadow: inset 0 0 0 #0a0a0a; }
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.preloader__ring::before,
+				.preloader__ring::after { animation-duration: 4s; }
+			}
+			.preloader__count {
+				font-family: "NeoForma Serif", serif;
+				font-size: clamp(3rem, 12vw, 10rem);
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+		</style>
+		<style is:inline>.is-preloaded #preloader { display: none; }</style>
+		<noscript><style is:inline>#preloader { display: none; }</style></noscript>
 	</head>
 
 	<body>
+		<!-- Pulsing ring, and a 0–100% count while the page, fonts and laptop model load. preloader.js runs and removes it -->
+		<div id="preloader" aria-hidden="true"><span class="preloader__ring"></span><span class="preloader__count">0%</span></div>
+		<!-- Fallback if scripts fail (eg. GSAP CDN down), so the page is never stuck behind it -->
+		<script is:inline>setTimeout(() => window.__preloaderStarted || document.getElementById("preloader")?.remove(), 15000);</script>
+
 		<div class="site" id="page">
 			<slot />
 		</div>

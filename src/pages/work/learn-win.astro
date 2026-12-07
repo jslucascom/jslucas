@@ -4,6 +4,7 @@ import CaseStudyLayout from "../../layouts/case-study-layout.astro";
 const base = import.meta.env.BASE_URL;
 const img = (file: string) => `${base}images/portfolio/learn-win/${file}`;
 
+const home = `${base}#intro`; // past the closed laptop, where the dock's Intro link lands
 const email = `${base}#contact`; // homepage contact form, keeps the address out of the HTML
 
 const overview = [
@@ -112,12 +113,12 @@ const pager = [
 	<div class="cs-page">
 		<header class="cs-hero cs-hero--glow">
 			<div class="container cs-hero__bar">
-				<a class="cs-back" href={base}>
+				<a class="cs-back" href={home}>
 					<span class="cs-back__icon" aria-hidden="true">↙</span>
 					<span class="cs-back__text">Back to homepage</span>
 				</a>
 
-				<a class="cs-logo" href={base} aria-label="Jason Lucas, homepage">
+				<a class="cs-logo" href={home} aria-label="Jason Lucas, homepage">
 					<img
 						src={`${base}images/logo/jslucas-logo-light-oval-flat.svg`}
 						alt="Jslucas"

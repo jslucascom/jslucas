@@ -1,11 +1,49 @@
 ---
-import SvgFilter from "./svg-filter.astro";
-
 export interface Props {
 	CustomClass?: string;
 }
 const { CustomClass = "section section-portfolio sticky-container dark" } =
 	Astro.props;
+
+// Figma #portfolio (471:367). Image placement is Figma's: each card shows the middle 403×538 of a
+// 714×538 frame, and the hand photo sits in that frame at width w, height h, its centre dx px off the
+// frame's centre and cy px from its top, turned rot degrees.
+// tags: the skill dots shown on the card; the "Browse by skill" pills filter on the same list.
+type Tag = "ux" | "ui" | "ds" | "fe" | "branding";
+const cards: {
+	title: string;
+	href: string;
+	img: string;
+	bg: string;
+	tags: Tag[];
+	place: { w: number; h: number; dx: number; cy: number; rot?: number };
+}[] = [
+	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-card.webp", bg: "green", tags: ["ux", "ui", "ds", "fe"], place: { w: 864, h: 576, dx: -32.39, cy: 298.16, rot: 10 } },
+	{ title: "Primark", href: "#", img: "primark/primark-card.webp", bg: "blue", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 27.84, cy: 292.8 } },
+	{ title: "Global Appliance Group", href: "/jslucas/work/learn-win/", img: "global-appliance-group/global-appliance-group-card.webp", bg: "salmon", tags: ["ux", "ui", "ds", "branding"], place: { w: 610.05, h: 588, dx: -139.33, cy: 316.68 } },
+	{ title: "86Talent", href: "#", img: "86talent/86talent-card.webp", bg: "yellow", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0, cy: 303.36, rot: -4 } },
+	{ title: "Pfizer", href: "#", img: "pfizer/pfizer-card.webp", bg: "plum", tags: ["ux", "ui", "ds", "branding"], place: { w: 956.16, h: 637.44, dx: -60.48, cy: 334.08 } },
+	{ title: "Comma & Thread", href: "#", img: "comma-thread/comma-thread-card.webp", bg: "sandstone", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0.24, cy: 288 } },
+	{ title: "Sainsbury's Energy", href: "#", img: "sainsburys-energy/sainsburys-energy-card.webp", bg: "orange", tags: ["ux", "ui", "fe"], place: { w: 864, h: 576, dx: -7.68, cy: 288 } },
+	{ title: "Currys", href: "#", img: "currys/currys-card.webp", bg: "purple", tags: ["ux", "ui", "fe", "branding"], place: { w: 864, h: 576, dx: 31.68, cy: 281.28 } },
+	{ title: "East London Pride", href: "#", img: "east-london-pride/east-london-pride-card.webp", bg: "rose", tags: ["ds", "branding"], place: { w: 892.8, h: 595.2, dx: 0, cy: 274.56 } },
+	{ title: "Pop Waves", href: "#", img: "pop-waves/pop-waves-card.webp", bg: "pink", tags: ["ds", "branding"], place: { w: 979.2, h: 652.8, dx: 96, cy: 334.08 } },
+];
+
+// Radio ids double as the card classes tag-filter.js matches on
+const skills: { id: string; label: string; tag?: Tag }[] = [
+	{ id: "all", label: "All" },
+	{ id: "skill-ux", label: "User Experience", tag: "ux" },
+	{ id: "skill-ui", label: "User Interface", tag: "ui" },
+	{ id: "skill-ds", label: "Design Systems", tag: "ds" },
+	{ id: "skill-fe", label: "Front-end Development", tag: "fe" },
+	{ id: "skill-branding", label: "Branding", tag: "branding" },
+];
+
+const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interface", ds: "Design systems", fe: "Front-end development", branding: "Branding" };
+const vw = (px: number) => `calc(${px} * var(--px))`; // as the Sass vw(): follows --px, so phones scale too
+// The placements were measured on the old 537.6-tall card; the card is now 436.8 tall, so the photos scale with it
+const S = 436.8 / 537.6;
 ---
 
 <section
@@ -14,156 +52,51 @@ const { CustomClass = "section section-portfolio sticky-container dark" } =
 	data-section="portfolio"
 	data-horizontal-scroll
 >
-	<div
-		class="container-fluid sticky-inner"
-	>
+	<div class="container-fluid sticky-inner">
 		<div class="row horizontal-scroll">
-			<h2 split-text letters-slide-up class="h2 mb-0 mt-3">Selec<i>ted work</i></h2>
+			<div class="portfolio-header">
+				<h2 split-text letters-slide-up class="h2 portfolio-title"><span class="serif">Browse work</span> by skill.</h2>
 
-			<div class="skills">
-				<h3 class="h3 mb-0">Browse by skill:</h3>
-				<label class="tag-button" for="all">
-					<input type="radio" name="skill-filter" id="all" /> All
-				</label>
-				<label class="tag-button" for="ux-ui">
-					<input type="radio" name="skill-filter" id="ux-ui" class="tag-filter" /> UX / UI Design
-				</label>
-				<label class="tag-button" for="des-sys">
-					<input type="radio" name="skill-filter" id="des-sys" class="tag-filter" /> Design Systems
-				</label>
-				<label class="tag-button" for="front-end">
-					<input type="radio" name="skill-filter" id="front-end" class="tag-filter" /> Front-end Development
-				</label>
-				<label class="tag-button" for="branding">
-					<input type="radio" name="skill-filter" id="branding" class="tag-filter" /> Branding
-				</label>
+				<div class="skills">
+					<div class="skills__pills">
+						{skills.map((skill) => (
+							<label class="tag-button" for={skill.id}>
+								<input type="radio" name="skill-filter" id={skill.id} class={skill.tag && "tag-filter"} checked={!skill.tag} />
+								<span class="tag-button__dot" aria-hidden="true" />
+								<span class="tag-button__label">{skill.label}</span>
+							</label>
+						))}
+					</div>
+				</div>
 			</div>
+
 			<div class="horizontal-scroll__track">
-				<a class="gallery-card is-visible ux-ui des-sys" href="/jslucas/work/fiskars/">
-					<div class="gallery-card__media thumb-bg--green">
-						<img src="images/portfolio/fiskars/fiskars-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">Fisk</span>ars Gr<span class="serif">oup</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui des-sys front-end" href="#">
-					<div class="gallery-card__media thumb-bg--blue">
-						<img src="images/portfolio/primark/primark-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0">Pri<span class="serif">mark</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-							<li class="tag-front-end"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui des-sys front-end" href="/jslucas/work/learn-win/">
-					<div class="gallery-card__media thumb-bg--salmon">
-						<img src="images/portfolio/learn-win/learn-win-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">Lea</span>rn &amp; Win <span class="serif">Tok</span>en Sy<span class="serif">stem</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-							<li class="tag-front-end"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui des-sys branding" href="#">
-					<div class="gallery-card__media thumb-bg--pink">
-						<img src="images/portfolio/pfizer/pfizer-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0">Pfi<span class="serif">zer</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-							<li class="tag-branding"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui des-sys front-end branding" href="#">
-					<div class="gallery-card__media thumb-bg--sandstone">
-						<img src="images/portfolio/comma-thread/comma-thread-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">Co</span>mma <span class="serif">and </span>Thr<span class="serif">ead</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-							<li class="tag-front-end"></li>
-							<li class="tag-branding"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui des-sys front-end" href="#">
-					<div class="gallery-card__media thumb-bg--yellow">
-						<img src="images/portfolio/86talent/86talent-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">86Ta</span>lent</h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-des-sys"></li>
-							<li class="tag-front-end"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui front-end branding" href="#">
-					<div class="gallery-card__media thumb-bg--purple">
-						<img src="images/portfolio/currys/currys-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0">Cu<span class="serif">rrys</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-front-end"></li>
-							<li class="tag-branding"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible ux-ui front-end" href="#">
-					<div class="gallery-card__media thumb-bg--orange">
-						<img src="images/portfolio/sainsburys-energy/sainsburys-energy-thumbnail.webp" alt=""/>
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">Sai</span>nsbu<span class="serif">ry's</span> Ene<span class="serif">rgy</span></h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-ux-ui"></li>
-							<li class="tag-front-end"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible branding" href="#">
-					<div class="gallery-card__media thumb-bg--rose">
-						<img src="images/portfolio/east-london-pride/east-london-pride-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0"><span class="serif">Ea</span>st <span class="serif">Lo</span>ndon <span class="serif">Pri</span>de</h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-branding"></li>
-						</ul>
-					</div>
-				</a>
-				<a class="gallery-card is-visible branding" href="#">
-					<div class="gallery-card__media thumb-bg--pink">
-						<img src="images/portfolio/pop-waves/pop-waves-thumbnail.webp" alt="" />
-					</div>
-					<div class="gallery-card__meta">
-						<h4 class="h4 mb-0">Po<span class="serif">p Wave</span>s</h4>
-						<ul class="gallery-card__tags">
-							<li class="tag-branding"></li>
-						</ul>
-					</div>
-				</a>
+				{cards.map((card) => (
+					<a class:list={["gallery-card", "is-visible", ...card.tags.map((tag) => `skill-${tag}`)]} href={card.href}>
+						<div class={`gallery-card__media thumb-bg--${card.bg}`}>
+							<img
+								src={`/jslucas/images/portfolio/${card.img}`}
+								alt=""
+								loading="lazy"
+								style={{
+									width: vw(card.place.w * S),
+									height: vw(card.place.h * S),
+									left: `calc(50% + ${vw((card.place.dx - card.place.w / 2) * S)})`,
+									top: vw((card.place.cy - card.place.h / 2) * S),
+									rotate: card.place.rot ? `${card.place.rot}deg` : undefined,
+								}}
+							/>
+						</div>
+						<div class="gallery-card__meta">
+							<h4 class="gallery-card__title">{card.title}</h4>
+							<ul class="gallery-card__tags">
+								{card.tags.map((tag) => (
+									<li class={`tag-${tag}`}><span class="visually-hidden">{tagNames[tag]}</span></li>
+								))}
+							</ul>
+						</div>
+					</a>
+				))}
 			</div>
 		</div>
 	</div>

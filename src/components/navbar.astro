@@ -14,7 +14,7 @@ const base = import.meta.env.BASE_URL;
 			</a> -->
 		</div>
 		<div class="col d-flex justify-content-center">
-			<a href={base} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
+			<a href={`${base}#intro`} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
 				<span class="site-logo svg-ellipse" aria-hidden="true">
 					<img
 						src={`${base}images/logo/jslucas-logo-dark-oval-flat-no-border.svg`}
@@ -24,34 +24,12 @@ const base = import.meta.env.BASE_URL;
 					<span class="site-logo__light" data-invert></span>
 				</span>
 				<SvgFilter shape="ellipse" />
+				<!-- The custom cursor's lenses (_custom-cursor.scss) -->
+				<SvgFilter shape="cursor" />
 			</a>
 		</div>
-		<div class="col d-flex justify-content-end">
-			<nav id="nav">
-				<ul class="nav">
-					<!-- <li class="nav-item">
-						<a class="nav-link active" aria-current="page" href="#">
-							Intro
-						</a>
-					</li> -->
-					<li class="nav-item">
-						<a class="nav-link" href="#portfolio" data-invert>
-							Work
-						</a>
-					</li>
-					<li class="nav-item">
-						<a class="nav-link" href="#" data-invert>
-							Values
-						</a>
-					</li>
-					<li class="nav-item">
-						<a class="nav-link cta cta--front-end" href="#contact" data-scroll="skip" data-invert>
-							Let’s talk
-						</a>
-					</li>
-				</ul>
-			</nav>
-		</div>
+		<!-- Figma header (823:3795): logo only. Section links live in the dock (dock.astro). -->
+		<div class="col"></div>
 	</div>
 </header>
 

@@ -1,39 +1,76 @@
 ---
-import SvgFilter from "./svg-filter.astro";
-
 export interface Props {
 	CustomClass?: string;
 }
-const { CustomClass = "section section-values" } = Astro.props;
+const { CustomClass = "section section-values dark" } = Astro.props;
+const base = import.meta.env.BASE_URL;
+
+// Figma #about (467:206): "Love code" intro over the metal Jsl mark, then three value cards.
+// Each heading is two lines; the serif line is set italic, as Figma.
+const values = [
+	{ icon: "value-icon-1.svg", lines: [{ text: "Precision &", serif: true }, { text: "care by design" }], text: "The smallest details can make the biggest difference. Every design decision should be intentional, balancing visual craft with functionality to create experiences that feel effortless." },
+	{ icon: "value-icon-2.svg", lines: [{ text: "The broad strokes" }, { text: "make the painting", serif: true }], text: "My focus is on understanding the bigger picture before getting lost in the details, ensuring every design decision contributes to a meaningful user experience and a wider commercial objective." },
+	{ icon: "value-icon-3.svg", lines: [{ text: "Collaboration", serif: true }, { text: "built on honesty" }], text: "I value open conversations, constructive challenges and shared ownership. The strongest outcomes come from working together with honesty, mutual respect and a willingness to question assumptions." },
+];
 ---
 
 <section class={CustomClass} id="values" data-section="values">
-	<div class="container-fluid sticky-container" data-text-reveal data-hold-vh="15" style="--scroll-distance: 215vh">
-		<div class="sticky-inner">
-			<div class="row align-items-end text-reveal">
-				<div class="col-6">
-					<img src="images/logo/jslucas-logo-dark-ellipse-metal.png" alt="" class="about-logo"
-					/>
-				</div>
-				<div class="col-4">
-					<h2 split-text chars-scroll-reveal class="h2"><i>Lo</i><i class="font-sans">ve co</i>de,<br><i class="font-sans">Lo</i><i>ve d</i><i class="font-sans">es</i><i>ign.</i></h2>
-					<p split-text chars-scroll-reveal class="text-justify">
-						For the past twelve years I've built a career on bridging
-						the gap between design and development. And friends, <i>I’ve seen it all*</i
-						>.
-					</p>
-					<p split-text chars-scroll-reveal class="text-justify">
-						My work spans from concept to code, meaning design decisions
-						are made with fewer assumptions and technical risks are
-						spotted early. I deliver products that are faster to ship,
-						technically solid and, most importantly, provide an improved
-						experience for the end user.
-					</p>
-					<p split-text chars-scroll-reveal class="no-split">
-						<i>* Heavy use of hyperbole. I am only one man.</i>
-					</p>
-				</div>
+	<img
+		class="values-logo"
+		src={`${base}images/logo/jslucas-logo-light-ellipse-metal.webp`}
+		alt=""
+		width="1600"
+		height="1160"
+		loading="lazy"
+	/>
+
+	<!-- Text scrubs in, character by character, as it passes through the viewport (initTextRevealInline) -->
+	<div class="values-intro" data-text-reveal>
+		<div class="values-intro__copy">
+			<h2 split-text chars-scroll-reveal class="values-title"><span class="serif">Lo</span>ve co<span class="serif">de,</span><br />Lo<span class="serif">ve d</span>es<span class="serif">ign.</span></h2>
+			<div class="values-intro__text">
+				<p split-text chars-scroll-reveal>I've built a 12-year career on bridging the gap between design and development, and friends, <i>I’ve seen it all*.</i></p>
+				<p split-text chars-scroll-reveal><i>My work spans the full product lifecycle, from concept to code. It means I can spot technical risks early and make design decisions rooted in logic rather than assumptions. I deliver products that are faster to ship, technically grounded and, most importantly, better for the end user.</i></p>
+				<p split-text chars-scroll-reveal><i>* Heavy use of hyperbole. I’m only one man.</i></p>
 			</div>
 		</div>
 	</div>
+
+	<!-- Figma 467:206 (idle) / 1971:10489 (active). Each card is an outlined idle placeholder with the filled
+	     card laid over it. The filled cards rise into place, in turn, once #values is 50vh in (initValueCards). -->
+	<ol class="values-cards">
+		{values.map((value, i) => {
+			const n = String(i + 1).padStart(2, "0");
+			const total = String(values.length).padStart(2, "0");
+			return (
+				<li class="value-card">
+					<div class="value-card__idle" aria-hidden="true">
+						<img class="value-card__idle-icon" src={`${base}images/values/${value.icon}`} alt="" width="148" height="72" loading="lazy" />
+						<div class="value-card__idle-copy">
+							<p class="value-card__idle-number"><b>{n}</b> / {total}</p>
+							<p class="value-card__idle-label">Values</p>
+						</div>
+					</div>
+
+					<div class="value-card__active">
+						<div class="value-card__top">
+							<div class="value-card__icon-box">
+								<img class="value-card__icon" src={`${base}images/values/${value.icon}`} alt="" width="74" height="37" loading="lazy" />
+							</div>
+							<h3 class="value-card__title">
+								{value.lines.map((line) => <span class:list={["value-card__line", { "value-card__line--serif": line.serif }]}>{line.text}</span>)}
+							</h3>
+						</div>
+						<div class="value-card__bottom">
+							<p class="value-card__text">{value.text}</p>
+							<div class="value-card__number" aria-hidden="true">
+								<span class="value-card__label">Values</span>
+								<span class="value-card__count"><b>{n}</b> / {total}</span>
+							</div>
+						</div>
+					</div>
+				</li>
+			);
+		})}
+	</ol>
 </section>

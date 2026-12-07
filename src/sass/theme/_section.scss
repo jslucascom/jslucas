@@ -31,6 +31,7 @@ section {
 		position: absolute;
 		top: 0;
 		min-height: 300vh;
+		overflow-x: clip; // the zooming #laptop overflows it sideways
 
 		background-color: $off-black;
 		color: $ivory;
@@ -65,7 +66,7 @@ section {
 		}
 
 		.hero__nav-link,
-		.hero__talk {
+		.hero__connect-pill {
 			@include font-sans;
 			font-size: max(11px, #{vw(12)});
 			font-weight: 1000;
@@ -84,30 +85,65 @@ section {
 			}
 		}
 
-		.hero__talk {
-			display: inline-flex;
-			align-items: center;
-			gap: 12px;
-			height: 32px;
-			padding: 0 16px 0 11px;
-			border: 1px solid $dark-grey;
-			border-radius: 48px;
+		// "Let's connect" (Figma 1983:12291 / 1983:12293): a pill that opens WhatsApp and Email pills below it
+		.hero__connect {
+			position: relative;
 		}
 
-		.hero__talk-dot {
-			width: 8px;
-			height: 8px;
-			margin: 2.5px;
-			border-radius: 50%;
-			background: $accent-front-end;
-			box-shadow: 0 0 0 4px rgba($accent-front-end, .24), 0 0 0 4.5px rgba($accent-front-end, .4);
+		.hero__connect-pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			height: 32px;
+			padding: 0 10px 0 16px;
+			border: 1px solid $dark-grey;
+			border-radius: 48px;
+			background: none;
+			cursor: pointer;
+			white-space: nowrap;
+		}
+
+		.hero__connect-icon {
+			flex: 0 0 auto;
+			color: $accent-front-end;
+		}
+
+		.hero__connect-icon--close,
+		.hero__connect.is-open .hero__connect-icon--bubble {
+			display: none;
+		}
+
+		.hero__connect.is-open .hero__connect-icon--close {
+			display: block;
+		}
+
+		.hero__connect-menu {
+			position: absolute;
+			top: calc(100% + 12px);
+			right: 0;
+			z-index: 2;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			gap: 12px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+
+			&:not([hidden]) {
+				animation: hero-connect-in .2s ease-out;
+			}
+		}
+
+		@keyframes hero-connect-in {
+			from { opacity: 0; transform: translateY(-4px); }
 		}
 
 		.hero__heading {
 			display: flex;
 			flex-direction: column;
 			gap: vw(32);
-			margin: 0;
+			margin: 5vh 0 0;
 			color: $ivory;
 			font-size: inherit;
 			line-height: 1;
@@ -126,7 +162,7 @@ section {
 			font-style: italic;
 			font-weight: 400;
 			font-size: vw(56);
-			word-spacing: .2em;
+			word-spacing: .4em;
 		}
 
 		.hero__line--bottom {
@@ -135,7 +171,7 @@ section {
 
 		.hero__big {
 			@include font-sans;
-			font-size: vw(112);
+			font-size: vw(128);
 			font-weight: 700;
 			font-style: italic;
 			text-transform: uppercase;
@@ -201,80 +237,202 @@ section {
 		transform-origin: 0 0;
 		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
 		backface-visibility: hidden;
+		overflow: hidden; // .intro-scroll runs 50vh past the bottom
 		opacity: .96;
 		filter: blur(.5px);
-		gap: vw(40);
 		justify-content: center;
 
-		#usp {
-			position: absolute;
-			bottom: 0;
-			left: 0;
-			padding-top: 0;
-			padding-bottom: calc(var(--bs-gutter-x) * 0.5);
-
-			// Grid, not .row/.col: zero column padding, so edges line up with the containers above/below
-			.intro-columns {
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-
-				@include media-breakpoint-up(md) {
-					grid-template-columns: repeat(4, minmax(0, 1fr));
-				}
-			}
-		}
-
-		.container-fluid {
-			gap: vw(32);
-		}
-
-		.sticky-inner {
-			perspective: 50vw;
-			aspect-ratio: 16 / 10;
-			padding-top: vw(80);
-			padding-bottom: vw(80);
-		}
-
-		h1 {
-			position: relative;
-			overflow: visible;
+		// Figma #intro (583:1179) is a 1512-wide frame, so vw() px map one to one.
+		.intro-heading,
+		.intro-tagline {
 			display: flex;
 			flex-direction: column;
+			align-items: center;
+			padding-block: 0; // spacing is the frame's own: #screen centres, gap below comes from .intro-tagline
+		}
 
-			span.font-display {
-				display: flex;
-				font-style: normal;
-				font-size: vw(72);
-				// background-image: url('/jslucas/images/badge.svg');
-				background-image:url("data:image/svg+xml,%3csvg width='160' height='90' viewBox='0 0 100% 100%' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M160 45C160 45 125.596 47.1915 132 74C112.798 62.5106 95.9968 70.851 80 90C63.9968 70.851 47.1987 66.3404 28 74C34.3955 47.1915 1.81981e-05 45 1.81981e-05 45C1.81981e-05 45 34.4045 42.8085 28 16C47.2013 23.6596 64.0032 19.1489 80 0C96.0032 19.1489 112.801 23.6596 132 16C125.604 42.8085 160 45 160 45Z' fill='%23F2911B'/%3e%3c/svg%3e");
-				background-size: 100% 100%;
-				width: vw(280);
-				aspect-ratio: 16/9;
-				justify-content: center;
-				align-items: center;
-				z-index: -1;
-				padding-top: vw(6);
-				padding-left: vw(6);
-				letter-spacing: 1px;
+		// Taller than the 100vh #screen, so #screen clips it; initUspReveal scrolls it up until the title and
+		// tagline sit centred together
+		.intro-scroll {
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			will-change: transform;
+		}
+
+		// The title centred in the first 100vh: its box is 416 tall (80 padding for the badge + two 160 lines
+		// + 16 gap), centred as if it had 80 below too, so it starts 248 above the middle
+		.intro-heading {
+			padding-top: calc(50vh - #{vw(248)});
+		}
+
+		.intro-title {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			gap: vw(16);
+			width: vw(1260);
+			max-width: 100%;
+			margin: 0;
+			padding-top: vw(80);
+			font-size: vw(160);
+			line-height: 1;
+			letter-spacing: vw(-3.2);
+			font-style: normal;
+			text-align: center;
+			color: $off-black;
+		}
+
+		.intro-title__line {
+			position: relative; // paints over the badge
+			display: block;
+			height: 1em; // mixed serif/sans metrics would otherwise grow the line box past 160
+
+			&--italic {
+				font-style: italic;
+			}
+		}
+
+		// 360×190 badge rotated -4°, centred where Figma's rotated bounds sit (51.66, -52.87 at 372×215).
+		// Pops in once the laptop zoom ends (scroll-controls.js, initIntroAccents)
+		.intro-title__badge {
+			position: absolute;
+			top: vw(-40.54);
+			left: vw(57.84);
+			width: vw(360);
+			height: vw(190);
+			transform: rotate(-4deg);
+
+			img {
 				position: absolute;
-				top: 0%;
-				left: 50%;
-				transform: rotate(-3.2deg) translateX(-37vw) translateY(-9vw);
+				inset: 0;
+				width: 100%;
+				height: 100%;
 			}
 
-			&:after {
-				content: '';
-				display: block;
-				width: vw(440);
-				height: vw(22);
+			.font-display {
 				position: absolute;
-				z-index: -1;
-				left: 48%;
-				bottom: vw(10);
-				background-image: url("data:image/svg+xml,%3csvg width='449' height='21' viewBox='0 0 449 21' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4.74629 10.6227C3.42161 10.684 2.17796 11.2694 1.28909 12.2536C0.400216 13.2375 -0.0610576 14.5397 0.00656939 15.87C0.0741959 17.2004 0.665133 18.4491 1.6492 19.3378C2.63328 20.2268 3.92989 20.6831 5.25396 20.6098C5.25396 20.6098 5.25396 20.6098 5.25396 20.6098C12.6375 20.2011 20.1001 19.781 27.5599 19.3578C94.5093 15.5431 161.375 11.586 228.323 9.2206C291.289 7.05854 354.352 5.95347 417.181 9.13033C421.132 9.33748 425.064 9.57132 428.958 9.87247C432.636 10.165 436.336 10.4891 439.786 11.0568C440.659 11.2051 441.497 11.3709 442.204 11.5686C442.551 11.6633 442.88 11.7874 442.946 11.8234C442.955 11.827 442.943 11.8237 442.871 11.7722C442.836 11.746 442.792 11.712 442.728 11.6533C442.651 11.5818 442.552 11.4799 442.444 11.3296C442.257 11.1127 441.886 10.3036 441.986 9.58414C442.02 9.23575 442.125 8.92681 442.239 8.69909C442.361 8.46168 442.432 8.3753 442.516 8.26928C442.683 8.0717 442.754 8.03009 442.789 8.00136C442.827 7.97463 442.819 7.98308 442.797 7.9954C442.753 8.02308 442.626 8.08767 442.495 8.14443C442.35 8.20774 442.189 8.27097 442.019 8.33276C441.844 8.39668 441.646 8.46314 441.468 8.52036C440.674 8.77277 439.879 8.97991 438.98 9.19401C438.209 9.37672 437.541 9.85954 437.123 10.5342C436.705 11.209 436.57 12.0204 436.749 12.7919C436.928 13.5635 437.407 14.2325 438.08 14.6538C438.753 15.0751 439.565 15.2141 440.337 15.0384C440.337 15.0384 440.337 15.0384 440.337 15.0384C441.337 14.8085 442.235 14.5876 443.275 14.2677C443.512 14.1946 443.784 14.1059 444.051 14.0115C444.183 13.9648 444.312 13.9175 444.438 13.8693C444.576 13.8163 444.732 13.7536 444.875 13.6931C445.022 13.6303 445.15 13.5734 445.309 13.4973C445.48 13.4146 445.649 13.327 445.818 13.2305C445.969 13.1443 446.196 13.0049 446.414 12.8412C446.525 12.759 446.636 12.6692 446.749 12.568C446.884 12.4472 447.047 12.2854 447.197 12.1023C447.356 11.9024 447.475 11.7491 447.658 11.3927C447.828 11.0527 447.966 10.6326 448.01 10.1741C448.139 9.23797 447.665 8.16296 447.356 7.78732C447.182 7.54624 447.002 7.3543 446.828 7.19352C446.684 7.06097 446.559 6.96237 446.43 6.86758C446.302 6.77434 446.176 6.69286 446.054 6.6189C445.94 6.55092 445.856 6.50441 445.759 6.45287C444.959 6.04638 444.449 5.90231 443.881 5.72946C442.797 5.41834 441.831 5.228 440.833 5.04734C436.972 4.37911 433.236 4.02948 429.465 3.69331C425.494 3.35029 421.522 3.0787 417.538 2.83413C354.413 -0.923522 291.184 -0.376227 228.076 1.2244C160.985 2.99406 94.0082 6.35688 27.0484 9.57113C19.5881 9.92762 12.1266 10.2809 4.74629 10.6227Z' fill='%23F2911B'/%3e%3c/svg%3e");
-				background-size: 100%;
-				background-repeat: no-repeat;
-				clip-path: inset(0 100% 0 0); // wipes in from the left
-				animation: swipe-right .8s ease-out forwards;
+				inset: 5.56% 0 0;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				font-size: vw(93.176);
+				line-height: vw(95.294);
+				letter-spacing: vw(1.8635);
+				color: #140F0F;
+			}
+		}
+
+		// Vector at (598, 139) 467×14 in the line; the SVG's own box adds its stroke overhang round that
+		.intro-title__underline {
+			position: absolute;
+			top: vw(135.26);
+			left: vw(593);
+			width: vw(475.414);
+			height: vw(20.742);
+			max-width: none; // wiped in from the left once the laptop zoom ends (scroll-controls.js, initIntroAccents)
+		}
+
+		// Straight under the title: tagline, then 32 above the four skill cards
+		.intro-tagline {
+			gap: vw(32);
+			width: 100%;
+			padding-top: vw(64); // clears the underline under "Who Codes!"
+			padding-inline: vw(48);
+			text-align: center;
+			color: $off-black;
+
+			p {
+				margin: 0;
+			}
+		}
+
+		.intro-tagline__copy {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.intro-tagline__lead {
+			@include font-display-sans;
+			max-width: vw(720);
+			font-size: vw(24);
+			font-weight: 700;
+			line-height: 1.6;
+		}
+
+		.intro-tagline__sub {
+			@include font-body;
+			font-size: vw(14);
+			line-height: 1.8;
+			color: $dark-grey;
+		}
+
+		.intro-skills {
+			display: flex;
+			gap: vw(32);
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			text-align: left;
+		}
+
+		// Faded up in turn as #usp gains .is-revealed (scrolled into view), and back out without the stagger
+		.intro-skill {
+			flex: 1 0 0;
+			display: flex;
+			flex-direction: column;
+			gap: vw(8);
+			padding: vw(16) vw(24);
+			border: .5px solid $pebble;
+			border-radius: vw(8);
+			opacity: 0;
+			transform: translateY(vw(16));
+			transition: opacity .3s, transform .3s;
+		}
+
+		.intro-tagline.is-revealed .intro-skill {
+			opacity: 1;
+			transform: none;
+			transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1);
+			transition-delay: calc(.3s + var(--i) * .08s);
+		}
+
+		.intro-skill__title {
+			@include font-display-sans;
+			margin: 0;
+			font-size: vw(18);
+			font-weight: 700;
+			font-style: normal;
+			line-height: vw(24); // Figma clips the 1.6 line to a 24px box
+			letter-spacing: 0;
+			text-transform: none;
+			color: $off-black;
+		}
+
+		.intro-skill__text {
+			@include font-body;
+			font-size: vw(12);
+			line-height: 1.6;
+			color: $dark-grey;
+		}
+
+		// Figma's gradient, faded in over the flat --screen-color once the hero hands over (the laptop
+		// model's screen is painted that flat colour, so the zoom still meets it seamlessly)
+		&::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: -1;
+			background: linear-gradient(180deg, #D0C0AF 0%, #DFCBB5 26.18%, #EDDCCB 100%);
+			opacity: 0;
+			transition: opacity .6s;
+			pointer-events: none;
+
+			.hero-active & {
+				opacity: 1;
 			}
 		}
 	}
@@ -296,12 +454,287 @@ section {
 		}
 	}
 
+	// Figma #about (467:206), 1512 wide: vw() px map one to one
+	&#values {
+		gap: vw(64);
+		padding: vw(144) vw(48);
+		overflow: hidden; // the Jsl mark bleeds off the left edge
+
+		// 1008 frame at (-236, -58); the mark's ring sits inset 21% / 10% inside it
+		.values-logo {
+			position: absolute;
+			top: vw(153.44);
+			left: vw(-135.2);
+			width: vw(806.4);
+			height: auto;
+			max-width: none;
+			pointer-events: none;
+		}
+
+		// 1416 wide, 80 above and below, the copy right-aligned 360 in from the right
+		.values-intro {
+			position: relative;
+			width: vw(1416);
+			padding-block: vw(80);
+		}
+
+		.values-intro__copy {
+			display: flex;
+			flex-direction: column;
+			gap: vw(24);
+			width: vw(330);
+			margin-left: vw(726);
+		}
+
+		// Sans and serif both at 44
+		.values-title {
+			@include font-display-sans;
+			margin: 0;
+			font-size: vw(44);
+			font-style: normal;
+			font-weight: 400;
+			line-height: 1.4;
+			letter-spacing: 0;
+			text-transform: none;
+			color: $linen;
+
+			.serif {
+				font-size: 1em;
+			}
+		}
+
+		.values-intro__text {
+			@include font-body;
+			width: vw(307);
+			font-size: vw(14);
+			line-height: 1.8;
+			text-align: justify;
+			color: $pebble;
+
+			p {
+				margin: 0 0 vw(12);
+				font-size: inherit; // global p is 18px
+				line-height: inherit;
+
+				&:last-child {
+					margin-bottom: 0;
+				}
+			}
+
+			// SplitText makes nested inline elements inline-block, which boxes off their lines and stops them justifying
+			i {
+				display: inline !important;
+			}
+		}
+
+		.values-cards {
+			position: relative;
+			display: flex;
+			gap: vw(32);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		// 320 × 460. The idle placeholder fills it; the active card sits over it and rises into place.
+		.value-card {
+			position: relative;
+			width: vw(320);
+			height: vw(460);
+		}
+
+		.value-card__idle,
+		.value-card__active {
+			position: absolute;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			padding: vw(32) vw(20) vw(20);
+			border-radius: vw(18);
+		}
+
+		// Idle (Figma 1971:10439): a faint 10px frame, the icon large and the number + "Values" under it, all
+		// at half strength
+		.value-card__idle {
+			align-items: center;
+			justify-content: center;
+			gap: vw(64);
+			border: vw(10) solid rgba($dark-grey, .05);
+		}
+
+		.value-card__idle-icon {
+			width: vw(148);
+			height: vw(72);
+			opacity: .5;
+		}
+
+		.value-card__idle-copy {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			opacity: .5;
+
+			p {
+				margin: 0;
+			}
+		}
+
+		// "01 / 03": 40 and 24, bold italic serif
+		.value-card__idle-number {
+			@include font-display-serif;
+			font-size: vw(24);
+			font-style: italic;
+			font-weight: 700;
+			line-height: 1.4;
+			color: $dark-grey;
+
+			b {
+				font-size: vw(40);
+				color: $pebble;
+			}
+		}
+
+		.value-card__idle-label {
+			@include font-sans;
+			font-size: vw(16);
+			font-style: italic;
+			font-weight: 700;
+			line-height: 1.8;
+			letter-spacing: .02em;
+			text-transform: uppercase;
+			color: $pebble;
+		}
+
+		// "01 / 03" in the active card's foot
+		.value-card__count {
+			@include font-sans;
+			font-size: vw(10);
+			font-style: italic;
+			line-height: 1.8;
+			letter-spacing: .08em;
+			color: $dark-grey;
+
+			b {
+				font-size: vw(12);
+				font-weight: 600;
+				color: $linen;
+			}
+		}
+
+		// Active (Figma 1971:10504): 80% Carbon over a 5px backdrop blur, icon and title at the top, copy and number at the foot
+		.value-card__active {
+			gap: vw(16);
+			background-color: rgba($carbon, .8);
+			border: 1px solid $dark-grey;
+			-webkit-backdrop-filter: blur(5px);
+			backdrop-filter: blur(5px); // the idle card shows through, softened
+			will-change: transform;
+		}
+
+		.value-card__top {
+			display: flex;
+			flex-direction: column;
+			gap: vw(20);
+		}
+
+		.value-card__icon-box {
+			display: flex;
+			align-items: center;
+			height: vw(40);
+		}
+
+		.value-card__icon {
+			width: vw(74);
+			height: auto;
+		}
+
+		.value-card__title {
+			@include font-display-sans;
+			display: flex;
+			flex-direction: column;
+			margin: 0;
+			font-size: vw(32);
+			font-style: normal;
+			font-weight: 400;
+			line-height: 1.4;
+			letter-spacing: 0;
+			text-transform: none;
+			color: $linen;
+		}
+
+		.value-card__line--serif {
+			@include font-display-serif;
+			font-style: italic;
+			letter-spacing: -.03em;
+		}
+
+		.value-card__bottom {
+			flex: 1 0 0;
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			gap: vw(16);
+		}
+
+		.value-card__text {
+			@include font-body;
+			margin: 0;
+			font-size: vw(14);
+			line-height: 1.8;
+			color: $pebble;
+		}
+
+		// "VALUES ........ 01 / 03" on a Graphite rule
+		.value-card__number {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			padding-top: vw(8);
+			border-top: .5px solid $graphite;
+		}
+
+		.value-card__label {
+			@include font-sans;
+			font-size: vw(12);
+			font-weight: 700;
+			font-style: italic;
+			line-height: 1.8;
+			letter-spacing: .08em;
+			text-transform: uppercase;
+			color: $linen;
+		}
+	}
+
 	&#contact {
 		min-height: 100vh;
+		padding: vw(136) vw(96) vw(176); // Figma: 136 above the form box, 176 below (room for the parked dock)
 
-		.container-fluid {
+		.contact-box {
 			display: flex;
+			align-items: center;
 			justify-content: center;
+			width: 100%;
+			min-height: vw(600);
+			padding: vw(64) vw(48);
+		}
+
+		// The default dark button disappears on the dark section: flip it to Linen on Ink Black
+		.btn {
+			min-height: 40px;
+			padding: 0 24px;
+			font-size: max(11px, #{vw(12)});
+			font-weight: 1000;
+			letter-spacing: .02em;
+			background: $linen;
+			color: $off-black;
+
+			&:hover:not(:disabled) {
+				background: $ivory;
+			}
+		}
+
+		.contact__intro .link {
+			color: $linen;
 		}
 
 		.contact {
@@ -314,7 +747,6 @@ section {
 
 		.contact__intro {
 			margin-bottom: 0;
-			font-size: max(16px, #{vw(20)});
 			color: var(--text-muted, #{$dark-grey});
 		}
 
@@ -406,34 +838,148 @@ section {
 		}
 	}
 
+	// Figma #portfolio (471:367), 1512 wide, so vw() px map one to one.
 	&#portfolio {
+		--card-gap: #{vw(32)};
 
-		.h2 {
-			line-height: 1.2;
-			height: vw(60);
-		}
-
+		// Centred in .sticky-inner: equal space above the title and below the cards
 		.horizontal-scroll {
 			display: flex;
 			flex-direction: column;
-			gap: vw(28);
-			overflow: hidden;
+			gap: vw(36); // filters to cards
+			// Sideways only, for the card track. Clipping vertically too cropped the title: its box is trimmed to cap
+			// height (text-box), and its letters-slide-up masks reach above that, more so in Safari
+			overflow-x: clip;
+			overflow-y: visible;
 			width: 100vw;
 			margin-left: calc(50% - 50vw);
-			--h-scroll-gutter: calc(#{$container-padding-x} / 2 - #{$grid-gutter-width} / 2); // same gutter both ends, so the last card gets the breathing room the first one does
-			padding-left: var(--h-scroll-gutter);
-			padding-right: var(--h-scroll-gutter);
+			padding-left: vw(48);
+			padding-right: vw(48);
+
+			> * {
+				padding-inline: 0; // .row would gutter each child
+			}
+		}
+
+		.portfolio-header {
+			display: flex;
+			flex-direction: column;
+			gap: vw(16); // title to filters
+			color: $linen;
+		}
+
+		// "Browse work" serif, "by skill." sans, as Figma
+		.portfolio-title {
+			@include font-display-sans;
+			margin: 0;
+			font-size: vw(44);
+			font-style: normal;
+			font-weight: 400;
+			line-height: 1.4;
+			text-transform: none;
+			// Box trimmed to cap height and baseline, so the gaps above and below measure from the letters, not
+			// the 1.4 line's half-leading. Line height stays 1.4 inside, for the letters-slide-up masks
+			text-box: trim-both cap alphabetic;
+
+			@supports not (text-box: trim-both cap alphabetic) {
+				margin-block: -.2em; // just the half-leading: close, not exact
+			}
+		}
+
+		.skills {
+			display: flex;
+			align-items: center;
+			gap: vw(32);
+		}
+
+		.skills__label {
+			@include font-body;
+			margin: 0;
+			font-size: vw(18);
+			line-height: 1.6;
+		}
+
+		.skills__pills {
+			display: flex;
+			flex-wrap: wrap;
+			gap: vw(12);
+			overflow: clip; // masks the pills' skew-up (initPillReveal), as lines-skew-up's line masks
+			overflow-clip-margin: 4px; // room for the focus ring
+
+			// "All" picked: every pill shows as picked
+			&:has(#all:checked) .tag-button {
+				color: $linen;
+				border-color: $pebble;
+			}
+		}
+
+		// Figma "Skill" (805:3322): Carbon pill, Pebble text on a Graphite rule until picked, then Linen
+		// text on a Pebble rule. With "All" picked, every pill shows as picked.
+		.tag-button {
+			@include font-display-sans;
+			position: relative;
+			display: flex;
+			align-items: center;
+			gap: vw(6);
+			height: vw(32); // the hairline border sits inside, as Figma
+			padding: 0 vw(12) 0 vw(8);
+			background-color: $carbon;
+			border: .5px solid $graphite;
+			border-radius: 50px;
+			font-size: vw(14);
+			line-height: 1;
+			color: $pebble;
+			transition: color .3s, border-color .3s;
+
+			&:hover {
+				color: $linen;
+			}
+
+			&:has(input:checked) {
+				color: $linen;
+				border-color: $pebble;
+			}
+
+			input {
+				position: absolute;
+				inset: 0;
+				opacity: 0;
+			}
+
+			&[for="all"] { --tag-colour: #{$linen}; }
+			&[for="skill-ux"] { --tag-colour: #{$accent-ux-ui}; }
+			&[for="skill-ui"] { --tag-colour: #{$skill-user-interface}; }
+			&[for="skill-ds"] { --tag-colour: #{$accent-des-sys}; }
+			&[for="skill-fe"] { --tag-colour: #{$accent-front-end}; }
+			&[for="skill-branding"] { --tag-colour: #{$skill-branding}; }
+
+			&:has(input:focus-visible) {
+				outline: 2px solid $linen;
+				outline-offset: 2px;
+			}
+		}
+
+		.tag-button__dot {
+			flex: none;
+			width: vw(16);
+			height: vw(16);
+			border-radius: 50%;
+			background-color: var(--tag-colour);
+		}
+
+		.tag-button__label {
+			padding-top: vw(2); // optical centring, as Figma
+			white-space: nowrap;
 		}
 
 		.horizontal-scroll__track {
 			display: flex;
-			align-items: flex-end;
-			gap: vw(40);
+			align-items: flex-start;
+			gap: var(--card-gap);
 			width: max-content;
 			will-change: transform;
 			transform-origin: top;
-			--height: #{vw(480)};
-			min-height: var(--height); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
+			min-height: vw(466.24); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
 		}
 
 		.gallery-card {
@@ -441,206 +987,79 @@ section {
 			flex: 0 0 auto;
 			flex-direction: column;
 			gap: vw(16);
-			color: inherit; // off-black from main, ivory in .dark
+			width: vw(327.6); // Figma's thumbnail (471:391): 327.6 × 466.24, 32 apart
+			color: $linen;
 			text-decoration: none;
-			overflow: hidden;
-			aspect-ratio: 3 / 4;
-			height: var(--height);
 
 			&:not(.is-visible) {
 				display: none;
 			}
 
+			// Middle of Figma's 714×538 frame. The img's inline styles place it (section-portfolio.astro)
 			&__media {
-				border-radius: 4px;
+				position: relative;
+				height: vw(436.8);
 				overflow: hidden;
+				border-radius: vw(4.095);
 				background-color: $off-black-3;
 				background-image: var(--thumb-bg, none); // gradient from .thumb-bg--{name}
-				height: var(--height);
-				aspect-ratio: 3 / 4;
 
 				img {
-					display: block;
-					width: 100%;
-					height: 100%;
+					position: absolute;
+					max-width: none;
 					object-fit: cover;
 				}
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
 				&__media img {
-					transition: transform 0.4s ease;
+					transition: scale 0.4s ease;
 				}
 
 				&:hover .gallery-card__media img,
 				&:focus-visible .gallery-card__media img {
-					transform: scale(1.05);
+					scale: 1.05;
 				}
 			}
 
 			&__meta {
 				display: flex;
-				align-items: baseline;
+				align-items: center;
 				justify-content: space-between;
+				height: vw(13.44);
 			}
 
-			&__index {
-				@include font-sans;
-				font-size: vw(13);
-				color: var(--text-muted, #{$dark-grey});
+			&__title {
+				@include font-display-sans;
+				margin: 0;
+				font-size: vw(15.12);
+				font-style: normal;
+				font-weight: 700;
+				line-height: 1;
+				letter-spacing: 0;
+				white-space: nowrap;
 			}
 
 			&__tags {
 				display: flex;
-				gap: vw(4);
-				list-style: none;
+				gap: vw(5.04);
 				margin: 0;
 				padding: 0;
+				list-style: none;
 
 				li {
-					@include font-sans;
-					font-size: vw(12);
-					text-transform: uppercase;
-					letter-spacing: 0.04em;
-					color: var(--text-muted, #{$dark-grey});
-				}
-			}
-		}
-
-		.skills {
-			width: 100%;
-			display: flex;
-			text-align: left;
-			flex-wrap: wrap;
-			justify-content: left;
-			gap: vw(12);
-			align-content: center;
-
-			h3 {
-				display: flex;
-				align-items: center;
-				margin-right: vw(8);
-			}
-
-			.tag-button {
-				position: relative;
-				border: 1px solid var(--pill-border, #{$dark-grey});
-				border-radius: 99px;
-				cursor: pointer;
-				display: flex;
-				flex: 0 0 auto;
-				font-size: vw(14);
-				line-height: 1;
-				@include font-sans;
-				padding: vw(6) vw(10) vw(6) vw(28);
-
-				&::before {
-					content: "";
-					display: block;
-					width: vw(16);
-					height: vw(16);
-					position: absolute;
-					left: vw(6);
-					border-radius: 999px;
-					top: 50%;
-					transform: translateY(-50%);
-					background-color: var(--tag-colour, #{$off-black});
+					width: vw(13.44);
+					height: vw(13.44);
+					border-radius: 50%;
 				}
 
-				&[for="ux-ui"] {
-					--tag-colour: #{$accent-ux-ui};
-				}
-
-				&[for="branding"] {
-					--tag-colour: #{$accent-branding};
-				}
-
-				&[for="des-sys"] {
-					--tag-colour: #{$accent-des-sys};
-				}
-
-				&[for="front-end"] {
-					--tag-colour: #{$accent-front-end};
-				}
-
-				input {
-					opacity: 0;
-					position: absolute;
-					top: 0;
-					left: 0;
-					right: 0;
-					bottom: 0;
-					cursor: pointer;
-				}
-
-			}
-
-			// Dim unselected tags only once a skill is picked. On load and "All", every tag stays full.
-			&:has(.tag-filter:checked) .tag-button:not(:has(input:checked)) {
-				opacity: .4;
+				.tag-ux { background-color: $accent-ux-ui; }
+				.tag-ui { background-color: $skill-user-interface; }
+				.tag-ds { background-color: $accent-des-sys; }
+				.tag-fe { background-color: $accent-front-end; }
+				.tag-branding { background-color: $skill-branding; }
 			}
 		}
-
-		.box-container {
-			display: flex;
-			flex-direction: row;
-			justify-content: center;
-			align-content: flex-start;
-			flex-wrap: wrap;
-			height: 300px;
-		}
-
-		.item {
-			display: inline-flex;
-			justify-content: center;
-			align-items: center;
-			color: var(--color-just-black);
-			width: 200px;
-			height: 150px;
-			margin: 5px;
-			border-radius: 10px;
-		}
-
-		.logo {
-			position: absolute;
-			width: 60px;
-			bottom: 20px;
-			right: 30px;
-		}
-
-		@media screen and (max-width: 300px) {
-			.tag-button {
-				width: 100%
-			}
-		}
-
-		.gallery-card__tags li {
-			display: block;
-			width: vw(16);
-			height: vw(16);
-			border-radius: 999px;
-
-			&::before {
-				content: '';
-			}
-
-			&.tag-ux-ui {
-				background-color: $accent-ux-ui;
-			}
-
-			&.tag-des-sys {
-				background-color: $accent-des-sys;
-			}
-
-			&.tag-front-end {
-				background-color: $accent-front-end;
-			}
-
-			&.tag-branding {
-				background-color: $accent-branding;
-			}
-		}
-
 	}
 
 	.spinning-text-container {

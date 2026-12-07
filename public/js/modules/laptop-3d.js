@@ -17,7 +17,7 @@ const SPIN = {
 	y: [-.3, -5],
 	rotationY: [Math.PI * -1.24, 0],
 	rotationX: [.2, -.42],
-	lidAngle: [40, 80], // degrees, drives the "Bevels_2" hinge node directly
+	lidAngle: [30, 80], // degrees, drives the "Bevels_2" hinge node directly
 	backLight: [.3, .3] // rim light intensity
 };
 
@@ -30,14 +30,24 @@ const ZOOM = { cover: 1, settleFrom: .6 };
 // the model's screen rather than over the bezel. Eases out over the settle, so it's exact by the end of the spin.
 const SPIN_INSET = 0.03;
 
-// Closed laptop's resting height above the viewport's middle, as a fraction of viewport height (centreRestPose).
-// Shadow sits separately at 65vh (.laptop-shadow).
-const REST_RAISE = 0.15;
+// Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_RAISE up, as a fraction of
+// viewport height; REST_SHIFT right, as a fraction of viewport width. Shadow sits separately (.laptop-shadow).
+const REST_RAISE = 0.1;
+const REST_SHIFT = 0;
 
 // Below this aspect the camera widens, so the laptop scales with viewport width instead of height.
 const FIT = { fov: 45, aspect: 16 / 10 };
 
-const FLOAT = { amount: 0.1, speed: 0.0005 }; // idle bob, cut dead the instant scroll starts (not faded — a lingering wobble mid-scroll read as broken)
+// Idle bob. Its clock only runs at rest, so the instant scroll starts the bob freezes where it is (no wobble mid-scroll),
+// and that frozen offset eases out over the first REST_FADE of spin progress (no jolt). Scroll back up and it carries on.
+const FLOAT = { amount: 0.1, speed: 0.0005 };
+const REST_FADE = 0.15; // spin progress over which the idle bob and hover pose hand over to the scroll pose
+
+// Mouse over the closed laptop: lifts it and opens the lid a little. Eased in/out, faded out by scroll like the bob.
+const HOVER = { lift: 0.18, lid: 16.5, ease: 0.12 }; // world units, extra lid degrees, per-frame approach (at 60fps)
+const HOVER_PAD = 0.02; // NDC padding round the resting silhouette that still counts as over the laptop
+
+const LOADING_NOTE_DELAY = 2500; // ms before #laptop-3d-loading may show
 
 // Idle frames are throttled to 24fps, but never within SCRUB_IDLE_MS of the last scroll input.
 const FLOAT_FRAME_MS = 1000 / 24;
@@ -77,6 +87,11 @@ let zoomFrom = null; // { scale, origin, matrix } for #screen's zoom, from the s
 let openNdc = null; // screen corners at spin 1, cached per viewport
 let lastInputTime = 0;
 let lastRenderTime = 0;
+let bobClock = 0; // ms of rest time, drives the bob
+let lastPoseTime = 0;
+let restRect = null; // the resting silhouette's NDC bounds, for the hover hit test
+let pointerNdc = null; // last mouse position in NDC, null when off the page
+let hover = 0; // 0–1, eased towards hoverTarget()
 
 const lerp = ([a, b], t) => a + (b - a) * t;
 
@@ -94,12 +109,21 @@ export function setLaptopSpinProgress(progress) {
 	loop.start();
 }
 
+// Called when the resting laptop is clicked. scroll-controls.js scrolls to where #main gains .active.
+let clickHandler = null;
+export function onLaptopClick(fn) {
+	clickHandler = fn;
+}
+
 // Zoom after the spin, 0–1. Same input bookkeeping as the spin so the DOM screen keeps re-posing while idle-open.
 export function setLaptopZoomProgress(progress) {
 	if (!loop) return;
 	if (progress !== zoomProgress) lastInputTime = performance.now();
 	zoomProgress = progress;
 	loop.start();
+	// The DOM side (#laptop zoom, #screen scale) must land even when the canvas has stopped rendering (scrolled
+	// past, or scaled mostly off screen), or #screen freezes part-zoomed
+	if (laptop && !loop.isVisible()) updateLaptopTransform();
 }
 
 // ─── Scene pieces ───────────────────────────────────────────────────────
@@ -168,58 +192,127 @@ function prepareModel(gltf) {
 	centreRestPose();
 }
 
-// Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette is centred across the viewport and
-// REST_RAISE of the viewport height above its middle. Re-solved whenever the camera's fov changes.
+// Phones and tablets (_mobile.scss $mobile-max): the closed laptop is sized and placed into the space between the
+// hero's logo row and its heading instead (Figma 1983:10877), so it never overlaps the text whatever the phone.
+const REST_SCALE = SPIN.scale[0];
+const MOBILE_MAX = 1023.98;
+const SLOT = { width: 210 / 377, fill: 0.8 }; // silhouette width as a share of the viewport; most of the slot's height
+
+// The free band between .hero__top and .hero__heading in NDC, or null on desktop (or if either is missing).
+function restSlot() {
+	if (window.innerWidth > MOBILE_MAX) return null;
+	const stage = document.querySelector('#hero .hero'); // the canvas fills it from its top; never transformed
+	const top = stage?.querySelector('.hero__top'), heading = stage?.querySelector('.hero__heading');
+	if (!top || !heading) return null;
+	// Not the canvas's own rect: that includes the --laptop-zoom transform once scrolled into the zoom
+	const stageTop = stage.getBoundingClientRect().top, height = renderer.domElement.clientHeight;
+	const toNdcY = (y) => 1 - (y - stageTop) / height * 2;
+	const y0 = toNdcY(top.getBoundingClientRect().bottom), y1 = toNdcY(heading.getBoundingClientRect().top);
+	return y0 > y1 ? { top: y0, bottom: y1 } : null;
+}
+
+// Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette sits REST_SHIFT/REST_RAISE from the viewport's
+// middle, or on mobile, SPIN.scale[0] too so it fills restSlot(). Re-solved on every real resize.
 function centreRestPose() {
 	const p = new THREE.Vector3(), target = new THREE.Vector3();
-	for (let i = 0; i < 3; i++) {
-		applyPose(0, 0);
-		laptop.updateMatrixWorld(true);
-		camera.updateMatrixWorld();
-		let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, sumZ = 0, n = 0;
-		laptop.traverse((child) => {
-			const pos = child.isMesh && child.geometry.attributes.position;
-			if (!pos) return;
-			for (let v = 0; v < pos.count; v++) {
-				p.fromBufferAttribute(pos, v).applyMatrix4(child.matrixWorld).project(camera);
-				minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
-				minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
-				sumZ += p.z; n++;
-			}
-		});
-		if (!n) return;
+	const slot = restSlot();
+	SPIN.scale[0] = REST_SCALE;
+	for (let i = 0; i < 4; i++) {
+		let s = restSilhouette();
+		if (!s) return;
+		if (slot) { // NDC spans 2 across the viewport
+			const fit = Math.min(SLOT.width * 2 / (s.maxX - s.minX), (slot.top - slot.bottom) * SLOT.fill / (s.maxY - s.minY));
+			SPIN.scale[0] *= fit;
+			s = restSilhouette();
+		}
 		// Shift by the world-space gap between the silhouette's centre and its target, at the laptop's depth.
-		// NDC spans 2 for the full viewport height, so a raise of r viewport heights is 2r in NDC.
-		const depth = sumZ / n;
-		target.set(0, REST_RAISE * 2, depth).unproject(camera);
-		p.set((minX + maxX) / 2, (minY + maxY) / 2, depth).unproject(camera);
+		// NDC spans 2 across the viewport, so an offset of r viewports is 2r in NDC.
+		target.set(REST_SHIFT * 2, slot ? (slot.top + slot.bottom) / 2 : REST_RAISE * 2, s.depth).unproject(camera);
+		p.set((s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, s.depth).unproject(camera);
 		SPIN.x[0] += target.x - p.x;
 		SPIN.y[0] += target.y - p.y;
 	}
+	restRect = restSilhouette();
+	placeShadow();
+}
+
+// Hands the resting silhouette to CSS (.laptop-shadow sits under it on mobile), in px from the canvas's top-left.
+function placeShadow() {
+	if (!laptopEl || !restRect) return;
+	const { clientWidth: width, clientHeight: height } = renderer.domElement; // untransformed, unlike its rect
+	laptopEl.style.setProperty('--laptop-rest-bottom', (1 - restRect.minY) / 2 * height + 'px');
+	laptopEl.style.setProperty('--laptop-rest-width', (restRect.maxX - restRect.minX) / 2 * width + 'px');
+}
+
+// The closed, still laptop's on-screen bounds in NDC, and its mean depth.
+function restSilhouette() {
+	const p = new THREE.Vector3();
+	applyPose(0);
+	laptop.updateMatrixWorld(true);
+	camera.updateMatrixWorld();
+	let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, sumZ = 0, n = 0;
+	laptop.traverse((child) => {
+		const pos = child.isMesh && child.geometry.attributes.position;
+		if (!pos) return;
+		for (let v = 0; v < pos.count; v++) {
+			p.fromBufferAttribute(pos, v).applyMatrix4(child.matrixWorld).project(camera);
+			minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+			minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+			sumZ += p.z; n++;
+		}
+	});
+	return n ? { minX, maxX, minY, maxY, depth: sumZ / n } : null;
+}
+
+// Over the resting silhouette, at rest. Uses the resting bounds (not the lifted pose) so it can't flicker.
+function hoverTarget() {
+	if (!pointerNdc || !restRect || spinProgress > 0) return 0;
+	const [x, y] = pointerNdc;
+	return x > restRect.minX - HOVER_PAD && x < restRect.maxX + HOVER_PAD &&
+		y > restRect.minY - HOVER_PAD && y < restRect.maxY + HOVER_PAD ? 1 : 0;
 }
 
 // ─── Render ─────────────────────────────────────────────────────────────
 function updateLaptopTransform() {
 	if (!openNdc && lidNode) {
-		applyPose(1, 0);
+		applyPose(1);
 		openNdc = projectScreenNDC();
 	}
-	const time = Date.now() * FLOAT.speed;
-	const bob = spinProgress > 0 ? 0 : Math.sin(time) * FLOAT.amount + Math.sin(time * 0.5) * FLOAT.amount * 0.6;
-	applyPose(spinProgress, bob);
+	const now = performance.now();
+	const dt = Math.min(now - (lastPoseTime || now), 100); // capped, so a hidden tab doesn't jump the bob
+	lastPoseTime = now;
+	if (spinProgress === 0) bobClock += dt; // frozen while scrolled
+	syncHoverCursor();
+	hover += (hoverTarget() - hover) * (1 - (1 - HOVER.ease) ** (dt / (1000 / 60)));
+	if (Math.abs(hoverTarget() - hover) < 0.001) hover = hoverTarget();
+
+	const time = bobClock * FLOAT.speed;
+	const bob = Math.sin(time) * FLOAT.amount + Math.sin(time * 0.5) * FLOAT.amount * 0.6;
+	const k = Math.min(spinProgress / REST_FADE, 1);
+	const rest = 1 - k * k * (3 - 2 * k); // smoothstep out over the first REST_FADE of the spin
+	const h = hover * hover * (3 - 2 * hover);
+	applyPose(spinProgress, (bob + HOVER.lift * h) * rest, HOVER.lid * h * rest);
 	poseDomScreen();
 }
 
-function applyPose(progress, bob) {
+// lift and lidExtra are the idle extras (bob, hover). Measurements pass none, so they're never baked in.
+function applyPose(progress, lift = 0, lidExtra = 0) {
 	const t = easeInOutCubic(progress);
 
 	laptop.rotation.y = lerp(SPIN.rotationY, t);
 	laptop.rotation.x = lerp(SPIN.rotationX, t);
 	laptop.scale.setScalar(baseScale * lerp(SPIN.scale, easeInExpo(progress)));
 	laptop.position.x = lerp(SPIN.x, t);
-	setLidAngle(lerp(SPIN.lidAngle, t));
+	setLidAngle(lerp(SPIN.lidAngle, t) + lidExtra);
 	if (backLight) backLight.intensity = lerp(SPIN.backLight, t);
-	laptop.position.y = lerp(SPIN.y, easeInExpo(progress)) + bob;
+	laptop.position.y = lerp(SPIN.y, easeInExpo(progress)) + lift;
+}
+
+const hoverSettling = () => hover !== hoverTarget();
+
+// The canvas takes no pointer events, so the pointer cursor is set page-wide while over the laptop (_3d-laptop.scss).
+function syncHoverCursor() {
+	document.documentElement.classList.toggle('laptop-hover', hoverTarget() === 1 && !!clickHandler);
 }
 
 // Model's screen corners in NDC (-1 to 1), before any CSS scale.
@@ -342,7 +435,7 @@ function poseDomScreen() {
 
 function renderFrame() {
 	const now = performance.now();
-	const idle = now - lastInputTime >= SCRUB_IDLE_MS;
+	const idle = now - lastInputTime >= SCRUB_IDLE_MS && !hoverSettling(); // hover eases at full frame rate
 	if (idle && now - lastRenderTime < FLOAT_FRAME_MS) return;
 	lastRenderTime = now;
 
@@ -358,6 +451,10 @@ function fitFov(aspect) {
 }
 
 // ─── Entry point ────────────────────────────────────────────────────────
+// 0–1, read by preloader.js. 1 once the model is on screen (or has failed). Pages without the laptop count as loaded.
+let modelLoadProgress = 0;
+export const getLaptopLoadProgress = () => (document.getElementById('laptop-3d-canvas') ? modelLoadProgress : 1);
+
 export function initLaptop3D() {
 	const container = document.getElementById('laptop-3d-canvas');
 	if (!container) return;
@@ -388,35 +485,89 @@ export function initLaptop3D() {
 		shouldRender: () => !!laptop && (performance.now() - lastInputTime < SCRUB_IDLE_MS || spinProgress < 1)
 	});
 
+	// Only shown if the model is genuinely slow: a cached or quick load never flashes it
 	const loadingDiv = document.getElementById('laptop-3d-loading');
+	const loadingTimer = setTimeout(() => loadingDiv?.classList.add('is-visible'), LOADING_NOTE_DELAY);
 	const modelFile = container.dataset.modelsPath + '/macbook-lg-optimized.glb';
 
 	new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(modelFile, (gltf) => {
 		prepareModel(gltf);
+		// The mobile slot is bounded by the hero heading, which moves once its web fonts land
+		document.fonts?.ready.then(() => {
+			if (!restSlot()) return;
+			centreRestPose();
+			updateLaptopTransform();
+			if (loop.isVisible()) renderer.render(scene, camera);
+		});
+		clearTimeout(loadingTimer);
 		loadingDiv?.remove();
 		updateLaptopTransform();
 		renderer.render(scene, camera); // visible before any scroll arrives
 		loop.start();
-	}, undefined, (error) => {
+		modelLoadProgress = 1;
+	}, (e) => {
+		if (e.lengthComputable) modelLoadProgress = Math.min(e.loaded / e.total, 0.99); // 1 waits for the first render
+	}, (error) => {
+		modelLoadProgress = 1; // don't hold the preloader on a failed model
 		console.error('[laptop-3d] Failed to load', modelFile, error);
-		if (loadingDiv) loadingDiv.textContent = '3D model failed to load';
+		clearTimeout(loadingTimer);
+		loadingDiv?.remove(); // the preloader's already let go of it. Nothing useful to show
+
 	});
 
-	// Render buffer fills the viewport, no CSS scaling
+	// Sized to 100vh (the sticky stage's height), not innerHeight. On iOS innerHeight changes as the address bar
+	// shows and hides mid-scroll, firing resize; 100vh is the large viewport and holds still. A resize that changes
+	// neither width nor that height (address bar only) is ignored, so nothing re-measures or jumps mid-scroll.
+	const vhProbe = document.createElement('div');
+	vhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none';
+	document.body.appendChild(vhProbe);
+	let lastSize = '';
+
+	// Render buffer fills the stage, no CSS scaling
 	function handleResize() {
-		camera.aspect = window.innerWidth / window.innerHeight;
+		const width = window.innerWidth, height = vhProbe.offsetHeight || window.innerHeight;
+		if (`${width}x${height}` === lastSize) return;
+		lastSize = `${width}x${height}`;
+		camera.aspect = width / height;
 		const prevFov = camera.fov;
 		camera.fov = fitFov(camera.aspect);
 		camera.updateProjectionMatrix();
-		renderer.setSize(window.innerWidth, window.innerHeight);
+		renderer.setSize(width, height);
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
 		if (domScreen) setScreenCorners(domScreen.offsetWidth / domScreen.offsetHeight);
 		if (!laptop) return;
-		if (camera.fov !== prevFov) centreRestPose(); // REST_RAISE is a share of the view, so it moves with fov
+		// REST_RAISE/SHIFT are shares of the view, so the pose moves with fov; on mobile it also follows the hero's
+		// layout. Cheap enough here: address-bar resizes no longer reach this far.
+		if (camera.fov !== prevFov || restSlot()) centreRestPose();
 		zoomEnd = zoomFrom = openNdc = null; // re-measured for the new viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes
 		if (loop.isVisible()) renderer.render(scene, camera);
 	}
 	window.addEventListener('resize', handleResize);
 	handleResize();
+
+	// Mouse only: touch has no hover. The canvas fills the viewport, so viewport px map straight to NDC.
+	window.addEventListener('pointermove', (e) => {
+		if (e.pointerType !== 'mouse') return;
+		pointerNdc = [e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2];
+		syncHoverCursor();
+		if (hoverSettling()) loop.start();
+	}, { passive: true });
+	document.documentElement.addEventListener('pointerleave', () => {
+		pointerNdc = null;
+		syncHoverCursor();
+		if (hoverSettling()) loop.start();
+	});
+	window.addEventListener('click', (e) => {
+		if (e.button !== 0 || e.defaultPrevented || e.target.closest('a, button, input, textarea, select, label')) return;
+		// A tap has no hover before it: hit-test where it landed
+		if (e.pointerType && e.pointerType !== 'mouse') {
+			const r = renderer.domElement.getBoundingClientRect(); // 100vh tall, not innerHeight, on iOS
+			pointerNdc = [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2];
+			setTimeout(() => { pointerNdc = null; }, 0); // no lingering hover lift after the tap
+		}
+		if (hoverTarget() !== 1 || !clickHandler) return;
+		e.preventDefault();
+		clickHandler();
+	});
 }

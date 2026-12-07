@@ -94,3 +94,110 @@ body.hero-active {
 		--thumb-bg: linear-gradient(#{$thumb-gradient-angle}, #{nth($stops, 1)}, #{nth($stops, 2)});
 	}
 }
+
+// Section dock (Figma 1983:439): 90% Carbon glass over a 5px blur. Fixed to the viewport bottom until #main ends, then .unstuck parks it
+// at --dock-unstuck-top (document px, set by scroll-controls.js) so it scrolls away with the page.
+// Px rather than vw(): 10px nav type can't shrink any further on smaller screens.
+#dock {
+	@include font-sans;
+	position: fixed;
+	bottom: 32px;
+	left: 50%;
+	z-index: 999;
+	display: flex;
+	gap: 8px;
+	width: 380px; // four links, 8 apart, 8 in from each side
+	padding: 8px;
+	transform: translateX(-50%);
+	background-color: rgba($carbon, .9);
+	-webkit-backdrop-filter: blur(5px);
+	backdrop-filter: blur(5px);
+	box-shadow:
+		inset 0 0 0 .5px $graphite, // Figma's inside stroke, without adding to the height
+		0 2px 2px rgba(0, 0, 0, .1); // a box-shadow, not filter: drop-shadow, which would cut the backdrop blur
+	border-radius: 8px;
+
+	&.unstuck {
+		position: absolute;
+		top: var(--dock-unstuck-top);
+		bottom: auto;
+	}
+}
+
+// --progress (0 to 1, the section's scroll progress) is written by scroll-controls.js (initDock)
+.dock-link {
+	--progress: 0;
+	position: relative;
+	flex: 1 0 0;
+	min-width: 0;
+	display: flex;
+	align-items: center; // label centred in what the padding leaves: top at 16.5, as Figma's nav items
+	height: 40px; // 56 tall dock less its padding
+	padding: 12px 0 8px;
+	border-top: 1px solid $flint;
+	text-align: center;
+	text-decoration: none;
+	color: $pebble;
+	transition: color .3s;
+
+	&:hover,
+	&.is-active {
+		color: $linen;
+	}
+}
+
+.dock-link__text {
+	display: block;
+	flex: 1; // full width, so text-align centres it
+	font-size: 12px;
+	font-weight: 1000;
+	font-style: italic;
+	line-height: 1;
+	letter-spacing: .24px;
+	text-transform: uppercase;
+	opacity: .8; // inactive labels, as Figma
+	transition: opacity .3s;
+
+	.dock-link:hover &,
+	.dock-link.is-active & {
+		opacity: 1;
+	}
+}
+
+// Laid over the top rule, filled to --progress, with a dot riding its leading end
+.dock-link__progress {
+	position: absolute;
+	top: -1px;
+	left: 0;
+	width: 100%;
+	height: 1px;
+	pointer-events: none;
+
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		background-color: $linen;
+	}
+
+	&::before {
+		inset: 0;
+		transform: scaleX(var(--progress));
+		transform-origin: left;
+	}
+
+	&::after {
+		top: -1px;
+		left: calc(var(--progress) * 100%);
+		width: 3px;
+		height: 3px;
+		margin-left: -1.5px;
+		border-radius: 50%;
+		opacity: 0;
+		transition: opacity .3s;
+
+		.dock-link.is-filling & {
+			opacity: 1;
+		}
+	}
+}

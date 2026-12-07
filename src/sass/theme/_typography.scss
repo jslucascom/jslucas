@@ -156,7 +156,7 @@ h3,
 
 h4,
 .h4 {
-	font-size: vw(22);
+	font-size: vw(20);
 	font-style: normal;
 	line-height: 1;
 	letter-spacing: vw(.8);
@@ -171,6 +171,7 @@ p,
 .p {
 	// @include clamp-text(16, 20, 40);
 	font-size: vw(18);
+	text-wrap: pretty; // never leaves a single word on the last line
 
 	&.smaller {
 		// @include clamp-text(12, 16, 20);
@@ -217,7 +218,7 @@ a.skip-link:focus {
 	white-space: normal;
 }
 
-// Pill CTA with a coloured dot, matching .tag-button in the portfolio filter.
+// CTA with a coloured dot, like .tag-button in the portfolio filter but a rounded rectangle, as every CTA.
 // Pick the dot colour with a modifier (.cta--front-end etc.) or style="--tag-colour: …".
 .cta {
 	position: relative;
@@ -225,7 +226,7 @@ a.skip-link:focus {
 	align-items: center;
 	flex: 0 0 auto;
 	border: 1px solid var(--pill-border, #{$dark}); // $dark-grey inside .dark
-	border-radius: 99px;
+	border-radius: vw(4);
 	cursor: pointer;
 	line-height: 1;
 	text-decoration: none;
