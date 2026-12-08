@@ -22,6 +22,12 @@ html {
 	}
 }
 
+// No sideways scroll. On html, which hands it to the viewport: iOS Safari ignores it on body alone and lets the
+// whole page pan (the tag and gallery strips scroll in their own boxes)
+html {
+	overflow-x: hidden;
+}
+
 body {
 	@include font-body;
 	font-optical-sizing: auto;
@@ -30,7 +36,7 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	background-color: $off-black;
-	overflow-x: hidden;
+	overflow-x: clip; // not hidden: with html's below, hidden would make body its own scroller and break sticky
 
 	&.hero-active {
 
@@ -123,9 +129,36 @@ body {
 		position: fixed;
 		top: 0;
 		left: 0;
+		// In #screen, down to the top of the part shown on the laptop's screen, back up as the zoom opens it out
+		// (laptop-3d.js, poseDomScreen). 0 everywhere else
+		translate: 0 var(--screen-band-top, 0px);
 		padding-top: 32px; // the logo sits as far from the top as #dock does from the bottom
 		padding-bottom: 0;
-		z-index: 2;
+		z-index: 10; // above the case studies' phones (z 3), which ride up under it
+
+		// The logo centred, with the case studies' back link and "Let's connect" either side (navbar.astro):
+		// equal side columns, however wide what's in them
+		> .row {
+			flex-wrap: nowrap;
+			align-items: center;
+		}
+
+		.header__start,
+		.header__end {
+			flex: 1 1 0;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+		}
+
+		.header__end {
+			justify-content: flex-end;
+		}
+
+		.header__start + .col {
+			flex: none;
+			width: auto;
+		}
 	}
 
 	#brand-mark {
@@ -133,7 +166,8 @@ body {
 		aspect-ratio: 1000 / 300; // matches logo SVG's own viewBox
 		display: block;
 		position: relative;
-		view-transition-name: site-logo; // the case studies' .cs-logo: held still between pages (Page transitions)
+		// No view-transition-name here: a named element is a backdrop root, which blanks the glass lens
+		// (.svg-ellipse) inside it. layout.astro names it site-logo only while a page transition runs.
 
 		.site-logo {
 			position: relative;
@@ -179,6 +213,18 @@ body {
 		background-image: linear-gradient(to bottom,
 				currentColor var(--inv-a, 0px), $ivory var(--inv-a, 0px),
 				$ivory var(--inv-b, 0px), currentColor var(--inv-b, 0px));
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	// The case studies' back link and "Let's connect" label (navbar.astro): $off-black outside the .dark band,
+	// $ivory inside it, like the logo, so they still read over the ivory pager at the foot of the page
+	.header-back[data-invert],
+	.connect__label[data-invert] {
+		background-image: linear-gradient(to bottom,
+				$off-black var(--inv-a, 0px), $ivory var(--inv-a, 0px),
+				$ivory var(--inv-b, 0px), $off-black var(--inv-b, 0px));
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
@@ -370,20 +416,41 @@ body {
 		animation: none;
 	}
 
+	// Arriving with a section link (the case studies' Back, the logo's #intro): the page starts at the top,
+	// where #screen hides the header, and jumps once set up. Showing the logo meanwhile gives the outgoing
+	// page's logo its match, so it holds still instead of fading out and popping back (layout.astro)
+	html.is-arriving {
+		.header {
+			translate: none; // at the top it rides down into the laptop's screen (poseDomScreen); hold it where it lands
+		}
+
+		#brand-mark {
+			visibility: visible;
+		}
+
+		// Light, as it is on the case study we came from: header-invert.js hasn't measured the dark band yet (and
+		// at the top it would measure the hero), and the dark logo on the black page reads as the logo fading out
+		#brand-mark,
+		#brand-mark .site-logo__light {
+			--inv-a: 0px !important;
+			--inv-b: 100% !important;
+		}
+	}
+
 	// The header is the same on both pages, so it stays put above the moving pages: the logo holds still
-	// (site-logo: #brand-mark / .cs-logo, same size and place), and the case study's own links fade in and
+	// (site-logo: #brand-mark, the one navbar.astro on both), and the case study's own links fade in and
 	// out around it in place
 	::view-transition-group(site-logo) {
 		animation-duration: .6s;
 	}
 
-	::view-transition-old(cs-back),
-	::view-transition-old(cs-actions) {
+	::view-transition-old(header-back),
+	::view-transition-old(header-actions) {
 		animation: header-fade .3s ease-in both reverse;
 	}
 
-	::view-transition-new(cs-back),
-	::view-transition-new(cs-actions) {
+	::view-transition-new(header-back),
+	::view-transition-new(header-actions) {
 		animation: header-fade .5s ease-out .5s both;
 	}
 }

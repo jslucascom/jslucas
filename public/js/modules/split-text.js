@@ -46,6 +46,7 @@ export function revealSplitText(element, { delay = 0 } = {}) {
 	getSplitTween(element)?.timeScale(1).delay(delay).restart(true); // includeDelay keeps the stagger on repeat reveals
 }
 
-export function hideSplitText(element) {
-	getSplitTween(element)?.timeScale(1).reverse();
+// timeScale before reverse(): setting a positive one afterwards would turn the tween forwards again
+export function hideSplitText(element, { timeScale = 1 } = {}) {
+	getSplitTween(element)?.timeScale(timeScale).reverse();
 }

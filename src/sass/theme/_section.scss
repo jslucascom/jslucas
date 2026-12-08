@@ -30,6 +30,7 @@ section {
 		justify-content: flex-start;
 		position: absolute;
 		top: 0;
+		z-index: 1; // over the footer, pinned to the viewport's foot under everything (_footer.scss)
 		min-height: 300vh;
 		overflow-x: clip; // the zooming #laptop overflows it sideways
 
@@ -37,12 +38,24 @@ section {
 		color: $ivory;
 
 		// Figma 1862:8998. Logo + nav / heading / scroll cue, spread top to bottom.
+		// Fixed, not sticky. WebKit (Safari, every iPhone browser, the Mac app) re-places a stuck box on the main
+		// thread, which the live laptop keeps busy every frame, so it landed a frame late, a few px off each time:
+		// the whole stage quaked against the scroll. A fixed box doesn't move with the scroll at all. #hero (300vh)
+		// still makes the scroll the reveal runs over; once #main takes over (body.hero-active) the stage is hidden,
+		// as it's covered by then and mustn't sit over the footer at the foot of the page.
 		.hero {
+			position: fixed;
+			top: 0;
+			left: 0;
 			width: 100%;
 			height: 100vh;
 			padding: vw(88);
 			align-items: center;
 			justify-content: space-between;
+		}
+
+		body.hero-active & .hero {
+			visibility: hidden;
 		}
 
 		.hero__top {
@@ -51,7 +64,11 @@ section {
 			justify-content: space-between;
 			width: 100%;
 			position: relative;
-			z-index: 2;
+			z-index: 0; // under #laptop (z 1), which sweeps over it as it spins and zooms. #laptop takes no pointer events
+
+			&:has(.connect.is-open) {
+				z-index: 2; // an open "Let's connect" menu stays on top
+			}
 		}
 
 		.hero__logo {
@@ -59,128 +76,62 @@ section {
 			height: auto;
 		}
 
-		.hero__nav {
-			display: flex;
-			align-items: center;
-			gap: max(16px, #{vw(24)});
-		}
-
-		.hero__nav-link,
-		.hero__connect-pill {
-			@include font-sans;
-			font-size: max(11px, #{vw(12)});
-			font-weight: 1000;
-			font-style: italic;
-			line-height: 1;
-			letter-spacing: .02em;
-			text-transform: uppercase;
-			color: $ivory;
-			text-decoration: none;
-			transition: opacity .2s;
-
-			&:hover,
-			&:focus-visible {
-				color: $ivory;
-				opacity: .7;
-			}
-		}
-
-		// "Let's connect" (Figma 1983:12291 / 1983:12293): a pill that opens WhatsApp and Email pills below it
-		.hero__connect {
-			position: relative;
-		}
-
-		.hero__connect-pill {
-			display: inline-flex;
-			align-items: center;
-			gap: 8px;
-			height: 32px;
-			padding: 0 10px 0 16px;
-			border: 1px solid $dark-grey;
-			border-radius: 48px;
-			background: none;
-			cursor: pointer;
-			white-space: nowrap;
-		}
-
-		.hero__connect-icon {
-			flex: 0 0 auto;
-			color: $accent-front-end;
-		}
-
-		.hero__connect-icon--close,
-		.hero__connect.is-open .hero__connect-icon--bubble {
-			display: none;
-		}
-
-		.hero__connect.is-open .hero__connect-icon--close {
-			display: block;
-		}
-
-		.hero__connect-menu {
-			position: absolute;
-			top: calc(100% + 12px);
-			right: 0;
-			z-index: 2;
-			display: flex;
-			flex-direction: column;
-			align-items: flex-end;
-			gap: 12px;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-
-			&:not([hidden]) {
-				animation: hero-connect-in .2s ease-out;
-			}
-		}
-
-		@keyframes hero-connect-in {
-			from { opacity: 0; transform: translateY(-4px); }
-		}
-
 		.hero__heading {
 			display: flex;
 			flex-direction: column;
-			gap: vw(32);
+			gap: vw(40);
 			margin: 5vh 0 0;
-			color: $ivory;
+			color: $linen;
 			font-size: inherit;
+			font-weight: 400;
 			line-height: 1;
 		}
 
 		.hero__line {
 			display: flex;
 			align-items: baseline;
-			white-space: nowrap;
+			white-space: pre; // Figma sets two spaces between words
 		}
 
-		// Top line spans the bottom line's width, one phrase at each end.
+		.hero__br {
+			display: none; // phones only (_mobile.scss)
+		}
+
+		// NeoForma Sans / Serif, mixed within a word
+		.hero__s {
+			@include font-display-sans;
+		}
+
+		.hero__f {
+			@include font-display-serif;
+		}
+
+		// Top line spans the bottom line's width, one phrase at each end. All italic.
 		.hero__line--top {
 			justify-content: space-between;
-			@include font-display-sans;
 			font-style: italic;
-			font-weight: 400;
-			font-size: vw(56);
-			word-spacing: .4em;
+			font-size: vw(48);
+			letter-spacing: .02em;
 		}
 
 		.hero__line--bottom {
-			gap: vw(36);
+			letter-spacing: .02em;
 		}
 
 		.hero__big {
-			@include font-sans;
-			font-size: vw(128);
-			font-weight: 700;
-			font-style: italic;
-			text-transform: uppercase;
+			font-size: vw(112);
+			font-style: normal; // upright: "Intrigued"
+
+			&--italic {
+				font-style: italic;
+			}
 		}
 
 		.hero__to {
 			@include font-display-sans;
-			font-style: italic;
 			font-size: vw(56);
+			font-style: normal;
+			margin: 0 vw(44) 0 vw(72);
 		}
 
 		.hero__scroll {
@@ -190,7 +141,7 @@ section {
 			justify-content: space-between;
 			height: 64px;
 			position: relative;
-			z-index: 2;
+			z-index: 0; // under #laptop, like .hero__top
 			@include font-display-sans;
 			font-size: 14px;
 			line-height: 1;
@@ -231,8 +182,14 @@ section {
 		// laptop-3d.js fits whatever ratio this is into the model's screen, which --screen-color fills round.
 		width: 100vw;
 		height: 100vh;
+		// What's cut off above the landscape band of #screen shown on the laptop's screen when the viewport is
+		// taller than it (laptop-3d.js screenBand: SCREEN.height / SCREEN.width = .6272). CSS, not JS, so it's
+		// there before anything measures the intro.
+		--screen-band-rest: max(0px, (100vh - 100vw * .6272) / 2);
 		--screen-color: #{$screen}; // laptop-3d.js paints the model's screen this too, filling round #screen's fit
-		background-color: var(--screen-color);
+		// Clear until the hero hands over (body.hero-active, _global.scss): the model's own screen, painted
+		// --screen-color, is the only cream behind the text, so the two never show as offset layers
+		background-color: transparent;
 		transition: opacity .4s, background-color .6s, filter .4s;
 		transform-origin: 0 0;
 		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
@@ -255,16 +212,20 @@ section {
 		// tagline sit centred together
 		.intro-scroll {
 			position: absolute;
-			top: 0;
+			// Like .header: held down to the part shown on the laptop's screen, and brought up with the logo
+			// as the zoom opens it out. Top, not translate: GSAP writes translate: none here with its y.
+			top: var(--screen-band-top, 0px);
 			left: 0;
 			width: 100%;
 			will-change: transform;
 		}
 
 		// The title centred in the first 100vh: its box is 416 tall (80 padding for the badge + two 160 lines
-		// + 16 gap), centred as if it had 80 below too, so it starts 248 above the middle
+		// + 16 gap), centred as if it had 80 below too, so it starts 248 above the middle.
+		// Where only a landscape band of #screen shows on the laptop (phones), centred in that band instead
+		// (--screen-band-rest: what's cut off above it), so it ends up under the logo.
 		.intro-heading {
-			padding-top: calc(50vh - #{vw(248)});
+			padding-top: calc(50vh - var(--screen-band-rest, 0px) - #{vw(248)});
 		}
 
 		.intro-title {
@@ -295,7 +256,7 @@ section {
 		}
 
 		// 360×190 badge rotated -4°, centred where Figma's rotated bounds sit (51.66, -52.87 at 372×215).
-		// Pops in once the laptop zoom ends (scroll-controls.js, initIntroAccents)
+		// There from the start, so the title reads "Hire a Product Designer Who Codes!" on the laptop too
 		.intro-title__badge {
 			position: absolute;
 			top: vw(-40.54);
@@ -706,60 +667,149 @@ section {
 	}
 
 	&#contact {
+		position: relative;
 		min-height: 100vh;
-		padding: vw(136) vw(96) vw(176); // Figma: 136 above the form box, 176 below (room for the parked dock)
+		padding: vw(88) vw(48) vw(200); // Figma contact-section (2027:21820): 88 above, 200 below for the skill hill
+		justify-content: flex-end; // Figma's column ends 200 above the foot, the pile reaching up behind it. A viewport tall, the spare room goes above, clear of the header
+		overflow: clip; // the pile's bounds; pills never spill into the footer
 
-		.contact-box {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			width: 100%;
-			min-height: vw(600);
-			padding: vw(64) vw(48);
-		}
+		// The skill hill (skill-hill.js): pills that drop behind the form once #contact is 40vh scrolled in.
+		// Positions come from Matter.js each frame; hidden until released, so nothing flashes at the top.
+		.skill-hill {
+			position: absolute;
+			inset: 0;
+			z-index: 0;
+			pointer-events: none;
 
-		// The default dark button disappears on the dark section: flip it to Linen on Ink Black
-		.btn {
-			min-height: 40px;
-			padding: 0 24px;
-			font-size: max(11px, #{vw(12)});
-			font-weight: 1000;
-			letter-spacing: .02em;
-			background: $linen;
-			color: $off-black;
+			&:not(.is-live) .skill-hill__pill {
+				visibility: hidden;
+			}
 
-			&:hover:not(:disabled) {
-				background: $ivory;
+			&__pill {
+				--skill-colour: #{$linen};
+				position: absolute;
+				top: 0;
+				left: 0;
+				display: inline-flex;
+				align-items: center;
+				gap: .5em;
+				padding: 6px 10px;
+				@include font-body;
+				font-size: 12px;
+				line-height: 1;
+				white-space: nowrap;
+				color: $pebble;
+				background: $carbon;
+				border: .5px solid $graphite;
+				border-radius: 50px;
+				opacity: .7;
+				pointer-events: auto; // a tap nudges it (skill-hill.js)
+				cursor: pointer;
+				user-select: none;
+				will-change: transform;
+				transition: opacity .18s ease, color .18s ease, background-color .18s ease;
+
+				&[hidden] {
+					display: none; // the share left out on narrow screens
+				}
+
+				&::before {
+					content: "";
+					width: .5em;
+					height: .5em;
+					flex-shrink: 0;
+					border-radius: 50%;
+					background: var(--skill-colour);
+				}
+
+				&:hover {
+					opacity: 1;
+					color: $ivory;
+					background-color: #1C1C1C;
+				}
+
+				// Muted takes on the skill colours, as the Figma pile, so the hill stays behind the form
+				&[data-category="ux"] { --skill-colour: #C46A8D; }
+				&[data-category="ui"] { --skill-colour: #559FA9; }
+				&[data-category="ds"] { --skill-colour: #CB9855; }
+				&[data-category="fe"] { --skill-colour: #A0AC58; }
+				&[data-category="branding"] { --skill-colour: #8088D4; }
 			}
 		}
 
-		.contact__intro .link {
-			color: $linen;
+		.contact-box {
+			position: relative;
+			z-index: 1; // over the pile
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			pointer-events: none; // the pile stays tappable either side of the column
+		}
+
+		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides for the italic, 4 radius)
+		.btn {
+			min-height: 40px;
+			padding: 0 30px 0 24px;
+			font-size: max(11px, #{vw(12)});
+			font-weight: 1000;
+			letter-spacing: .02em;
+			background: $ivory;
+			color: $off-black;
+
+			&:hover:not(:disabled) {
+				background: $cs-ivory;
+			}
 		}
 
 		.contact {
 			display: flex;
 			flex-direction: column;
-			gap: vw(24);
+			gap: vw(32);
 			width: 100%;
-			max-width: 760px;
+			max-width: max(320px, #{vw(692)});
+			pointer-events: auto;
+		}
+
+		// "Hi, I'm Jason.": NeoForma Sans 44 at 140%, its serif pieces in .serif (_typography.scss)
+		.contact__title {
+			@include font-display-sans;
+			margin: 0;
+			font-size: vw(44);
+			font-style: normal;
+			font-weight: 400;
+			line-height: 1.4;
+			color: $linen;
 		}
 
 		.contact__intro {
-			margin-bottom: 0;
-			color: var(--text-muted, #{$dark-grey});
+			margin: 0;
+			@include font-body;
+			font-size: max(14px, #{vw(14)});
+			line-height: 1.8;
+			color: $pebble;
+
+			// Linen against Pebble, as Figma: no rule until hovered or focused
+			.link {
+				color: $ivory;
+				text-decoration: none;
+
+				&:hover,
+				&:focus-visible {
+					text-decoration: underline;
+					text-underline-offset: 3px;
+				}
+			}
 		}
 
 		.contact-form {
 			display: flex;
 			flex-direction: column;
 			gap: vw(20);
-			margin-top: vw(16);
 
 			&__row {
 				display: grid;
 				grid-template-columns: 1fr;
-				gap: vw(20);
+				gap: vw(20) vw(24);
 
 				@include media-breakpoint-up(md) {
 					grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -769,24 +819,29 @@ section {
 			&__field {
 				display: flex;
 				flex-direction: column;
-				gap: 8px;
+				gap: 11px;
 			}
 
 			&__label {
 				@include font-sans;
 				font-size: max(12px, #{vw(12)});
-				font-weight: 900;
+				font-weight: 1000;
 				font-style: italic;
+				line-height: 1;
+				letter-spacing: .02em;
 				text-transform: uppercase;
+				color: $ivory;
 			}
 
+			// Ink Black fill, so pills sliding behind are hidden by the fields
 			input,
 			textarea {
 				width: 100%;
-				padding: 12px 16px;
+				padding: 0 16px;
 				border: 1px solid var(--pill-border, #{$dark-grey});
-				border-radius: 12px;
-				background-color: transparent;
+				border-radius: 8px;
+				background-color: $off-black;
+				backdrop-filter: blur(5px);
 				color: inherit;
 				font: inherit;
 				font-size: max(16px, #{vw(18)}); // 16px floor stops iOS zooming in on focus
@@ -802,9 +857,15 @@ section {
 				}
 			}
 
+			input {
+				height: max(44px, #{vw(48)}); // Figma 48
+			}
+
 			textarea {
+				display: block;
+				height: max(120px, #{vw(144)}); // Figma 144
+				padding-block: 12px;
 				resize: vertical;
-				min-height: 160px;
 			}
 
 			// Honeypot: off-screen rather than display:none, which some bots skip
@@ -864,7 +925,7 @@ section {
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(16); // title to filters
+			gap: vw(32); // title to filters
 			color: $linen;
 		}
 
@@ -930,6 +991,7 @@ section {
 			line-height: 1;
 			color: $pebble;
 			transition: color .3s, border-color .3s;
+			cursor: pointer;
 
 			&:hover {
 				color: $linen;
@@ -944,6 +1006,7 @@ section {
 				position: absolute;
 				inset: 0;
 				opacity: 0;
+				cursor: pointer; // it covers the whole pill, so it's what the pointer is actually over
 			}
 
 			&[for="all"] { --tag-colour: #{$linen}; }
@@ -979,6 +1042,7 @@ section {
 			width: max-content;
 			will-change: transform;
 			transform-origin: top;
+			touch-action: pan-y; // sideways swipes across the cards are scroll-controls.js's (initSidewaysScroll)
 			min-height: vw(466.24); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
 		}
 
@@ -1052,12 +1116,6 @@ section {
 					height: vw(13.44);
 					border-radius: 50%;
 				}
-
-				.tag-ux { background-color: $accent-ux-ui; }
-				.tag-ui { background-color: $skill-user-interface; }
-				.tag-ds { background-color: $accent-des-sys; }
-				.tag-fe { background-color: $accent-front-end; }
-				.tag-branding { background-color: $skill-branding; }
 			}
 		}
 	}

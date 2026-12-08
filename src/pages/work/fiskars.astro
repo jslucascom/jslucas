@@ -4,8 +4,6 @@ import CaseStudyLayout from "../../layouts/case-study-layout.astro";
 const base = import.meta.env.BASE_URL;
 const img = (file: string) => `${base}images/portfolio/fiskars/${file}`;
 
-const home = `${base}#intro`; // past the closed laptop, where the dock's Intro link lands
-const email = `${base}#contact`; // homepage contact form, keeps the address out of the HTML
 
 const overview = [
 	{ label: "Role", text: "Lead Design Systems Designer" },
@@ -14,8 +12,8 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{ label: "UX / UI Design", tag: "ux-ui" },
-			{ label: "Design Systems", tag: "des-sys" },
+			{ label: "UX / UI Design", tag: "ux" },
+			{ label: "Design Systems", tag: "ds" },
 		],
 	},
 ];
@@ -105,7 +103,7 @@ const pager = [
 		href: `${base}#portfolio`,
 		thumb: `${base}images/portfolio/primark/primark-thumbnail.webp`,
 		thumbBg: "blue",
-		tags: ["ux-ui", "des-sys", "front-end"],
+		tags: ["ux", "ds", "fe"],
 	},
 	{
 		dir: "Previous",
@@ -115,7 +113,7 @@ const pager = [
 		href: `${base}work/learn-win/`,
 		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.webp`,
 		thumbBg: "salmon",
-		tags: ["ux-ui", "des-sys", "front-end"],
+		tags: ["ux", "ds", "fe"],
 	},
 ];
 ---
@@ -124,37 +122,9 @@ const pager = [
 	title="Fiskars Group | Case study | Jason Lucas"
 	description="One design system, scalable across 14 global brands, versatile to each unique voice. A case study by Jason Lucas."
 >
-	<div class="cs-page">
-		<header class="cs-hero cs-hero--glow cs-hero--glow-orange">
-			<div class="container cs-hero__bar">
-				<a class="cs-back" href={home}>
-					<span class="cs-back__icon" aria-hidden="true">↙</span>
-					<span class="cs-back__text">Back to homepage</span>
-				</a>
-
-				<a class="cs-logo" href={home} aria-label="Jason Lucas, homepage">
-					<img
-						src={`${base}images/logo/jslucas-logo-light-oval-flat.svg`}
-						alt="Jslucas"
-						width="134"
-						height="40"
-					/>
-				</a>
-
-				<div class="cs-actions">
-					<a class="cs-talk" href={email}>
-						<span class="cs-talk__dot" aria-hidden="true"></span>
-						let’s talk
-					</a>
-					<a class="cs-icon-btn" href={email} aria-label="Contact Jason">
-						<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-							<circle cx="8" cy="8" r="2.6" />
-							<path d="M10.6 8v1.1a1.7 1.7 0 0 0 3.4 0V8a6 6 0 1 0-2.4 4.8" stroke-linecap="round" />
-						</svg>
-					</a>
-				</div>
-			</div>
-		</header>
+	<div class="cs-page dark">
+		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero cs-hero--glow cs-hero--glow-orange" aria-hidden="true"></div>
 
 		<div class="cs-phones">
 			<img
@@ -180,11 +150,11 @@ const pager = [
 				<section class="cs-overview" aria-labelledby="cs-title">
 					<div class="row cs-row align-items-lg-end gy-5">
 						<div class="col-lg-4 cs-inset-start">
-							<h1 id="cs-title" class="cs-title">Fiskars</h1>
-							<p class="cs-lead">
+							<h1 id="cs-title" class="title">Fiskars</h1>
+							<p class="lead">
 								One design system, scalable across 14 global brands, versatile to each unique voice.
 							</p>
-							<p class="cs-body">
+							<p class="body body--sm">
 								I led the design of a three-tier, tokenised design system that lets Fiskars Group’s
 								14 global brands share one structure, while Fiskars still looks like Fiskars and
 								Gerber still looks like Gerber.
@@ -196,7 +166,7 @@ const pager = [
 								{
 									overview.map((row) => (
 										<div class="cs-facts__row">
-											<dt class="cs-overline">{row.label}</dt>
+											<dt class="overline">{row.label}</dt>
 											<dd class="cs-facts__value">
 												{row.text}
 												{row.lines && row.lines.map((line, i) => (
@@ -209,7 +179,7 @@ const pager = [
 													<ul class="cs-skills">
 														{row.skills.map((s) => (
 															<li class="cs-skill">
-																<span class={`cs-dot cs-dot--${s.tag}`} aria-hidden="true" />
+																<span class={`skill-dot skill-dot--${s.tag}`} aria-hidden="true" />
 																{s.label}
 															</li>
 														))}
@@ -247,13 +217,13 @@ const pager = [
 												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
 											</svg>
 										)}
-										<h2 class="cs-overline cs-card__label">
+										<h2 class="overline cs-card__label">
 											<span class="cs-accent">{item.n}</span>
-											<span class="cs-overline__italic">{item.label}</span>
+											<span class="overline__italic">{item.label}</span>
 										</h2>
 										<div class="cs-card__copy">
-											<h3 class="cs-h5">{item.title}</h3>
-											<p class="cs-body cs-body--sm">{item.body}</p>
+											<h3 class="subhead">{item.title}</h3>
+											<p class="body body--sm">{item.body}</p>
 										</div>
 									</article>
 								</div>
@@ -288,9 +258,9 @@ const pager = [
 				</div>
 
 				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-system">
-					<h2 id="cs-system" class="cs-overline cs-panel__head">
+					<h2 id="cs-system" class="overline cs-panel__head">
 						<span class="cs-accent">04.</span>
-						<span class="cs-overline__italic">The system</span>
+						<span class="overline__italic">The system</span>
 					</h2>
 
 					<div class="cs-system">
@@ -298,8 +268,8 @@ const pager = [
 							{
 								tiers.map((tier) => (
 									<div class="cs-tier__copy">
-										<h3 class="cs-overline cs-overline--rule cs-overline__italic">{tier.title}</h3>
-										<p class="cs-body cs-body--sm">{tier.copy}</p>
+										<h3 class="overline overline--rule overline__italic">{tier.title}</h3>
+										<p class="body body--sm">{tier.copy}</p>
 									</div>
 								))
 							}
@@ -317,7 +287,7 @@ const pager = [
 
 				<section class="cs-brands" aria-label="Design system, switch between brand themes">
 					<div class="cs-switch" role="radiogroup" aria-labelledby="cs-switch-label">
-						<span id="cs-switch-label" class="cs-overline cs-overline__italic">Toggle brand:</span>
+						<span id="cs-switch-label" class="overline overline__italic">Toggle brand:</span>
 						<input class="visually-hidden" type="radio" name="brand" id="brand-core" value="core" checked />
 						<input class="visually-hidden" type="radio" name="brand" id="brand-fiskars" value="fiskars" />
 						<div class="cs-switch__track">
@@ -355,16 +325,16 @@ const pager = [
 				</section>
 
 				<section class="cs-panel" aria-labelledby="cs-decisions">
-					<h2 id="cs-decisions" class="cs-overline cs-panel__head">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
 						<span class="cs-accent">05.</span>
-						<span class="cs-overline__italic">Key decisions</span>
+						<span class="overline__italic">Key decisions</span>
 					</h2>
 					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
 						{
 							decisions.map((d) => (
 								<div class="col cs-decision">
-									<h3 class="cs-h5">{d.title}</h3>
-									<p class="cs-body cs-body--sm">{d.body}</p>
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--sm">{d.body}</p>
 								</div>
 							))
 						}
@@ -387,14 +357,14 @@ const pager = [
 							outcome.map((item) => (
 								<div class="col-lg-6">
 									<article class="cs-card cs-card--fill">
-										<h2 class="cs-overline cs-card__label">
+										<h2 class="overline cs-card__label">
 											<span class="cs-accent">{item.n}</span>
-											<span class="cs-overline__italic">{item.label}</span>
+											<span class="overline__italic">{item.label}</span>
 										</h2>
 										<div class="cs-card__copy">
-											<h3 class="cs-h5">{item.title}</h3>
+											<h3 class="subhead">{item.title}</h3>
 											{item.body.map((p) => (
-												<p class="cs-body cs-body--sm">{p}</p>
+												<p class="body body--sm">{p}</p>
 											))}
 										</div>
 									</article>
@@ -406,7 +376,7 @@ const pager = [
 			</div>
 		</main>
 
-		<nav class="cs-pager" aria-label="More projects">
+		<nav class="cs-pager light" aria-label="More projects">
 			<div class="container">
 				<ul class="cs-pager__list">
 					{
@@ -416,14 +386,14 @@ const pager = [
 									<span class="cs-pager__dir">
 										<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
 									</span>
-									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`}>
+									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`} data-cursor="View">
 										<img src={p.thumb} alt="" loading="lazy" />
 									</span>
 									<span class="cs-pager__meta">
 										<span class="cs-pager__name">{p.name}</span>
 										<span class="cs-pager__tags">
 											{p.tags.map((t) => (
-												<span class={`cs-dot cs-dot--${t}`} />
+												<span class={`skill-dot skill-dot--${t}`} />
 											))}
 										</span>
 									</span>

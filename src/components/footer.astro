@@ -1,6 +1,6 @@
 ---
-// Figma "Footer Section" (1733:6336): the metal Jslucas mark, cropped by the footer's top edge, over a
-// © line and social links.
+// Figma "Footer Section" (1733:6336): the metal Jslucas wordmark across the full width, over a © line and social
+// links, on a grained gradient (_footer.scss).
 import { existsSync } from "node:fs";
 
 export interface Props {
@@ -20,18 +20,17 @@ const links = [
 	{ label: "Dribbble", href: "https://dribbble.com/" }, // TODO: profile URL
 	{ label: "Download my CV", href: cvUrl },
 ];
-const logo = `${base}images/logo/jslucas-logo-light-oval-metal-footer.png`;
+const logo = `${base}images/logo/jslucas-logo-light-horizontal-metal-footer.png`;
 ---
 
 <footer class={CustomClass} id="footer" data-section="footer">
-	<!-- Figma stacks a second copy at 10% with an exclusion blend over the first, for its sheen -->
-	<div class="site-footer__logo" aria-hidden="true">
-		<img src={logo} alt="" width="2400" height="720" loading="lazy" />
+	<img class="site-footer__logo" src={logo} alt="" width="2000" height="340" loading="lazy" aria-hidden="true" />
+	<div class="site-footer__bottom">
+		<p class="site-footer__copy">Jslucas © {new Date().getFullYear()}</p>
+		<ul class="site-footer__links">
+			{links.map((link) => (
+				<li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>
+			))}
+		</ul>
 	</div>
-	<p class="site-footer__copy">Jslucas © {new Date().getFullYear()}</p>
-	<ul class="site-footer__links">
-		{links.map((link) => (
-			<li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>
-		))}
-	</ul>
 </footer>

@@ -42,11 +42,7 @@ export function initPageExit({ lenis } = {}) {
 		exit = gsap.timeline({ onComplete: () => location.assign(url.href) })
 			.to(cards, { y: c.y, autoAlpha: 0, duration: c.duration, ease: "power3.in", stagger: { each: c.stagger, from: "end" } }, 0)
 			.to(pills, { yPercent: 140, scaleY: 0.2, skewX: -60, skewY: 10, transformOrigin: "left", autoAlpha: 0, duration: p.duration, ease: "power3.in", stagger: { each: p.stagger, from: "end" } }, p.at)
-			.call(() => {
-				getSplitTween(title)?.timeScale(t.timeScale);
-				hideSplitText(title);
-				getSplitTween(title)?.timeScale(t.timeScale); // hideSplitText resets timeScale to 1
-			}, null, t.at);
+			.call(() => hideSplitText(title, { timeScale: t.timeScale }), null, t.at);
 		if (dock) exit.to(dock, { autoAlpha: 0, y: 24, duration: d.duration, ease: "power2.in" }, d.at);
 		exit.set({}, {}, PAGE_EXIT.navigateAt); // pads the timeline so onComplete fires at navigateAt
 	});

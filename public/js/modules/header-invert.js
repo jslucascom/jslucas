@@ -28,6 +28,13 @@ export function initHeaderInvert() {
 			else bands.push({ top, bottom });
 		}
 
+		// A .light block inside a .dark one (eg. the case studies' ivory pager, inside the dark .cs-page) cuts
+		// the band short where it starts
+		const lights = [...document.querySelectorAll(".dark .light")].map((l) => l.getBoundingClientRect());
+		for (const d of bands) {
+			for (const l of lights) if (l.top > d.top && l.top < d.bottom) d.bottom = l.top;
+		}
+
 		for (const el of els) {
 			const r = el.getBoundingClientRect();
 			let a = 0, b = 0;

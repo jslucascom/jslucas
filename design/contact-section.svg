@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1512" height="993" viewBox="0 0 1512 993" fill="none">
+  <!-- Contact section (#contact), measured from the live site at 1512px wide -->
+  <g id="section-contact">
+    <rect id="background" width="1512" height="993" fill="#0A0A0A"/>
+
+    <g id="contact">
+      <!-- Heading: "Let’s talk." -->
+      <text id="heading" y="267" fill="#F2EBE3" font-size="64" font-weight="400">
+        <tspan x="376" font-family="NeoForma Sans">Let’s </tspan><tspan x="525.7" font-family="NeoForma Serif" font-style="italic">talk</tspan><tspan x="645.4" font-family="NeoForma Sans">.</tspan>
+      </text>
+
+      <!-- Intro -->
+      <g id="intro" font-family="ZT Nature Variable, ZT Nature" font-size="14">
+        <text y="332.6" fill="#BBBDB7"><tspan x="376">You can </tspan></text>
+        <text y="332.6" fill="#F4E9E0"><tspan x="429.4">download my CV</tspan></text>
+        <rect x="429.4" y="334.4" width="107.9" height="1" fill="#F4E9E0"/>
+        <text y="332.6" fill="#BBBDB7"><tspan x="537.3">, or connect via </tspan></text>
+        <text y="332.6" fill="#F4E9E0"><tspan x="637.7">LinkedIn</tspan></text>
+        <rect x="637.7" y="334.4" width="53.3" height="1" fill="#F4E9E0"/>
+        <text y="332.6" fill="#BBBDB7"><tspan x="691">, or you can message me directly:</tspan></text>
+      </g>
+
+      <!-- Form -->
+      <g id="form">
+        <g id="field-name">
+          <text y="393.5" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="376">NAME</tspan></text>
+          <rect x="376.5" y="406.8" width="369" height="52" rx="11.5" stroke="#55504D"/>
+        </g>
+        <g id="field-email">
+          <text y="393.5" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="766">EMAIL</tspan></text>
+          <rect x="766.5" y="406.8" width="369" height="52" rx="11.5" stroke="#55504D"/>
+        </g>
+        <g id="field-message">
+          <text y="492.5" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="376">MESSAGE</tspan></text>
+          <rect x="376.5" y="505.8" width="759" height="187" rx="11.5" stroke="#55504D"/>
+        </g>
+        <g id="button-send">
+          <rect x="376" y="713.3" width="147" height="40" rx="4" fill="#F4E9E0"/>
+          <text y="737.5" fill="#0A0A0A" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.24"><tspan x="400">SEND MESSAGE</tspan></text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

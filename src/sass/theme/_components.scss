@@ -52,7 +52,12 @@ main.active {
 	}
 }
 
-// #brand-mark and #dock live outside #main, so they key off body.hero-active (scroll-controls.js)
+// #brand-mark and #dock live outside #main, so they key off body.hero-active (scroll-controls.js). The case
+// studies have no hero to wait for, so the logo's lens is on from the start there
+body.case-study .svg-ellipse {
+	backdrop-filter: url(#ellipse-filter);
+}
+
 body.hero-active {
 	.svg-ellipse {
 		backdrop-filter: url(#ellipse-filter);
@@ -200,4 +205,25 @@ body.hero-active {
 			opacity: 1;
 		}
 	}
+}
+
+// Skill colour dot: portfolio cards, case-study skill pills and pager tags. Size it where it sits
+.skill-dot {
+	display: inline-block;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+
+	@each $skill, $colour in $skill-colours {
+		&--#{$skill} {
+			background-color: $colour;
+		}
+	}
+}
+
+// Keyboard focus ring for plain links. Zero-specificity, so components with their own ring (_ctas.scss) keep it
+:where(a):focus-visible {
+	outline: 2px solid $accent-branding;
+	outline-offset: 3px;
 }

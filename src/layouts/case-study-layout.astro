@@ -1,11 +1,13 @@
 ---
 import "../sass/style.scss";
+import Navbar from "../components/navbar.astro";
 
 export interface Props {
 	title: string;
 	description?: string;
 }
 
+const base = import.meta.env.BASE_URL;
 const {
 	title,
 	description = "Case study by Jason Lucas, product designer based in London, UK.",
@@ -19,10 +21,32 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<!-- Page transitions: as layout.astro, the logo is named site-logo only while a transition runs -->
+		<script is:inline>
+			const nameLogo = (vt) => {
+				const logo = vt && document.getElementById("brand-mark");
+				if (!logo) return;
+				logo.style.viewTransitionName = "site-logo";
+				vt.finished.finally(() => (logo.style.viewTransitionName = ""));
+			};
+			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
+			addEventListener("pagereveal", (e) => nameLogo(e.viewTransition));
+		</script>
 	</head>
 
 	<body class="case-study">
 		<a class="visually-hidden-focusable" href="#main">Skip to content</a>
+		<!-- The homepage's header, plus a back link and "Let's connect" (the homepage contact form, which keeps the
+		     address out of the HTML). It carries the logo's and the cursor's lens filters too -->
+		<Navbar back={`${base}#portfolio`} connect={`${base}#contact`} />
 		<slot />
+
+		<!-- GSAP + ScrollTrigger, same versions as the homepage: the cursor and the shots' parallax -->
+		<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"></script>
+		<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js"></script>
+		<script type="module" is:inline>
+			import { initCaseStudy } from "/jslucas/js/modules/case-study.js";
+			if (window.gsap && window.ScrollTrigger) initCaseStudy();
+		</script>
 	</body>
 </html>

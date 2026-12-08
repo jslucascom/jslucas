@@ -3,6 +3,8 @@
  * scroll-controls.js feeds it a 0–1 progress via setLaptopSpinProgress(). Also poses #intro #screen
  * from the same eased values, so the DOM screen content stays locked to the model's screen. A second 0–1 from
  * setLaptopZoomProgress() pushes in after the spin: #laptop scales up and #screen grows to full size.
+ *
+ * The live model on every device, phones included.
  */
 
 import * as THREE from 'three';
@@ -24,7 +26,15 @@ const SPIN = {
 // Zoom phase. #laptop scales/moves until its screen sits on #screen's untransformed box (cover > 1 overshoots).
 // #screen: matrix3d on the model through the spin, easing to an unstretched fit from settleFrom (spin 0–1).
 // The zoom is then a plain scale to full size.
-const ZOOM = { cover: 1, settleFrom: .6 };
+const ZOOM = { cover: 1, settleFrom: .6, pushFrom: .6, growDown: .4 };
+// Where only a band of #screen shows on the laptop (phones):
+// pushFrom: the zoom carries the laptop up until its screen is that band at the top of the viewport (where the logo
+// and title come to rest) over 0–pushFrom, then pushes on in from the screen's top edge over pushFrom–1, until the
+// screen's bottom edge (and the keyboard under it) has gone off the bottom of the viewport.
+// growDown: left to itself the spin brings the screen down to the viewport's middle, so the zoom would take it
+// back up: a dip. The canvas is lifted through the spin instead, to where the move up only grows the screen: of
+// the height it gains, this share goes on its bottom edge (so the cream under the title only ever grows) and the
+// rest on its top edge, up to the top of the viewport. .5 grows it evenly about a fixed centre.
 
 // #screen is shrunk by this fraction towards the model screen's centre through the spin, so its edges sit inside
 // the model's screen rather than over the bezel. Eases out over the settle, so it's exact by the end of the spin.
@@ -63,10 +73,14 @@ const CAMERA_COVER = { width: 0.012, height: 0.012, x: 0.0112, y: 0.0083, z: 0.7
 // aspect. #screen is mapped onto these, so it's never stretched whatever the viewport ratio. The rest of the
 // model's screen is filled with --screen-color. Rebuilt on resize (setScreenCorners).
 let screenCorners = [];
-function setScreenCorners(aspect) {
+// That area's size as shares of the model's screen, [width, height].
+function screenFit(aspect) {
 	const meshAspect = SCREEN.width / SCREEN.height;
-	const w = aspect < meshAspect ? SCREEN.height * aspect : SCREEN.width;
-	const h = aspect < meshAspect ? SCREEN.height : SCREEN.width / aspect;
+	return aspect < meshAspect ? [SCREEN.height * aspect / SCREEN.width, 1] : [1, SCREEN.width / aspect / SCREEN.height];
+}
+function setScreenCorners(aspect) {
+	const [fw, fh] = screenFit(aspect);
+	const w = SCREEN.width * fw, h = SCREEN.height * fh;
 	screenCorners = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([sx, sz]) =>
 		new THREE.Vector3(SCREEN.x + sx * w / 2, SCREEN.y, SCREEN.z + sz * h / 2));
 }
@@ -76,6 +90,7 @@ const corner = new THREE.Vector3();
 let scene, camera, renderer, loop, isMobile;
 let laptop = null;
 let laptopEl = null;
+let canvasEl = null; // the WebGL canvas
 let domScreen = null;
 let lidNode = null;
 let backLight = null;
@@ -113,6 +128,12 @@ export function setLaptopSpinProgress(progress) {
 let clickHandler = null;
 export function onLaptopClick(fn) {
 	clickHandler = fn;
+}
+
+// Where the zoom's push starts (ZOOM.pushFrom), when this viewport has one (banded: phones); else null.
+// scroll-controls.js plays the push through on a timer rather than scrubbing it.
+export function laptopPushFrom() {
+	return domScreen && isBanded(screenBand()) ? ZOOM.pushFrom : null;
 }
 
 // Zoom after the spin, 0–1. Same input bookkeeping as the spin so the DOM screen keeps re-posing while idle-open.
@@ -205,18 +226,32 @@ function restSlot() {
 	const top = stage?.querySelector('.hero__top'), heading = stage?.querySelector('.hero__heading');
 	if (!top || !heading) return null;
 	// Not the canvas's own rect: that includes the --laptop-zoom transform once scrolled into the zoom
-	const stageTop = stage.getBoundingClientRect().top, height = renderer.domElement.clientHeight;
+	const stageTop = stage.getBoundingClientRect().top, height = canvasEl.clientHeight;
 	const toNdcY = (y) => 1 - (y - stageTop) / height * 2;
 	const y0 = toNdcY(top.getBoundingClientRect().bottom), y1 = toNdcY(heading.getBoundingClientRect().top);
 	return y0 > y1 ? { top: y0, bottom: y1 } : null;
 }
 
+// Phones: how far the resting laptop's image is moved up into restSlot(), in NDC y. A lens shift (off-axis
+// projection), not a move of the model: raising the model itself puts it above the camera's eye line, and with
+// the wide portrait fov you then see it from underneath, with the base hiding the bottom of the lid (and #screen,
+// which can't be hidden, poking out below it). Faded out through the spin as SPIN.y[0] is (applyPose).
+let restLensY = 0;
+function setLens(y) {
+	const e = camera.projectionMatrix.elements;
+	if (e[9] === -y) return;
+	e[9] = -y; // shifts every projected point by +y in NDC, whatever its depth
+	camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
 // Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette sits REST_SHIFT/REST_RAISE from the viewport's
-// middle, or on mobile, SPIN.scale[0] too so it fills restSlot(). Re-solved on every real resize.
+// middle. On mobile SPIN.scale[0] too, so it fills restSlot(), and restLensY lifts that image into the slot.
+// Re-solved on every real resize.
 function centreRestPose() {
 	const p = new THREE.Vector3(), target = new THREE.Vector3();
 	const slot = restSlot();
 	SPIN.scale[0] = REST_SCALE;
+	restLensY = 0; // measured and placed unshifted: the same viewing angle as desktop
 	for (let i = 0; i < 4; i++) {
 		let s = restSilhouette();
 		if (!s) return;
@@ -227,19 +262,26 @@ function centreRestPose() {
 		}
 		// Shift by the world-space gap between the silhouette's centre and its target, at the laptop's depth.
 		// NDC spans 2 across the viewport, so an offset of r viewports is 2r in NDC.
-		target.set(REST_SHIFT * 2, slot ? (slot.top + slot.bottom) / 2 : REST_RAISE * 2, s.depth).unproject(camera);
+		// REST_RAISE as desktop's viewing angle, not as a share of this view: the same share of a phone's much
+		// taller fov sits above the eye line
+		const raise = REST_RAISE * 2 * Math.tan(THREE.MathUtils.degToRad(FIT.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+		target.set(REST_SHIFT * 2, raise, s.depth).unproject(camera);
 		p.set((s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, s.depth).unproject(camera);
 		SPIN.x[0] += target.x - p.x;
 		SPIN.y[0] += target.y - p.y;
 	}
-	restRect = restSilhouette();
+	if (slot) {
+		const s = restSilhouette();
+		if (s) restLensY = (slot.top + slot.bottom) / 2 - (s.minY + s.maxY) / 2;
+	}
+	restRect = restSilhouette(); // with the lens, as drawn
 	placeShadow();
 }
 
 // Hands the resting silhouette to CSS (.laptop-shadow sits under it on mobile), in px from the canvas's top-left.
 function placeShadow() {
 	if (!laptopEl || !restRect) return;
-	const { clientWidth: width, clientHeight: height } = renderer.domElement; // untransformed, unlike its rect
+	const { clientWidth: width, clientHeight: height } = canvasEl; // untransformed, unlike its rect
 	laptopEl.style.setProperty('--laptop-rest-bottom', (1 - restRect.minY) / 2 * height + 'px');
 	laptopEl.style.setProperty('--laptop-rest-width', (restRect.maxX - restRect.minX) / 2 * width + 'px');
 }
@@ -306,6 +348,7 @@ function applyPose(progress, lift = 0, lidExtra = 0) {
 	setLidAngle(lerp(SPIN.lidAngle, t) + lidExtra);
 	if (backLight) backLight.intensity = lerp(SPIN.backLight, t);
 	laptop.position.y = lerp(SPIN.y, easeInExpo(progress)) + lift;
+	setLens(restLensY * (1 - easeInExpo(progress)));
 }
 
 const hoverSettling = () => hover !== hoverTarget();
@@ -335,16 +378,65 @@ function measureZoomEnd(quad, fromScale) {
 	const scale = ZOOM.cover / fromScale;
 	const [sx, sy] = screenOrigin();
 	const box = laptopEl.getBoundingClientRect(), ox = box.left + box.width / 2 - sx, oy = box.top + box.height / 2 - sy; // transform-origin
-	const cx = domScreen.offsetWidth / 2, cy = domScreen.offsetHeight / 2;
-	return { scale, x: cx - ox - ((x0 + x1) / 2 - ox) * scale, y: cy - oy - ((y0 + y1) / 2 - oy) * scale };
+	const band = screenBand();
+	const cx = band.W / 2, cy = isBanded(band) ? band.h / 2 : band.H / 2; // banded: to the top, not the middle
+	return { scale, ox, oy, x: cx - ox - ((x0 + x1) / 2 - ox) * scale, y: cy - oy - ((y0 + y1) / 2 - oy) * scale };
 }
+
+// Banded zoom phases, 0–1: the move up to the top (to ZOOM.pushFrom), and the push in after it.
+const zoomMove = () => isBanded(screenBand()) ? Math.min(zoomProgress / ZOOM.pushFrom, 1) : zoomProgress;
+const zoomPush = () => isBanded(screenBand()) ? Math.max(0, (zoomProgress - ZOOM.pushFrom) / (1 - ZOOM.pushFrom)) : 0;
+// How much the push has grown the screen: from the band's height to the viewport's, geometrically
+const pushGrowth = () => {
+	const { H, h } = screenBand();
+	return Math.pow(H / h, zoomPush());
+};
 
 function applyLaptopZoom() {
 	if (!laptopEl) return;
-	const p = zoomProgress, { scale, x, y } = zoomEnd ?? { scale: 1, x: 0, y: 0 };
-	laptopEl.style.setProperty('--laptop-zoom', 1 + (scale - 1) * p);
-	laptopEl.style.setProperty('--laptop-zoom-x', x * p + 'px');
-	laptopEl.style.setProperty('--laptop-zoom-y', y * p + 'px');
+	const p = zoomMove(), { scale, x, y } = zoomEnd ?? { scale: 1, x: 0, y: 0 };
+	let S = 1 + (scale - 1) * p, tx = x * p, ty = y * p;
+	const m = zoomEnd ? pushGrowth() : 1;
+	if (m !== 1) {
+		// The push: a further scale about the top-centre of the viewport, where the screen's top edge now sits,
+		// folded into #laptop's translate-then-scale-about-its-centre
+		const ax = screenBand().W / 2, ay = 0, { ox, oy } = zoomEnd;
+		tx = ax + (ox - ax + tx) * m - ox;
+		ty = ay + (oy - ay + ty) * m - oy;
+		S *= m;
+	}
+	laptopEl.style.setProperty('--laptop-zoom', S);
+	laptopEl.style.setProperty('--laptop-zoom-x', tx + 'px');
+	laptopEl.style.setProperty('--laptop-zoom-y', ty + 'px');
+}
+
+// The spin's lift (ZOOM.growDown), on the canvas so #laptop's box, the zoom's origin, doesn't move. px, up < 0.
+let spinLift = 0;
+function setSpinLift(px) {
+	if (px === spinLift) return;
+	spinLift = px;
+	canvasEl.style.translate = px ? `0 ${px}px` : '';
+}
+const quadMidY = (quad) => quad.reduce((sum, [, y]) => sum + y, 0) / 4;
+// The band's fit on the open screen at the spin's end (as measureZoomFrom), which the lift doesn't change
+let endFit = null;
+function endFitScale() {
+	if (endFit === null) {
+		const quad = toScreenPx(openNdc), xs = quad.map(([x]) => x), ys = quad.map(([, y]) => y);
+		const { W, h } = screenBand();
+		endFit = Math.min((Math.max(...xs) - Math.min(...xs)) / W, (Math.max(...ys) - Math.min(...ys)) / h);
+	}
+	return endFit;
+}
+// The lift that puts the screen's centre (at unliftedY without one) on its way to where the spin ends, at spin t
+function liftFor(t, unliftedY) {
+	const band = screenBand();
+	if (!isBanded(band) || !openNdc) return 0;
+	const s = endFitScale();
+	const top = band.h * (1 - s) * (1 - ZOOM.growDown); // the band's top at the spin's end
+	const goal = top + s * band.h / 2;
+	const e = 1 - Math.pow(1 - t, 3); // most of it early, so the spin's drift down never shows
+	return e * (goal - unliftedY);
 }
 
 // #screen's untransformed top-left in viewport px.
@@ -355,10 +447,27 @@ function screenOrigin() {
 
 // NDC to px, relative to #screen's untransformed top-left.
 function toScreenPx(ndc) {
-	const canvas = renderer.domElement.getBoundingClientRect(); // includes the --laptop-zoom transform
+	const canvas = canvasEl.getBoundingClientRect(); // includes the --laptop-zoom transform
 	const [sx, sy] = screenOrigin();
 	return ndc.map(([x, y]) => [canvas.left + (x + 1) / 2 * canvas.width - sx, canvas.top + (1 - y) / 2 * canvas.height - sy]);
 }
+
+// The part of #screen that's pinned to the model's screen: a band through its middle, full width and in the
+// screen's own ratio, so the laptop's screen is filled edge to edge on any viewport. On a viewport wider than the
+// screen, that's all of #screen. Centred, so it holds the title (centred in #screen), and so fitting the band
+// is fitting #screen about the same centre. The rest is clipped off until the zoom opens it out (poseDomScreen).
+function screenBand() {
+	const W = domScreen.offsetWidth, H = domScreen.offsetHeight;
+	const h = Math.min(H, W * SCREEN.height / SCREEN.width);
+	return { W, H, h, top: (H - h) / 2 };
+}
+const isBanded = (band) => band.top > 0.5;
+let heroCopyEls = null;
+const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__heading, #hero .hero__scroll')]);
+const bandAspect = () => {
+	const { W, h } = screenBand();
+	return W / h;
+};
 
 // Maps a W×H box onto quad TL TR BR BL (Heckbert square-to-quad), as column-major matrix3d values.
 function quadMatrix([[x0, y0], [x1, y1], [x2, y2], [x3, y3]], W, H) {
@@ -370,21 +479,20 @@ function quadMatrix([[x0, y0], [x1, y1], [x2, y2], [x3, y3]], W, H) {
 	return [a / W, d / W, 0, g / W, b / H, e / H, 0, h / H, 0, 0, 1, 0, x0, y0, 0, 1];
 }
 
-// Unstretched fit inside quad, centred, as matrix3d values (transform-origin 0 0).
-function fitMatrix(quad) {
+// Unstretched fit of the band (W×h, band-local) inside quad, centred, as matrix3d values (transform-origin 0 0).
+function fitMatrix(quad, W, h) {
 	const xs = quad.map(([x]) => x), ys = quad.map(([, y]) => y);
 	const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-	const W = domScreen.offsetWidth, H = domScreen.offsetHeight;
-	const s = Math.min((x1 - x0) / W, (y1 - y0) / H);
-	return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, (x0 + x1) / 2 - s * W / 2, (y0 + y1) / 2 - s * H / 2, 0, 1];
+	const s = Math.min((x1 - x0) / W, (y1 - y0) / h);
+	return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, (x0 + x1) / 2 - s * W / 2, (y0 + y1) / 2 - s * h / 2, 0, 1];
 }
 
 // The same fit on the open screen, as a scale + origin for the zoom.
 function measureZoomFrom(quad) {
 	const xs = quad.map(([x]) => x), ys = quad.map(([, y]) => y);
 	const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-	const W = domScreen.offsetWidth, H = domScreen.offsetHeight;
-	const scale = Math.min((x1 - x0) / W, (y1 - y0) / H);
+	const { W, H, h } = screenBand();
+	const scale = Math.min((x1 - x0) / W, (y1 - y0) / h); // the band fits; centring #screen centres the band too
 	const tx = (x0 + x1) / 2 - scale * W / 2, ty = (y0 + y1) / 2 - scale * H / 2;
 	return {
 		scale,
@@ -400,6 +508,7 @@ function poseDomScreen() {
 		const p = zoomProgress;
 		zoomProgress = 0; // measure against the unzoomed laptop
 		applyLaptopZoom();
+		setSpinLift(liftFor(1, quadMidY(toScreenPx(openNdc)) - spinLift)); // and lifted as at the spin's end
 		const quad = toScreenPx(openNdc); // #screen-relative, which is the viewport once it's stuck
 		zoomFrom = measureZoomFrom(quad);
 		zoomEnd = measureZoomEnd(quad, zoomFrom.scale);
@@ -407,7 +516,50 @@ function poseDomScreen() {
 	}
 	applyLaptopZoom();
 
-	if (zoomProgress > 0 && spinProgress === 1) {
+	const band = screenBand(), banded = isBanded(band);
+	const zooming = zoomProgress > 0 && spinProgress === 1;
+	// The resting see-through (#main at .95, #screen at .96, until the hero hands over) is invisible over the
+	// model's cream screen, but greys what the zoom fades in over the dark page
+	const opaque = banded && zooming ? '1' : '';
+	domScreen.style.opacity = opaque;
+	const main = domScreen.closest('main');
+	if (main) main.style.opacity = opaque;
+
+	// Banded: through the spin, the band is pinned to the model's screen with the rest clipped off, and the
+	// header and intro (fixed and absolute, so on #screen while it's transformed) held down to it by
+	// --screen-band-top. Through the zoom, #screen's own top band (where they rest) rides the model's screen up
+	// to the top of the viewport; then #screen stays put while the push grows the screen down over it, until
+	// the screen's bottom edge (and the keyboard under it) has gone off the bottom.
+	if (banded && zooming) {
+		const move = zoomMove(), grown = band.h * pushGrowth();
+		domScreen.style.visibility = '';
+		domScreen.style.setProperty('--screen-band-top', '0px');
+		// The hero copy, uncovered as the laptop rises rather than buried under it, goes over the first half
+		heroCopy().forEach((el) => (el.style.opacity = String(Math.max(0, 1 - move * 2))));
+		if (move >= 1) {
+			domScreen.style.transform = 'none'; // none, not scale(1): see below
+			const below = band.H - grown;
+			domScreen.style.clipPath = below > 0.5 ? `inset(0 0 ${below}px 0)` : '';
+			return;
+		}
+		// The laptop's zoom (translate, then scale about its box's centre) applied to the band's fit on the screen
+		const S = 1 + (zoomEnd.scale - 1) * move, s = zoomFrom.scale;
+		const fx = zoomFrom.matrix[12], fy = zoomFrom.matrix[13] + s * band.top; // the band's top-left at spin 1
+		const tx = zoomEnd.ox + (fx - zoomEnd.ox) * S + zoomEnd.x * move;
+		const ty = zoomEnd.oy + (fy - zoomEnd.oy) * S + zoomEnd.y * move;
+		domScreen.style.transformOrigin = '0 0';
+		domScreen.style.transform = `matrix(${s * S}, 0, 0, ${s * S}, ${tx}, ${ty})`;
+		domScreen.style.clipPath = `inset(0 0 ${band.H - band.h}px 0)`;
+		return;
+	}
+	heroCopy().forEach((el) => (el.style.opacity = ''));
+
+	// Outside the band is clipped off through the spin; the header and intro ride the band's top edge
+	const edge = spinProgress === 1 && zoomProgress > 0 ? 0 : band.top;
+	domScreen.style.clipPath = edge > 0.5 ? `inset(${edge}px 0)` : '';
+	domScreen.style.setProperty('--screen-band-top', edge > 0.5 ? edge + 'px' : '0px');
+
+	if (zooming) {
 		domScreen.style.visibility = '';
 		domScreen.style.transformOrigin = zoomFrom.origin;
 		// none, not scale(1): any transform makes #screen the containing block for #brand-mark/#dock's position: fixed
@@ -417,6 +569,9 @@ function poseDomScreen() {
 
 	domScreen.style.transformOrigin = ''; // back to the SCSS 0 0 for matrix3d
 	let quad = toScreenPx(projectScreenNDC());
+	const lift = liftFor(spinProgress, quadMidY(quad) - spinLift), dy = lift - spinLift;
+	setSpinLift(lift);
+	if (dy) quad = quad.map(([x, y]) => [x, y + dy]);
 	const [[x0, y0], [x1, y1], , [x3, y3]] = quad;
 	const facing = (x1 - x0) * (y3 - y0) - (y1 - y0) * (x3 - x0) > 0;
 	domScreen.style.visibility = facing ? '' : 'hidden';
@@ -428,9 +583,10 @@ function poseDomScreen() {
 		const cx = quad.reduce((s, [x]) => s + x, 0) / 4, cy = quad.reduce((s, [, y]) => s + y, 0) / 4;
 		quad = quad.map(([x, y]) => [x + (cx - x) * inset, y + (cy - y) * inset]);
 	}
-	const m = quadMatrix(quad, domScreen.offsetWidth, domScreen.offsetHeight);
-	const fit = fitMatrix(quad); // follows the laptop's growth, lands on zoomFrom at spin 1
-	domScreen.style.transform = `matrix3d(${m.map((v, i) => v + (fit[i] - v) * settle).join()})`;
+	const m = quadMatrix(quad, band.W, band.h); // the band onto the screen...
+	const fit = fitMatrix(quad, band.W, band.h); // follows the laptop's growth, lands on zoomFrom at spin 1
+	// ...so #screen's own coordinates are moved up by the band's top first
+	domScreen.style.transform = `matrix3d(${m.map((v, i) => v + (fit[i] - v) * settle).join()}) translateY(${-band.top}px)`;
 }
 
 function renderFrame() {
@@ -455,23 +611,20 @@ function fitFov(aspect) {
 let modelLoadProgress = 0;
 export const getLaptopLoadProgress = () => (document.getElementById('laptop-3d-canvas') ? modelLoadProgress : 1);
 
-export function initLaptop3D() {
-	const container = document.getElementById('laptop-3d-canvas');
-	if (!container) return;
-	domScreen = document.querySelector('#screen');
-	if (domScreen) domScreen.style.visibility = 'hidden'; // until the model's there to pin it to
-	laptopEl = document.getElementById('laptop');
-
+function initWebGL(container) {
 	scene = new THREE.Scene();
 	camera = new THREE.PerspectiveCamera(FIT.fov, window.innerWidth / window.innerHeight, 0.1, 1000);
 	camera.position.set(0, 2, 8);
 	camera.lookAt(0, 0, 0);
 
 	isMobile = window.innerWidth < 768;
-	// No MSAA or shadows. Both cost frame budget that scroll needs more
-	renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+	// No shadows. MSAA on phones only: their canvas is a quarter of a laptop's pixels, so it's cheap there, and at
+	// phone sizes the model's edges otherwise step and crawl as it bobs and spins (reads as shaking). Desktop's
+	// larger, 2× canvas doesn't need it, and its frame budget goes to scroll
+	renderer = new THREE.WebGLRenderer({ antialias: isMobile, alpha: true, powerPreference: 'high-performance' });
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
-	container.appendChild(renderer.domElement);
+	canvasEl = renderer.domElement;
+	container.appendChild(canvasEl);
 
 	scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 	addLight(2.2, 5, 10, 7); // key
@@ -512,8 +665,17 @@ export function initLaptop3D() {
 		console.error('[laptop-3d] Failed to load', modelFile, error);
 		clearTimeout(loadingTimer);
 		loadingDiv?.remove(); // the preloader's already let go of it. Nothing useful to show
-
 	});
+}
+
+export function initLaptop3D() {
+	const container = document.getElementById('laptop-3d-canvas');
+	if (!container) return;
+	domScreen = document.querySelector('#screen');
+	if (domScreen) domScreen.style.visibility = 'hidden'; // until the model's there to pin it to
+	laptopEl = document.getElementById('laptop');
+
+	initWebGL(container);
 
 	// Sized to 100vh (the sticky stage's height), not innerHeight. On iOS innerHeight changes as the address bar
 	// shows and hides mid-scroll, firing resize; 100vh is the large viewport and holds still. A resize that changes
@@ -533,13 +695,13 @@ export function initLaptop3D() {
 		camera.fov = fitFov(camera.aspect);
 		camera.updateProjectionMatrix();
 		renderer.setSize(width, height);
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1 : 2));
-		if (domScreen) setScreenCorners(domScreen.offsetWidth / domScreen.offsetHeight);
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 2× on phones too: 1× stepped its edges
+		if (domScreen) setScreenCorners(bandAspect());
 		if (!laptop) return;
 		// REST_RAISE/SHIFT are shares of the view, so the pose moves with fov; on mobile it also follows the hero's
 		// layout. Cheap enough here: address-bar resizes no longer reach this far.
 		if (camera.fov !== prevFov || restSlot()) centreRestPose();
-		zoomEnd = zoomFrom = openNdc = null; // re-measured for the new viewport
+		zoomEnd = zoomFrom = openNdc = endFit = null; // re-measured for the new viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes
 		if (loop.isVisible()) renderer.render(scene, camera);
 	}
@@ -562,7 +724,7 @@ export function initLaptop3D() {
 		if (e.button !== 0 || e.defaultPrevented || e.target.closest('a, button, input, textarea, select, label')) return;
 		// A tap has no hover before it: hit-test where it landed
 		if (e.pointerType && e.pointerType !== 'mouse') {
-			const r = renderer.domElement.getBoundingClientRect(); // 100vh tall, not innerHeight, on iOS
+			const r = canvasEl.getBoundingClientRect(); // 100vh tall, not innerHeight, on iOS
 			pointerNdc = [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2];
 			setTimeout(() => { pointerNdc = null; }, 0); // no lingering hover lift after the tap
 		}

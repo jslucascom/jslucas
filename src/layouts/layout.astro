@@ -21,11 +21,24 @@ const {
 		<script is:inline>
 			if (location.hash) {
 				window.__pendingHash = location.hash;
+				// Until the jump: keeps #brand-mark showing from the first frame (it sits in #screen, hidden at the
+				// top of the page), so the case study's logo has its match to hold still against (_global.scss)
+				document.documentElement.classList.add("is-arriving");
 				history.replaceState(null, "", location.pathname + location.search);
 			}
 			if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 			// The preloader shows once per visit (preloader.js sets this as it finishes)
 			try { if (sessionStorage.getItem("jsl-preloaded")) document.documentElement.classList.add("is-preloaded"); } catch {}
+			// Page transitions: the logo is named site-logo (held still against the case study's .cs-logo) only while
+			// a transition runs, out or in. Named all the time it's a backdrop root, and its glass lens shows nothing.
+			const nameLogo = (vt) => {
+				const logo = vt && document.getElementById("brand-mark");
+				if (!logo) return;
+				logo.style.viewTransitionName = "site-logo";
+				vt.finished.finally(() => (logo.style.viewTransitionName = ""));
+			};
+			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
+			addEventListener("pagereveal", (e) => nameLogo(e.viewTransition));
 		</script>
 		<meta charset="UTF-8" />
 		<meta

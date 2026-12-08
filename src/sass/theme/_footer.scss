@@ -9,61 +9,60 @@ footer {
 	}
 }
 
-// Figma "Footer Section" (1733:6336), 1512 × 400: vw() px map one to one
+// Figma "Footer Section" (1733:6336), 1512 wide: vw() px map one to one. 32 / 48 padding, the wordmark
+// (1416 × 240) 32 above the links row.
+// Revealed rather than scrolled in: pinned to the viewport's foot, under #main (z 240), whose bottom edge
+// lifts off it over the last screen. Sticky, not fixed, so it keeps its place in the flow and the page's height.
+// z 0: over the page's plain blocks, so its links stay clickable; #hero (z 1, _section.scss) still covers it.
 .site-footer {
-	position: relative;
+	position: sticky;
+	bottom: 0;
+	z-index: 0;
+	isolation: isolate;
+	overflow: clip; // the parallax starts the mark and text low (scroll-controls.js): they mustn't stretch the page
 	display: flex;
-	align-items: flex-end;
-	justify-content: space-between;
-	height: vw(360);
+	flex-direction: column;
+	gap: vw(32);
 	padding: vw(32) vw(48);
-	overflow: hidden; // crops the mark's top, as Figma
-	background:
-		linear-gradient(rgba(#111, .3), rgba(#111, .3)),
-		linear-gradient(180deg, #E7D1B8 0%, #9C9C9D 100%);
-	color: $ivory;
+	background: linear-gradient(180deg, #9E8F7F 0%, #6D6D6E 100%);
+	color: $linen;
 
 	@include font-body;
 	font-size: vw(14);
 	line-height: 1;
-}
 
-// 1800 × 540, centred, 179 above the top: the oval runs off both sides, as Figma
-.site-footer__logo {
-	position: absolute;
-	top: vw(-120);
-	left: calc(50% - #{vw(950)});
-	width: vw(1900);
-	height: vw(540);
-	pointer-events: none;
-
-	img {
+	// Grain over the gradient, under the mark and links: public/images/grain.png, a 256 tile of black and white
+	// specks at varying alpha, so it adds texture without colour. drawn at 80%, so a speck is 0.8 CSS px
+	&::before {
+		content: "";
 		position: absolute;
 		inset: 0;
-		width: 100%;
-		height: 100%;
-		max-width: none;
+		z-index: -1;
+		background: url('/jslucas/images/grain.png') 0 0 / 204.8px 204.8px; // the 256 tile at 80%: finer specks
+		opacity: .3; // the strength: up for more grain, down for less
+		pointer-events: none;
 	}
 }
 
-.site-footer__logo-sheen {
-	opacity: .1;
-	mix-blend-mode: exclusion;
+.site-footer__logo {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-width: none;
+	pointer-events: none;
 }
 
-// The wordmark's own box in the 1800 × 540 logo: 1332 × 225, centred, 4.5 above the middle
-.site-footer__logo .site-footer__logo-mask {
-	inset: auto;
-	top: vw(153);
-	left: vw(234);
-	width: vw(1332);
-	height: vw(225);
-	mix-blend-mode: soft-light;
+.site-footer__bottom {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
 }
 
 .site-footer__copy {
 	position: relative;
 	margin: 0;
+	font-size: inherit; // the global p size (vw(18), _typography.scss) made it bigger than the links beside it
+	line-height: inherit;
 }
 
 .site-footer__links {

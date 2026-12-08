@@ -173,14 +173,90 @@ p,
 	font-size: vw(18);
 	text-wrap: pretty; // never leaves a single word on the last line
 
+	// Figma "Paragraph small": 14 at 180%
 	&.smaller {
-		// @include clamp-text(12, 16, 20);
 		font-size: vw(14);
+		line-height: 1.8;
 	}
 
 	&.bigger {
 		// @include clamp-text(20, 22, 48);
 		font-size: vw(20);
+	}
+}
+
+// Text styles shared by both templates (the case studies use them throughout). Scale with the page via vw(),
+// as everything else; on phones vw() is about a real px (--px, _global.scss)
+// Figma "H1/Serif LG"
+.title {
+	@include font-display-serif;
+	font-size: vw(52);
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+
+	@media (max-width: $mobile-max) {
+		font-size: vw(44);
+	}
+}
+
+// Figma "H4/Sans LG"
+.lead {
+	@include font-display-sans;
+	font-size: vw(20);
+	font-weight: 400;
+	line-height: 1.8;
+	letter-spacing: 0;
+}
+
+.subhead {
+	@include font-display-sans;
+	font-size: vw(20);
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: 0.04em;
+	text-transform: none;
+}
+
+// Figma "Paragraph" (--sm: "Paragraph/SM")
+.body {
+	@include font-body;
+	font-size: vw(16);
+	font-weight: 400;
+	line-height: 1.8;
+
+	&--sm {
+		font-size: vw(14);
+	}
+}
+
+.title + .lead,
+.lead + .body {
+	margin-top: 1rem;
+}
+
+// Figma "Overline/SM": Roboto Flex black italic caps
+.overline {
+	@include font-sans;
+	font-size: vw(12);
+	font-style: italic;
+	font-weight: 900;
+	line-height: 1.8;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: $cs-ivory;
+
+	&__italic {
+		font-style: italic;
+	}
+
+	&--rule {
+		padding-bottom: 8px;
+		margin-bottom: 8px;
+		border-bottom: 0.5px solid $dark-grey;
+		color: $ivory;
 	}
 }
 

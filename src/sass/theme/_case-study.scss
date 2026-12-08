@@ -1,28 +1,13 @@
 // CASE STUDY PAGES
 // Scoped to .case-study. Sizes are px/rem, not vw(), so mobile stays readable.
 
-$cs-graphite: #55504D;
-$cs-ivory: #F7F4ED;
-$cs-linen: #F2EBE3;
-$cs-pebble: $pebble;
-$cs-rule: 0.5px solid $cs-graphite;
+$cs-rule: 0.5px solid $dark-grey;
 $cs-radius: 16px;
-
-// Body face (self-hosted, see _typography.scss).
-$cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
-
-@mixin cs-overline {
-	@include font-sans;
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 1.8;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-}
+$cs-parallax: 30%; // how much taller than its frame each shot's image/video is (room for the scroll parallax)
 
 .case-study {
 	background-color: $off-black;
-	color: $cs-linen;
+	color: $ivory;
 
 
 	main.cs-main {
@@ -33,17 +18,14 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	}
 
 	.container {
-		--bs-gutter-x: clamp(2.5rem, 12.7vw, 12rem); // 20px a side on phones, the full 96 a side from ~1512 (80vw capped everywhere)
+		--bs-gutter-x: clamp(2.5rem, 12.7vw, 12rem); // the full 96 a side from ~1512 (80vw capped everywhere)
 		max-width: 1512px;
-	}
 
-	// Focus ring, keyboard only.
-	a:focus-visible,
-	.cs-ds:focus-visible {
-		outline: 2px solid $accent-branding;
-		outline-offset: 3px;
+		// Phones: 20 a side, as the header (Figma 2021:10949)
+		@media (max-width: $mobile-max) {
+			--bs-gutter-x: 40px;
+		}
 	}
-
 }
 
 // Zero-specificity resets. Undo sitewide rules built for the one-page layout.
@@ -85,101 +67,12 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	overflow-x: clip;
 }
 
-// TYPE
-.case-study .cs-title {
-	@include font-display-serif;
-	font-size: clamp(2.75rem, 4.2vw, 4rem);
-	font-weight: 400;
-	line-height: 1.4;
-	letter-spacing: 0;
-	position: static;
-
-	&::after {
-		content: none;
-	}
-}
-
-.cs-lead {
-	@include font-display-sans;
-	margin-top: 1rem;
-	font-size: clamp(1.25rem, 1.6vw, 1.5rem);
-	line-height: 1.6;
-	letter-spacing: 0.04em;
-	color: $cs-linen;
-}
-
-.case-study .cs-body {
-	font-family: $cs-font-body;
-	font-size: 16px;
-	font-weight: 300;
-	line-height: 1.8;
-	color: $cs-linen;
-
-	&--sm {
-		font-size: 14px;
-	}
-}
-
-.case-study .cs-lead + .cs-body {
-	margin-top: 1rem;
-}
-
-.case-study .cs-h5 {
-	@include font-display-sans;
-	font-size: 20px;
-	font-weight: 400;
-	line-height: 1.6;
-	letter-spacing: 0.04em;
-	text-transform: none;
-	color: $cs-linen;
-}
-
-.case-study .cs-overline {
-	@include cs-overline;
-	color: $cs-ivory;
-
-	&__italic {
-		font-style: italic;
-	}
-
-	&--rule {
-		padding-bottom: 8px;
-		margin-bottom: 8px;
-		border-bottom: $cs-rule;
-		color: $cs-linen;
-	}
-}
-
 .cs-accent {
 	color: $accent-des-sys;
 
 	// Astro trims the space between the two spans.
-	+ .cs-overline__italic {
+	+ .overline__italic {
 		margin-left: 0.4em;
-	}
-}
-
-.cs-dot {
-	display: inline-block;
-	flex: none;
-	width: 16px;
-	height: 16px;
-	border-radius: 999px;
-
-	&--ux-ui {
-		background-color: $accent-ux-ui;
-	}
-
-	&--des-sys {
-		background-color: $accent-des-sys;
-	}
-
-	&--front-end {
-		background-color: $accent-front-end;
-	}
-
-	&--branding {
-		background-color: $accent-branding;
 	}
 }
 
@@ -191,7 +84,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	padding-bottom: clamp(3rem, 5.3vw, 5rem);
 }
 
-.case-study .cs-row {
+.cs-row {
 	--bs-gutter-x: 1.5rem;
 	--bs-gutter-y: 1.5rem;
 
@@ -221,9 +114,20 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 }
 
 // HERO
+// The glow band behind the top of the page. From xl it's out of flow, so the overview fills the first screen
+// (Figma 2021:12420). Its own height is the glow's, unchanged
+$cs-hero-height: max(100svh, 800px);
+
 .cs-hero {
 	position: relative;
 	height: clamp(18rem, 34.4vw, 32.5rem);
+
+	@include media-breakpoint-up(xl) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+	}
 
 	&::after {
 		content: '';
@@ -239,147 +143,6 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 		height: 100%;
 		object-fit: cover;
 		max-width: none;
-	}
-
-	&__bar {
-		position: absolute;
-		z-index: 2;
-		top: 16px;
-		left: 50%;
-		transform: translateX(-50%);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		// Same top as the homepage's .header (_global.scss, _mobile.scss), so the shared logo doesn't move
-		top: 32px;
-
-		@media (max-width: $mobile-max) {
-			top: 20px;
-		}
-
-		@media (max-width: $mobile-max) and (orientation: landscape) and (max-height: 560px) {
-			top: 14px;
-		}
-	}
-}
-
-.cs-back,
-.cs-actions {
-	flex: 1 1 0;
-	display: flex;
-	align-items: center;
-}
-
-// Fade in place round the shared logo on page transitions, rather than wiping up with the page (_global.scss)
-.cs-back {
-	view-transition-name: cs-back;
-}
-
-.cs-actions {
-	view-transition-name: cs-actions;
-}
-
-.cs-back {
-	@include font-sans;
-	gap: 8px;
-	font-size: 12px;
-	font-style: italic;
-	font-weight: 500;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: $cs-ivory;
-
-	&__icon {
-		font-style: normal;
-		font-size: 16px;
-	}
-
-	&__text {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-
-		@include media-breakpoint-down(md) {
-			@include visually-hidden;
-		}
-	}
-}
-
-// The homepage's #brand-mark on this page: same size and place (_global.scss, _mobile.scss), and the same
-// view-transition-name, so it holds still between pages while the rest changes (_global.scss, Page transitions)
-.cs-logo {
-	flex: none;
-	width: vw(160);
-	view-transition-name: site-logo;
-
-	@media (max-width: $mobile-max) {
-		width: 112px;
-	}
-
-	@media (max-width: $mobile-max) and (orientation: landscape) and (max-height: 560px) {
-		width: 88px;
-	}
-
-	img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-}
-
-.cs-actions {
-	justify-content: flex-end;
-	gap: 4px;
-}
-
-.cs-talk {
-	@include font-sans;
-	display: inline-flex;
-	align-items: center;
-	gap: 12px;
-	height: 32px;
-	padding: 0 16px 0 11px;
-	border: $cs-rule;
-	border-radius: 48px;
-	font-size: 10px;
-	font-style: italic;
-	font-weight: 1000;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
-	// color: $cs-ivory;
-	white-space: nowrap;
-
-	&__dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background-color: $accent-front-end;
-		box-shadow: 0 0 0 3px rgba($accent-front-end, 0.3);
-	}
-}
-
-.cs-icon-btn {
-	display: none;
-	place-items: center;
-	width: 32px;
-	height: 32px;
-	border: $cs-rule;
-	border-radius: 50%;
-	color: $cs-ivory;
-
-	@include media-breakpoint-up(md) {
-		display: grid;
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-	.cs-talk,
-	.cs-icon-btn {
-		transition: background-color 0.2s ease;
-
-		&:hover {
-			background-color: rgba($cs-ivory, 0.12);
-		}
 	}
 }
 
@@ -409,23 +172,53 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 		width: 55.4%;
 	}
 
+	// Centred in the first screen, 32 below its middle
 	@include media-breakpoint-up(xl) {
 		position: absolute;
 		left: 50%;
-		top: 9.26vw;
+		top: calc(#{$cs-hero-height} / 2 + 32px);
 		width: min(36.5vw, 552px);
 		margin: 0;
-		transform: translateX(-50%);
+		transform: translate(-50%, -50%);
 		pointer-events: none;
 	}
 }
 
 // OVERVIEW
+// Small screens: under the phones. From xl it fills the first screen, copy and table on its bottom edge, 40 up
 .cs-overview {
 	padding-top: 0;
 
 	@include media-breakpoint-up(xl) {
-		padding-top: clamp(3rem, 5.8vw, 5.5rem);
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		min-height: $cs-hero-height;
+		padding-bottom: 40px;
+
+		// Figma: 88 in from the page edges, copy and table 411 wide at either end
+		> .row {
+			--bs-gutter-x: 0;
+			justify-content: space-between;
+			width: 100vw;
+			margin-inline: calc(50% - 50vw);
+			padding-inline: vw(88);
+
+			> [class*="col-"] {
+				flex: 0 0 auto;
+				width: vw(411);
+				padding-inline: 0;
+			}
+		}
+	}
+
+	.title {
+		color: $cs-ivory;
+	}
+
+	.lead,
+	.body {
+		color: $linen;
 	}
 }
 
@@ -440,12 +233,16 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 		justify-content: space-between;
 		gap: 24px;
 		padding-top: 16px;
-		border-top: 0.8px solid $cs-graphite;
+		border-top: 0.8px solid $dark-grey;
+	}
+
+	&__row {
+		color: $cs-ivory;
 	}
 
 	&__value {
-		@include font-display-sans;
-		font-size: 14px;
+		@include font-body;
+		font-size: vw(14);
 		line-height: 1.8;
 		text-align: right;
 		text-wrap: balance;
@@ -459,16 +256,20 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	gap: 8px;
 }
 
+// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label
 .cs-skill {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
 	padding: 8px 12px 8px 8px;
-	border: 0.8px solid $cs-pebble;
+	border: 0.5px solid $graphite;
 	border-radius: 50px;
-	font-size: 14px;
+	background-color: $carbon;
+	@include font-body;
+	font-size: vw(14);
 	line-height: 1;
 	white-space: nowrap;
+	color: $pebble;
 }
 
 // SHOTS
@@ -478,12 +279,24 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	border-radius: $cs-radius;
 	background: linear-gradient(132deg, #4D5544 0%, #20261D 100%);
 
-	img {
+	// Taller than the frame by $cs-parallax and centred, so case-study.js has room to slide it.
+	// top % is of the figure's height. GSAP owns transform.
+	img,
+	video {
+		position: relative;
+		top: calc(#{$cs-parallax} / -2);
 		display: block;
 		width: 100%;
-		height: 100%;
+		height: calc(100% + #{$cs-parallax});
 		max-width: none;
 		object-fit: cover;
+		will-change: transform;
+	}
+
+	// Figma "Gradient / Dark Teal", the thumbnail gradient at the shots' own angle
+	&--dark-teal {
+		$stops: map-get($thumb-gradients, dark-teal);
+		background: linear-gradient(132deg, nth($stops, 1) 0%, nth($stops, 2) 100%);
 	}
 
 	&--wide {
@@ -639,7 +452,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	gap: 16px;
 	min-width: 0;
 
-	> .cs-overline {
+	> .overline {
 		@include media-breakpoint-up(md) {
 			padding-left: 40px;
 		}
@@ -674,7 +487,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 		width: 120px;
 		height: 36px;
 		border-radius: 64px;
-		font-size: 12px;
+		font-size: vw(12);
 		font-style: italic;
 		font-weight: 1000;
 		letter-spacing: 0.02em;
@@ -754,14 +567,14 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	}
 }
 
-.cs-decision .cs-h5 + .cs-body {
+.cs-decision .subhead + .body {
 	margin-top: 16px;
 }
 
 // PAGER
 .cs-pager {
 	padding-block: 64px;
-	background-color: $cs-linen;
+	background-color: $ivory;
 	color: $off-black;
 
 	&__list {
@@ -791,7 +604,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	&__dir {
 		@include font-display-serif;
 		margin-bottom: 8px;
-		font-size: 2rem;
+		font-size: vw(32);
 		line-height: 1.4;
 
 		.sans {
@@ -828,9 +641,9 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 
 	&__name {
 		@include font-display-serif;
-		font-size: 1.5rem;
+		font-size: vw(24);
 		line-height: 1.6;
-		color: $cs-graphite;
+		color: $dark-grey;
 	}
 
 	&__tags {
@@ -855,7 +668,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	--glow: 190, 60, 20;
 	--glow-base: #150510;
 
-	isolation: isolate; // keeps the glow layer's z-index: -1 behind the bar but inside the header
+	isolation: isolate; // keeps the glow layer's z-index: -1 inside the band
 	background-color: $off-black; // the page colour, which the glow reveals itself over
 
 	// Sunrise from the top edge, fading into the page colour at the bottom. On its own layer so it can fade in
@@ -898,7 +711,7 @@ $cs-font-body: 'ZT Nature Variable', 'NeoForma Sans', system-ui, sans-serif;
 	max-width: 48rem;
 	margin-inline: auto;
 
-	.cs-h5 + .cs-body {
+	.subhead + .body {
 		margin-top: 16px;
 	}
 }
@@ -924,9 +737,9 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 // down first (glow-in, above), the phones rise into it, then the overview copy follows. Same on a direct visit.
 @media (prefers-reduced-motion: no-preference) {
 	.case-study {
-		.cs-overview .cs-title,
-		.cs-overview .cs-lead,
-		.cs-overview .cs-body,
+		.cs-overview .title,
+		.cs-overview .lead,
+		.cs-overview .body,
 		.cs-overview .cs-facts__row {
 			animation: cs-rise 1.1s cubic-bezier(.16, 1, .3, 1) both;
 		}
@@ -948,9 +761,9 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 			--float-tilt: -.8deg;
 		}
 
-		.cs-overview .cs-title { animation-delay: .55s; }
-		.cs-overview .cs-lead { animation-delay: .62s; }
-		.cs-overview .cs-body { animation-delay: .69s; }
+		.cs-overview .title { animation-delay: .55s; }
+		.cs-overview .lead { animation-delay: .62s; }
+		.cs-overview .body { animation-delay: .69s; }
 
 		@for $i from 1 through 6 {
 			.cs-overview .cs-facts__row:nth-child(#{$i}) { animation-delay: #{.6 + $i * .06}s; }

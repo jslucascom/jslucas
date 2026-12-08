@@ -1,17 +1,30 @@
 ---
+// The one site header, on the homepage and the case studies (case-study-layout.astro): the fixed #brand-mark
+// (glass lens, light over .dark sections). Figma header (823:3795) is logo only; section links live in the dock
+// (dock.astro). The case studies add a back link on the left and "Let's connect" on the right.
 import SvgFilter from "./svg-filter.astro";
+import ConnectButton from "./connect-button.astro";
+
+export interface Props {
+	back?: string; // href for "Back to homepage", left
+	connect?: string; // the Email pill's href for "Let's connect", right
+}
+const { back, connect } = Astro.props;
 const base = import.meta.env.BASE_URL;
 ---
 
 <header class="header container-fluid">
 	<div class="row">
-		<div class="col">
-			<!-- <a class="cs-back" href={base}>
-				<span class="cs-back__icon" aria-hidden="true">
-					↙
-				</span>
-				<span class="cs-back__text">Back to homepage</span>
-			</a> -->
+		<div class="col header__start">
+			<!-- Figma header 1557:23192: a lime arrow and "Back", 6 apart, to the homepage's work -->
+			{back && (
+				<a class="header-link header-back" href={back} aria-label="Back to work" data-invert>
+					<svg class="header-back__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path d="M13 3.5L3 13.5M3 3.5V13.5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+					</svg>
+					<span>Back</span>
+				</a>
+			)}
 		</div>
 		<div class="col d-flex justify-content-center">
 			<a href={`${base}#intro`} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
@@ -28,12 +41,37 @@ const base = import.meta.env.BASE_URL;
 				<SvgFilter shape="cursor" />
 			</a>
 		</div>
-		<!-- Figma header (823:3795): logo only. Section links live in the dock (dock.astro). -->
-		<div class="col"></div>
+		<div class="col header__end">
+			{connect && (
+				<div class="header-actions" style="view-transition-name: header-actions">
+					<ConnectButton id="header-connect" emailHref={connect} invert />
+				</div>
+			)}
+		</div>
 	</div>
 </header>
 
 <script type="module" is:inline>
 	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";
 	initHeaderInvert();
+
+	// Back: "Back" and "Let's connect" fade out where they are, then we go. The logo stays put through the
+	// page transition (_global.scss), so the header empties around it rather than fading as a whole
+	const back = document.querySelector(".header-back");
+	const ctas = [back, document.querySelector(".header .header-actions")].filter(Boolean);
+	let fades = [];
+	back?.addEventListener("click", (e) => {
+		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		e.preventDefault();
+		if (fades.length) return; // already leaving
+		fades = ctas.map((el) => el.animate({ opacity: 0 }, { duration: 300, easing: "ease-in", fill: "forwards" }));
+		Promise.all(fades.map((a) => a.finished)).then(() => location.assign(back.href));
+	});
+	// Back again via the back-forward cache: put them back
+	addEventListener("pageshow", (e) => {
+		if (!e.persisted) return;
+		fades.forEach((a) => a.cancel());
+		fades = [];
+	});
 </script>

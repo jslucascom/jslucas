@@ -9,6 +9,14 @@ $accent-front-end: 	#B9BF04;
 // Portfolio skill colours (Figma "Jsl User Interface" / "Jsl Branding"). $accent-branding stays the site's teal accent
 $skill-user-interface:	#0BADBF;
 $skill-branding:	#6F7DFF;
+// One colour per skill, keyed as the portfolio's tags (section-portfolio.astro) and the case studies' skill pills
+$skill-colours: (
+	ux: $accent-ux-ui,
+	ui: $skill-user-interface,
+	ds: $accent-des-sys,
+	fe: $accent-front-end,
+	branding: $skill-branding,
+);
 
 $dark:				#1C1B25;
 $black: 			#000000;
@@ -25,6 +33,7 @@ $grey:				#BBBDB7;
 $linen:				#F4E9E0; // Figma "Jsl Linen"
 $screen:			$linen;
 $ivory:				#F2EBE3;
+$cs-ivory: #F7F4ED; // Figma "Jsl Ivory": the case studies' text, and the header's links
 $pebble:			#9C9796; // case-study pill borders
 
 $ivory-trans:	rgba(242, 235, 227, 0.1);
@@ -47,8 +56,9 @@ $thumb-gradients: (
 	pebble:    (#B4B2B1, #9E9994),
 	salmon:    (#C6605D, #782629),
 	plum:      (#BB88BF, #6A2F6F),
-	dark-teal: (#0E1F1F, #030909),
+	dark-teal: (#224848, #010505), // widened from Figma's #0E1F1F → #030909 (11–22 colour steps): ~35–65 steps, so it blends without banding or dither
 );
+
 
 $primary: $off-black-3; // Once we've changed the value, we'll also make it the primary brand color.
 

@@ -1,0 +1,143 @@
+// "Let's connect" (connect-button.astro, Figma 1983:12292): a pill that opens WhatsApp and Email pills below it.
+// The pills drop out from under the toggle one after the other, and fold back up in reverse on close.
+.connect {
+	position: relative;
+	display: flex; // not a line box: the inline pill sat on the text baseline, padding the wrapper below it and pushing it off-centre against its neighbours
+	flex: 0 0 auto;
+
+	&__pill {
+		@include font-sans;
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 10px 0 16px;
+		border: 1px solid $dark-grey;
+		border-radius: 48px;
+		background: none;
+		cursor: pointer;
+		white-space: nowrap;
+		font-size: max(11px, #{vw(12)});
+		font-weight: 1000;
+		font-style: italic;
+		line-height: 1;
+		letter-spacing: .02em;
+		text-transform: uppercase;
+		color: $linen; // Figma "Jsl Linen"
+		text-decoration: none;
+		transition: opacity .2s;
+
+		&:hover,
+		&:focus-visible {
+			color: $linen;
+			opacity: .7;
+		}
+	}
+
+	&__icon {
+		flex: 0 0 auto;
+		color: $accent-front-end;
+	}
+
+	// Toggle icon: bubble when closed, X when open, crossfading with a quarter turn
+	> .connect__pill {
+		.connect__icon {
+			transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+		}
+
+		.connect__icon--close {
+			position: absolute;
+			right: 10px;
+			opacity: 0;
+			transform: rotate(-90deg) scale(.6);
+		}
+	}
+
+	&.is-open > .connect__pill {
+		.connect__icon--bubble {
+			opacity: 0;
+			transform: rotate(90deg) scale(.6);
+		}
+
+		.connect__icon--close {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	&__menu {
+		position: absolute;
+		top: calc(100% + 12px);
+		right: 0;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		pointer-events: none;
+
+		// Flex rows, so each is exactly the pill's 32px whatever line-height the page around it sets
+		// (the hero's 48px pushed them 59 apart instead of 44)
+		li {
+			display: flex;
+			opacity: 0;
+			transform: translateY(calc(-100% - 12px)) scale(.9);
+			transform-origin: right center;
+			transition: opacity .2s ease, transform .3s cubic-bezier(.4, 0, .2, 1);
+		}
+
+		// Closing: last pill goes first
+		li:nth-child(1) { transition-delay: .05s; }
+		li:nth-child(2) { transform: translateY(calc(-200% - 24px)) scale(.9); transition-delay: 0s; }
+	}
+
+	&.is-open &__menu {
+		pointer-events: auto;
+
+		li {
+			opacity: 1;
+			transform: none;
+			transition: opacity .25s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1);
+		}
+
+		// Opening: first pill leads
+		li:nth-child(1) { transition-delay: 0s; }
+		li:nth-child(2) { transition-delay: .07s; }
+	}
+
+	// Phones: Figma 1983:10877, 12 either side
+	> .connect__pill {
+		@media (max-width: $mobile-max) {
+			padding: 0 12px;
+
+			.connect__icon--close {
+				right: 12px;
+			}
+		}
+	}
+
+	// The fixed header's phone row has ~100px beside the centred 134px logo, too narrow for the full pill
+	// (146 at 375 wide): there it's just the bubble, 10 either side (Figma header 2021:10949). Agreed with Jason, 2026-12-08
+	@media (max-width: $mobile-max) {
+		.header & > .connect__pill {
+			padding: 0 10px;
+
+			.connect__label {
+				@include visually-hidden;
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__menu li,
+		&.is-open &__menu li,
+		> .connect__pill .connect__icon {
+			transform: none !important;
+			transition: opacity .15s ease !important;
+		}
+	}
+}

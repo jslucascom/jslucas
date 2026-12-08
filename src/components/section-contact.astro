@@ -14,16 +14,40 @@ import { existsSync } from "node:fs";
 const CV_FILE = "Jason-Lucas-CV.pdf";
 const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
 const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${import.meta.env.BASE_URL}cv/${CV_FILE}` : OLD_CV_URL;
+
+// The skill hill: pills that drop behind the form (skill-hill.js). Category keys colour the dots (_section.scss).
+const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
+	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"],
+	["Conversion Optimisation", "ux"], ["Interaction Design", "ux"], ["Stakeholder Management", "ux"],
+	["Figma", "ui"], ["Visual Design", "ui"], ["Typography", "ui"], ["Prototyping", "ui"], ["Motion Design", "ui"],
+	["Micro-interactions", "ui"], ["Responsive Design", "ui"], ["Adobe Creative Cloud", "ui"], ["Iconography", "ui"],
+	["Grid Systems", "ui"], ["Data Visualisation", "ui"], ["Theming", "ui"],
+	["Design Tokens", "ds"], ["Atomic Design", "ds"], ["Figma Variables", "ds"], ["Multi-brand Systems", "ds"],
+	["Component Libraries", "ds"], ["WCAG Accessibility", "ds"], ["Design Governance", "ds"],
+	["Design Documentation", "ds"], ["Figma Code Connect", "ds"],
+	["Semantic HTML", "fe"], ["CSS", "fe"], ["SCSS", "fe"], ["JavaScript", "fe"], ["GSAP", "fe"], ["Three.js", "fe"],
+	["Matter.js", "fe"], ["WordPress", "fe"], ["Bootstrap", "fe"], ["Git", "fe"], ["Creative Coding", "fe"],
+	["AI-assisted Development", "fe"], ["Astro", "fe"], ["TypeScript", "fe"], ["Webflow", "fe"], ["Core Web Vitals", "fe"],
+	["Brand Identity", "branding"], ["Logo Design", "branding"], ["Brand Guidelines", "branding"],
+	["Campaign Design", "branding"], ["Art Direction", "branding"],
+];
 ---
 
 <section class={CustomClass} id="contact" data-section="contact">
-	<!-- Figma #values (644:2030): a 1320×600 box holding the form (Figma's hairline was only illustrative) -->
+	<!-- Decorative: the same skills are in the portfolio and case studies, so screen readers skip the pile -->
+	<div class="skill-hill" data-skill-hill aria-hidden="true">
+		{hillSkills.map(([name, category]) => <span class="skill-hill__pill" data-category={category}>{name}</span>)}
+	</div>
+
+	<!-- Figma contact-section (2027:21820): a 692-wide column, 88 above it, 200 below for the pile -->
 	<div class="contact-box">
 		<div class="contact">
-			<h2 class="h2 mb-0">Let’s <i>talk</i>.</h2>
-			<p class="p contact__intro">
+			<div class="contact__head">
+				<h2 class="contact__title"><span class="serif">Hi</span>, I’m Ja<span class="serif">son</span>.</h2>
+				<p class="contact__intro">
 				You can <a href={cvUrl} target="_blank" class="link">download my CV</a>, or connect via <a href="https://www.linkedin.com/in/lucasjason/" target="_blank" class="link">LinkedIn</a>, or you can message me directly:
-			</p>
+				</p>
+			</div>
 
 			<form
 				class="contact-form"
@@ -59,6 +83,16 @@ const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url))
 		</div>
 	</div>
 </section>
+
+<script type="module" is:inline>
+	import { initSkillHill } from "/jslucas/js/modules/skill-hill.js";
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initSkillHill);
+	} else {
+		initSkillHill();
+	}
+</script>
 
 <script type="module" is:inline>
 	// Posts in the background so visitors stay on the page instead of landing on Formspree's thank-you page.

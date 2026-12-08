@@ -1,0 +1,54 @@
+// The site header's side controls, wherever they sit: the fixed header (navbar.astro: the case studies' back link
+// and "Let's connect") and the homepage hero's own row (section-hero.astro: "View my work" and "Let's connect").
+// One set of classes, so the buttons sit the same distance apart everywhere.
+
+.header-back,
+.header-actions {
+	display: flex;
+	align-items: center;
+}
+
+// Text links in the header row (Figma "Nav" style): "View my work", "Back to homepage"
+.header-link {
+	@include font-sans;
+	font-size: max(11px, #{vw(12)});
+	font-weight: 1000;
+	font-style: italic;
+	line-height: 1;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: $linen; // Figma "Jsl Linen"
+	text-decoration: none;
+	transition: opacity .2s;
+
+	&:hover,
+	&:focus-visible {
+		color: $linen;
+		opacity: .7;
+	}
+}
+
+// The back link fades in place round the shared logo on page transitions, rather than wiping up with the page
+// (_global.scss). The actions' name is set by navbar.astro, as the hero has its own .header-actions
+.header-back {
+	view-transition-name: header-back;
+	gap: 6px;
+
+	&__arrow {
+		flex: none;
+		color: $accent-front-end;
+	}
+}
+
+// Figma 1862:8998: 24 between "View my work" and "Let's connect"; 12 on phones (1983:10877)
+.header-actions {
+	justify-content: flex-end;
+	gap: 24px;
+
+	@media (max-width: $mobile-max) {
+		gap: 12px;
+	}
+}
+
+

@@ -1,67 +1,37 @@
 ---
 import JSLaptop3D from "./js-laptop-3d.astro";
+import ConnectButton from "./connect-button.astro";
 
 export interface Props {
 	customClass?: string;
 }
 const { customClass = "section section-hero sticky-container" } = Astro.props;
 
-// "Let's connect" menu links
-const email = "jason@jslucas.com";
-const whatsappUrl = "https://wa.me/"; // TODO: add the number, digits only with country code, e.g. https://wa.me/447700900000
 ---
 
 <section class={`${customClass}`} id="hero">
 	<div class="sticky-inner hero">
 		<div class="hero__top">
 			<img class="hero__logo" src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="Jslucas" width="64" height="64" />
-			<nav class="hero__nav" id="hero-nav" aria-label="Primary">
-				<a class="hero__nav-link" href="#portfolio">View my work</a>
-				<!-- Contact button (Figma 1983:12291 closed, 1983:12293 open) -->
-				<div class="hero__connect" data-connect>
-					<button class="hero__connect-pill" type="button" aria-expanded="false" aria-controls="hero-connect-menu" data-connect-toggle>
-						Let’s connect
-						<svg class="hero__connect-icon hero__connect-icon--bubble" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-							<path d="M1.5 1.5h13v10H6l-3.5 3v-3h-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
-							<path d="M4.5 5h7M4.5 8h5" stroke="currentColor" stroke-width="1.5" />
-						</svg>
-						<svg class="hero__connect-icon hero__connect-icon--close" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-							<path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="currentColor" stroke-width="1.5" />
-						</svg>
-					</button>
-					<ul class="hero__connect-menu" id="hero-connect-menu" hidden>
-						<li>
-							<a class="hero__connect-pill" href={whatsappUrl} target="_blank" rel="noopener">
-								WhatsApp
-								<svg class="hero__connect-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-									<path d="M8 1.25a6.75 6.75 0 0 0-5.8 10.2l-.95 3.3 3.4-.9A6.75 6.75 0 1 0 8 1.25z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-									<path d="M5.6 4.9c.2-.3.6-.3.8 0l.7 1.4c.1.2 0 .4-.1.6l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.1.4-.2.6-.1l1.4.7c.3.2.3.6 0 .8-.5.5-1.2.8-1.9.6-2-.6-3.6-2.2-4.2-4.2-.2-.7.1-1.4.4-2.1z" fill="currentColor" />
-								</svg>
-							</a>
-						</li>
-						<li>
-							<a class="hero__connect-pill" href={`mailto:${email}`}>
-								Email
-								<svg class="hero__connect-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-									<circle cx="8" cy="8" r="2.75" stroke="currentColor" stroke-width="1.4" />
-									<path d="M10.75 5.25v3.6c0 1 .7 1.65 1.6 1.65s1.6-.7 1.6-2.25A6.2 6.2 0 1 0 11 13.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
-								</svg>
-							</a>
-						</li>
-					</ul>
-				</div>
+			<nav class="hero__nav header-actions" id="hero-nav" aria-label="Primary">
+				<a class="header-link" href="#portfolio">View my work</a>
+				<ConnectButton id="hero-connect" />
 			</nav>
 		</div>
 
-		<h1 class="hero__heading">
+		<!-- Figma 1862:8998 (desktop), 1983:10877 (phones): each word mixes NeoForma Sans (hero__s) and Serif (hero__f).
+		     Phones split two words differently ("in|trigued", "In|vested?"): hero__swap flips a piece to the other face
+		     there, and hero__lower lowercases it. hero__br breaks the phone layout after "your". The {" "} spaces only
+		     show on phones (desktop lines are flex) -->
+		<h1 class="hero__heading" aria-label="Ready to take your users from Intrigued to Invested?">
 			<span class="hero__line hero__line--top">
-				<span>Ready to take</span>
-				<span>your users from</span>
-			</span>
+				<span><span class="hero__s">Rea</span><span class="hero__f">dy  to</span><span class="hero__s">  take</span></span>{" "}
+				<span><span class="hero__f">your<br class="hero__br" />  us</span><span class="hero__s">ers  from</span></span>
+			</span>{" "}
 			<span class="hero__line hero__line--bottom">
-				<span class="hero__big">Intrigued</span>
-				<span class="hero__to">to</span>
-				<span class="hero__big">Invested?</span>
+				<span class="hero__big"><span class="hero__s hero__lower">In</span><span class="hero__s hero__swap">tri</span><span class="hero__f">gued</span></span>{" "}
+				<span class="hero__to">to</span>{" "}
+				<span class="hero__big hero__big--italic"><span class="hero__f hero__swap">In</span><span class="hero__f">ve</span><span class="hero__s hero__swap">sted</span><span class="hero__f">?</span></span>
 			</span>
 		</h1>
 
@@ -77,22 +47,3 @@ const whatsappUrl = "https://wa.me/"; // TODO: add the number, digits only with 
 		</a>
 	</div>
 </section>
-
-<script>
-	// "Let's connect": toggles the WhatsApp / Email pills. Closes on outside click, Escape or picking a link.
-	document.querySelectorAll<HTMLElement>("[data-connect]").forEach((root) => {
-		const toggle = root.querySelector<HTMLButtonElement>("[data-connect-toggle]")!;
-		const menu = root.querySelector<HTMLElement>(".hero__connect-menu")!;
-		const set = (open: boolean) => {
-			toggle.setAttribute("aria-expanded", String(open));
-			menu.hidden = !open;
-			root.classList.toggle("is-open", open);
-		};
-		toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
-		menu.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) set(false); });
-		document.addEventListener("click", (e) => { if (!root.contains(e.target as Node)) set(false); });
-		document.addEventListener("keydown", (e) => {
-			if (e.key === "Escape" && root.classList.contains("is-open")) { set(false); toggle.focus(); }
-		});
-	});
-</script>

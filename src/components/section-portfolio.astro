@@ -20,7 +20,7 @@ const cards: {
 }[] = [
 	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-card.webp", bg: "green", tags: ["ux", "ui", "ds", "fe"], place: { w: 864, h: 576, dx: -32.39, cy: 298.16, rot: 10 } },
 	{ title: "Primark", href: "#", img: "primark/primark-card.webp", bg: "blue", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 27.84, cy: 292.8 } },
-	{ title: "Global Appliance Group", href: "/jslucas/work/learn-win/", img: "global-appliance-group/global-appliance-group-card.webp", bg: "salmon", tags: ["ux", "ui", "ds", "branding"], place: { w: 610.05, h: 588, dx: -139.33, cy: 316.68 } },
+	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon", tags: ["ux", "ui", "ds", "branding"], place: { w: 780.8, h: 588, dx: -44, cy: 316.68 } },
 	{ title: "86Talent", href: "#", img: "86talent/86talent-card.webp", bg: "yellow", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0, cy: 303.36, rot: -4 } },
 	{ title: "Pfizer", href: "#", img: "pfizer/pfizer-card.webp", bg: "plum", tags: ["ux", "ui", "ds", "branding"], place: { w: 956.16, h: 637.44, dx: -60.48, cy: 334.08 } },
 	{ title: "Comma & Thread", href: "#", img: "comma-thread/comma-thread-card.webp", bg: "sandstone", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0.24, cy: 288 } },
@@ -91,7 +91,7 @@ const S = 436.8 / 537.6;
 							<h4 class="gallery-card__title">{card.title}</h4>
 							<ul class="gallery-card__tags">
 								{card.tags.map((tag) => (
-									<li class={`tag-${tag}`}><span class="visually-hidden">{tagNames[tag]}</span></li>
+									<li class={`skill-dot skill-dot--${tag}`}><span class="visually-hidden">{tagNames[tag]}</span></li>
 								))}
 							</ul>
 						</div>

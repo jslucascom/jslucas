@@ -3,7 +3,7 @@
  * hero reveal (which also drives the 3D laptop's spin via setLaptopSpinProgress) and the anchor scroll.
  */
 
-import { setLaptopSpinProgress, setLaptopZoomProgress, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
+import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
 import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/jslucas/js/modules/split-text.js";
 import { initMagneticButtons } from "/jslucas/js/modules/magnetic-button.js";
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
@@ -14,6 +14,12 @@ import { initPageExit } from "/jslucas/js/modules/page-exit.js";
 // Lenis eases the real window scroll, so CSS sticky stages still hold. Driven off GSAP's ticker.
 // Lerp-based rather than the CodePen's 1.5s expo-out duration, which felt sluggish.
 let lenis = null;
+
+// Phones and tablets (_mobile.scss's $mobile-max), and the rest. gsap.matchMedia reverts what each sets up
+// when the width crosses over, so a resize swaps one behaviour for the other cleanly.
+const PHONE = "(max-width: 1023.98px)";
+const DESKTOP = "(min-width: 1024px)";
+const isPhone = () => window.matchMedia(PHONE).matches;
 
 function initSmoothScroll() {
 	if (typeof Lenis === "undefined") return;
@@ -98,24 +104,34 @@ function initTextRevealStage(stage) {
 	}));
 }
 
-// Unpinned [data-text-reveal] (#values): the same back-to-back paragraph scrub, starting exactly where the dock's link
-// lands (its section's top at the viewport's top), so the copy is fully hidden on arrival and scrubs in from there over
-// REVEAL_SPAN_VH: all in just as the value cards rise (VALUE_RISE_AT_VH).
+// Unpinned [data-text-reveal] (#values): the same back-to-back paragraph scrub, starting REVEAL_LEAD_VH before the
+// dock's link lands (its section's top at the viewport's top), so the copy is already filling in on arrival, and
+// scrubbing in over REVEAL_SPAN_VH. Phones skip it: the copy is just there.
 const REVEAL_SPAN_VH = 50;
+const REVEAL_LEAD_VH = 25;
 
-function initTextRevealInline(block) {
+function initTextRevealInline(block, splitReady) {
 	const texts = [...block.querySelectorAll("[chars-scroll-reveal]")];
 	if (!texts.length) return;
 	const section = block.closest("section") || block;
-	ScrollTrigger.create({
-		trigger: block,
-		start: () => sectionDestY(section), // scroll positions: where the dock lands for this section...
-		end: () => sectionDestY(section) + window.innerHeight * REVEAL_SPAN_VH / 100, // ...and REVEAL_SPAN_VH on
-		invalidateOnRefresh: true,
-		onUpdate: (self) => {
-			const progress = self.progress * texts.length;
-			texts.forEach((el, i) => getSplitTween(el)?.progress(gsap.utils.clamp(0, 1, progress - i)));
-		}
+	const setAll = (p) => texts.forEach((el) => getSplitTween(el)?.progress(p));
+	const mm = gsap.matchMedia();
+	mm.add(PHONE, () => {
+		splitReady.then(() => isPhone() && setAll(1));
+		return () => setAll(0);
+	});
+	mm.add(DESKTOP, () => {
+		const start = () => sectionDestY(section) - window.innerHeight * REVEAL_LEAD_VH / 100; // scroll positions
+		ScrollTrigger.create({
+			trigger: block,
+			start,
+			end: () => start() + window.innerHeight * REVEAL_SPAN_VH / 100,
+			invalidateOnRefresh: true,
+			onUpdate: (self) => {
+				const progress = self.progress * texts.length;
+				texts.forEach((el, i) => getSplitTween(el)?.progress(gsap.utils.clamp(0, 1, progress - i)));
+			}
+		});
 	});
 }
 
@@ -128,6 +144,12 @@ function initValueCards() {
 	const section = document.querySelector("#values");
 	const cards = gsap.utils.toArray("#values .value-card__active");
 	if (!section || !cards.length) return;
+	// Phones: the filled cards sit in the flow (_mobile.scss), in place from the start, no rise
+	const mm = gsap.matchMedia();
+	mm.add(DESKTOP, () => initValueCardRise(section, cards));
+}
+
+function initValueCardRise(section, cards) {
 	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	// Always fully opaque: they wait a whole viewport below, out of sight (#values clips them), and rise into place
 	const parked = () => (reduced ? 0 : window.innerHeight);
@@ -143,20 +165,25 @@ function initValueCards() {
 
 // #intro after the hero lands: #screen stays stuck while .intro-scroll rides up over the next 50vh of
 // page scroll, until the title and the tagline (#usp) under it sit centred together above the dock.
-// #usp reveals its lines-skew-up splits and skill cards once it's USP_REVEAL_AT of the way up, and
-// reverses below that.
+// #usp reveals its lines-skew-up splits and skill cards as the hero hands over, along with the underline under
+// "Who Codes!" (initIntroAccents), and reverses if the visitor scrolls back into the zoom.
 const INTRO_SCROLL_VH = 50;
-const USP_REVEAL_AT = 0.4;
+const USP_REVEAL_DELAY = 0.45; // seconds after the hand-off: as the underline starts its wipe
 const INTRO_DOCK_CLEAR = 72; // the dock: 40 tall, 32 off the bottom
 const INTRO_TOP_CLEAR = 24;
 
 // How far .intro-scroll travels: enough to centre title + tagline in the space above the dock, or, if
 // they don't fit, to bring the tagline's foot to the dock. Measured against the scroller, so its
 // current transform doesn't matter.
+// Phones: no centring. The tagline's foot comes to INTRO_PHONE_FOOT above the bottom, so #portfolio follows it up
+// with no empty band between (the dock floats over both).
+const INTRO_PHONE_FOOT = 32;
+
 function introShift(scroller, title, usp) {
 	const origin = scroller.getBoundingClientRect().top;
 	const top = title.getBoundingClientRect().top - origin;
 	const bottom = usp.getBoundingClientRect().bottom - origin;
+	if (isPhone()) return Math.max(0, bottom - (window.innerHeight - INTRO_PHONE_FOOT));
 	const room = window.innerHeight - INTRO_DOCK_CLEAR - INTRO_TOP_CLEAR;
 	const shift = bottom - top <= room ? (top + bottom) / 2 - (INTRO_TOP_CLEAR + room / 2) : bottom - (window.innerHeight - INTRO_DOCK_CLEAR);
 	return Math.max(0, shift);
@@ -172,22 +199,24 @@ function initUspReveal(splitReady) {
 
 	// The split tweens only exist once splitting (which waits on fonts) is done, so a change before
 	// then is applied as soon as they're ready, using whatever the state is by that point.
-	let shown = false;
+	let shown = false, pending = null;
 	const apply = (show) => {
 		if (show === shown) return;
 		shown = show;
-		splitReady.then(() => {
+		pending?.kill();
+		pending = gsap.delayedCall(show ? USP_REVEAL_DELAY : 0, () => splitReady.then(() => {
 			if (shown !== show) return;
 			usp.classList.toggle("is-revealed", show);
 			if (show) splits.forEach((el) => revealSplitText(el));
 			else splits.forEach(hideSplitText);
-		});
+		}));
 	};
+	onHeroActiveChange(apply);
+	if (heroActive) apply(true); // landed already handed over
 
 	let shift = 0;
 	const update = (self) => {
 		setY(-self.progress * shift);
-		apply(heroActive && self.progress >= USP_REVEAL_AT);
 	};
 	ScrollTrigger.create({
 		start: () => {
@@ -239,7 +268,9 @@ function initInstantReveal() {
 // tag-button click resets the view to the top of #portfolio. Reuses the same helpers as the dock links.
 export function scrollToPortfolio() {
 	const portfolio = document.querySelector("#portfolio");
-	if (portfolio) smoothScrollTo(sectionDestY(portfolio));
+	if (!portfolio) return;
+	smoothScrollTo(sectionDestY(portfolio));
+	portfolio.querySelector(".horizontal-scroll__track")?.scrollTo({ left: 0 }); // phones scroll the track itself
 }
 
 function initHorizontalScrollStage(stage) {
@@ -252,6 +283,17 @@ function initHorizontalScrollStage(stage) {
 		const style = getComputedStyle(row);
 		return track.scrollWidth - row.clientWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
 	};
+	// Phones: no scroll-driven stage. The track is its own sideways scroller, swiped or dragged natively
+	// (_mobile.scss), and the page scrolls straight past
+	const mm = gsap.matchMedia();
+	mm.add(DESKTOP, () => {
+		initHorizontalScrub(stage, track, scrollDistance);
+		return () => stage.style.removeProperty("--scroll-distance");
+	});
+	initSidewaysScroll(stage, track, scrollDistance);
+}
+
+function initHorizontalScrub(stage, track, scrollDistance) {
 	// Overhang written to the stage so CSS sizes it to match. Re-measured before every refresh
 	const sizeStage = () => stage.style.setProperty("--scroll-distance", scrollDistance() + "px");
 	sizeStage();
@@ -277,9 +319,65 @@ function initHorizontalScrollStage(stage) {
 	});
 }
 
+// The stage also follows sideways gestures (trackpad swipe, horizontal wheel, a swipe across the cards on touch), not
+// only vertical scroll. While the stage is held, a mostly-horizontal delta becomes the same distance of page scroll,
+// which the scrub turns back into sideways movement: 1px across moves the cards 1px. Clamped to the stage, so a
+// sideways swipe never carries on into the next section (and the trackpad's back-swipe doesn't fire mid-gallery).
+function initSidewaysScroll(stage, track, scrollDistance) {
+	const range = () => {
+		const start = stage.getBoundingClientRect().top + window.scrollY;
+		return [start, start + scrollDistance()];
+	};
+	const held = (y) => {
+		if (isPhone()) return false; // the track scrolls natively there
+		const [start, end] = range();
+		return y >= start - 1 && y <= end + 1;
+	};
+	const scrollTo = (y, immediate) => {
+		const [start, end] = range();
+		const to = gsap.utils.clamp(start, end, y);
+		if (lenis) lenis.scrollTo(to, { immediate });
+		else window.scrollTo(0, to);
+	};
+
+	stage.addEventListener("wheel", (e) => {
+		if (e.target.closest?.(".skills__pills") || lenis?.isStopped) return; // the pills row scrolls itself on phones
+		const dx = e.deltaX * (e.deltaMode === 1 ? 16 : 1);
+		if (Math.abs(dx) <= Math.abs(e.deltaY)) return;
+		if (!held(window.scrollY)) return;
+		e.preventDefault();
+		e.stopPropagation(); // Lenis would also apply the small vertical part of the same gesture
+		scrollTo(window.scrollY + dx, true); // 1:1, no easing: a trackpad swipe already carries its own momentum
+	}, { passive: false });
+
+	// Touch: only across the cards (touch-action: pan-y in _section.scss leaves sideways swipes to us). The first few px
+	// decide the axis, so a vertical swipe stays a normal native scroll.
+	let lastX = null, lastY = null, axis = null;
+	track.addEventListener("touchstart", (e) => {
+		lastX = e.touches[0].clientX;
+		lastY = e.touches[0].clientY;
+		axis = null;
+	}, { passive: true });
+	track.addEventListener("touchmove", (e) => {
+		if (lastX === null || e.touches.length > 1) return;
+		const { clientX, clientY } = e.touches[0];
+		const dx = lastX - clientX, dy = lastY - clientY;
+		if (!axis) {
+			if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+			axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+		}
+		if (axis !== "x" || !held(window.scrollY)) return;
+		e.preventDefault();
+		lastX = clientX;
+		lastY = clientY;
+		scrollTo(window.scrollY + dx, true);
+	}, { passive: false });
+	track.addEventListener("touchend", () => { lastX = null; }, { passive: true });
+}
+
 function initScrollStages(splitReady) {
 	document.querySelectorAll(".sticky-container[data-text-reveal]").forEach(initTextRevealStage);
-	document.querySelectorAll("[data-text-reveal]:not(.sticky-container)").forEach(initTextRevealInline);
+	document.querySelectorAll("[data-text-reveal]:not(.sticky-container)").forEach((block) => initTextRevealInline(block, splitReady));
 	document.querySelectorAll(".sticky-container[data-horizontal-scroll]").forEach(initHorizontalScrollStage);
 	initValueCards();
 	initUspReveal(splitReady);
@@ -301,26 +399,24 @@ function initDock() {
 
 	maskRevealOnHeroActive(dock);
 
-	// Unstuck once #main's bottom (the end of #contact) meets the viewport's bottom, and from there on to
-	// the end of the page, so it parks inside #contact and never rides over the footer. Decided from the
-	// scroll position, not isActive: at the very bottom (end: "max") a trigger reports itself inactive.
-	// #dock sits outside #main, so its .unstuck top is written by hand from self.start (document pixels).
+	// Unstuck once #main's bottom (the end of #contact) rises to where the fixed dock's own foot would be: it then
+	// parks there, in document px, and scrolls away with #contact, never riding over the footer. Measured live on
+	// every scroll, not from a trigger's start: on phones the viewport's height changes as the browser's toolbars
+	// show and hide, and ScrollTrigger doesn't refresh for that, so a start worked out earlier parked it off by
+	// the toolbar's height (over the form) and unparked it late or not at all.
 	const gap = () => parseFloat(getComputedStyle(dock).bottom) || 0; // read while fixed: .unstuck sets bottom: auto
 	let parkGap = gap();
-	const park = (self) => {
+	const park = () => {
+		if (!main) return;
 		if (!dock.classList.contains("unstuck")) parkGap = gap();
-		dock.style.setProperty("--dock-unstuck-top", (self.start + window.innerHeight - parkGap - dock.offsetHeight) + "px");
-		dock.classList.toggle("unstuck", self.scroll() >= self.start);
+		const mainBottom = documentTop(main) + main.offsetHeight;
+		dock.style.setProperty("--dock-unstuck-top", (mainBottom - parkGap - dock.offsetHeight) + "px");
+		dock.classList.toggle("unstuck", window.scrollY + window.innerHeight >= mainBottom);
 	};
-	ScrollTrigger.create({
-		trigger: main || document.body,
-		start: "bottom bottom",
-		end: "max",
-		invalidateOnRefresh: true,
-		onUpdate: park,
-		onRefresh: park,
-		onToggle: park
-	});
+	window.addEventListener("scroll", park, { passive: true });
+	window.addEventListener("resize", park);
+	ScrollTrigger.addEventListener("refresh", park);
+	park();
 
 	const setActive = (link) => links.forEach((l) => l.classList.toggle("is-active", l === link));
 
@@ -378,24 +474,20 @@ function initDock() {
 }
 
 // ─── Intro title accents ────────────────────────────────────────────────
-// The "Hire a" badge pops in and the underline wipes in under "Who Codes!" once the laptop zoom has
-// finished (body.hero-active), and both tuck away again if the visitor scrolls back into the zoom.
+// The underline wipes in under "Who Codes!" once the laptop zoom has finished (body.hero-active), and tucks
+// away again if the visitor scrolls back into the zoom. The "Hire a" badge is simply there throughout.
 function initIntroAccents() {
-	const badge = document.querySelector(".intro-title__badge");
 	const underline = document.querySelector(".intro-title__underline");
-	if (!badge && !underline) return;
+	if (!underline) return;
 
 	const UNDERLINE_HIDDEN = "inset(0% 100% 0% 0%)";
 	const UNDERLINE_SHOWN = "inset(0% 0% 0% 0%)";
-	if (badge) gsap.set(badge, { autoAlpha: 0, scale: 0.6, rotation: -14, transformOrigin: "50% 50%" });
 	if (underline) gsap.set(underline, { clipPath: UNDERLINE_HIDDEN });
 
 	onHeroActiveChange((active) => {
 		if (active) {
-			if (badge) gsap.to(badge, { autoAlpha: 1, scale: 1, rotation: -4, duration: 0.7, delay: 0.1, ease: "back.out(1.8)", overwrite: true });
 			if (underline) gsap.to(underline, { clipPath: UNDERLINE_SHOWN, duration: 0.8, delay: 0.45, ease: "power2.out", overwrite: true });
 		} else {
-			if (badge) gsap.to(badge, { autoAlpha: 0, scale: 0.6, rotation: -14, duration: 0.3, ease: "power2.in", overwrite: true });
 			if (underline) gsap.to(underline, { clipPath: UNDERLINE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
 		}
 	});
@@ -414,6 +506,8 @@ const VALUES_PARALLAX = {
 function initValuesParallax() {
 	const logo = document.querySelector(".values-logo");
 	if (!logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	// Phones: the mark is an inline block above the copy (_mobile.scss), not a backdrop, so it stays put
+	if (window.matchMedia("(max-width: 1023.98px)").matches) return;
 	const { from, to, start, end, scrub } = VALUES_PARALLAX;
 	gsap.fromTo(logo, { yPercent: from }, {
 		yPercent: to, ease: "none",
@@ -422,24 +516,29 @@ function initValuesParallax() {
 }
 
 // ─── Footer parallax ────────────────────────────────────────────────────
-// As the footer scrolls up into view, its metal mark rises into place (no blur, no scale) and the footer fades
-// up to full, both landing as the page reaches its end.
+// The footer sits pinned under #main (_footer.scss), so it's revealed by #main's bottom edge lifting off it. Over
+// that reveal its metal mark and the text under it rise into place, the mark further (no blur, no scale), and
+// the footer fades up from 10% to full, all landing as the page reaches its end. Keyed off #main: the pinned footer's own position never moves.
 const FOOTER_PARALLAX = {
-	from: 10, // logo's offset as the footer first appears, as % of the logo's own height (+ is down). Lands at 0
-	fadeFrom: 0.4, // footer's opacity as it first appears. Lands at 1
-	start: "top bottom", // footer's top meets the viewport's bottom
-	end: "bottom bottom", // footer's bottom meets the viewport's bottom (the end of the page)
+	from: 25, // logo's offset as the reveal starts, as % of the logo's own height (+ is down). Lands at 0
+	textFrom: 10, // the © line and links': the logo's old 10%, so they rise the same distance it used to
+	fadeFrom: 0.1, // footer's opacity as the reveal starts. Lands at 1
+	start: "bottom bottom", // #main's bottom leaves the viewport's bottom: the footer starts to show
+	end: "max", // the end of the page: the footer fully uncovered
 	scrub: 0.6 // seconds to catch up with the scroll, as above
 };
 
 function initFooterParallax() {
+	const main = document.querySelector("#main");
 	const footer = document.querySelector("#footer");
 	const logo = footer?.querySelector(".site-footer__logo");
-	if (!logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	if (!main || !logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-	const { from, fadeFrom, start, end, scrub } = FOOTER_PARALLAX;
-	const scrollTrigger = { trigger: footer, start, end, scrub, invalidateOnRefresh: true };
+	const { from, textFrom, fadeFrom, start, end, scrub } = FOOTER_PARALLAX;
+	const scrollTrigger = { trigger: main, start, end, scrub, invalidateOnRefresh: true };
 	gsap.fromTo(logo, { yPercent: from }, { yPercent: 0, ease: "none", scrollTrigger });
+	const text = footer.querySelector(".site-footer__bottom");
+	if (text) gsap.fromTo(text, { y: () => logo.offsetHeight * textFrom / 100 }, { y: 0, ease: "none", scrollTrigger: { ...scrollTrigger } });
 	gsap.fromTo(footer, { opacity: fadeFrom }, { opacity: 1, ease: "none", scrollTrigger: { ...scrollTrigger } });
 }
 
@@ -449,15 +548,77 @@ const SPIN_END = 0.5; // spin owns the first half of #hero's scrub span
 const ZOOM_START = 0.55; // zoom phase: #laptop scale-up and #screen growth, from here to the end
 const H1_DURATION = 0.2; // h1 split reveal, scrubbed in onUpdate
 const H1_START = 0.52; // starts right as the spin finishes
-const HERO_TOP_FADE_START = 0.45; // hero logo + nav fade out just before the zoom...
-const HERO_TOP_FADE = 0.1; // ...and are gone as it gets going
+// Phones: past laptopPushFrom() the zoom's push (screen growing down over the keyboard) isn't scrubbed. Crossing
+// into it plays it through to the hand-off and jumps the scroll there; scrolling back up out of the hand-off plays
+// it back to the strip. So it can't be left half done.
+// Same length both ways, wherever the scroll hands over
+const PUSH_IN = { duration: 0.8, ease: "power2.out" }; // out, not inOut: it takes over mid-scroll, already moving
+const PUSH_OUT = { duration: 0.8, ease: "power2.inOut" };
 
 function initHeroReveal() {
 	const hero = document.querySelector("#hero");
 	if (!hero) return;
 	const h1 = document.querySelector("#h1");
 	const main = document.querySelector("#main");
-	const heroTop = hero.querySelector(".hero__top");
+
+	// The push, when it's playing or played: "in" (to the hand-off) or "out" (back to the strip). null: scrubbed.
+	let push = null;
+	const pushProxy = { zoom: 0 };
+	let pushTween = null;
+	let last = null;
+	let shown = 0; // the zoom last shown, so a push starts from wherever the laptop actually is
+
+	const playPush = (to, pushFrom) => {
+		push = to;
+		pushTween?.kill();
+		pushTween = gsap.to(pushProxy, {
+			zoom: to === "in" ? 1 : pushFrom,
+			...(to === "in" ? PUSH_IN : PUSH_OUT),
+			onUpdate: () => last && update(last),
+			onComplete: () => {
+				pushTween = null;
+				if (last) update(last);
+			}
+		});
+		// Into the hand-off: the scroll goes there too (the push holds still on the way, so the jump doesn't show)
+		if (to === "in" && window.scrollY < mainActiveY()) {
+			if (lenis) lenis.scrollTo(mainActiveY(), { immediate: true, force: true });
+			else window.scrollTo(0, mainActiveY());
+		}
+	};
+
+	function update(self) {
+		last = self;
+		setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
+		const scrolled = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
+		const pushFrom = laptopPushFrom();
+		let zoom = scrolled;
+		if (pushFrom === null || scrolled <= pushFrom) {
+			// Scrubbed. An "out" still playing finishes first, so it doesn't snap.
+			if (push === "in" || (push === "out" && !pushTween)) {
+				pushTween?.kill();
+				pushTween = null;
+				push = null;
+			}
+			if (push === "out") zoom = pushProxy.zoom;
+		} else {
+			// Down (or already at the hand-off): play in. Up: play back out.
+			const want = self.progress >= 1 || self.direction > 0 ? "in" : self.direction < 0 ? "out" : push ?? "in";
+			if (push === null) pushProxy.zoom = shown;
+			if (want !== push) playPush(want, pushFrom);
+			zoom = pushProxy.zoom;
+		}
+		shown = zoom;
+		setLaptopZoomProgress(zoom);
+		hero.classList.toggle("is-zoomed", zoom >= 1); // #hero is fully behind the DOM screen, stop painting it
+		// Looked up fresh each time. SplitText's onSplit can resolve late (font loading)
+		getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
+
+		// The hand-off waits for a playing push to land
+		const isActive = self.progress >= 1 && zoom >= 1;
+		main?.classList.toggle("active", isActive);
+		setHeroActive(isActive);
+	}
 
 	const tl = gsap.timeline({
 		scrollTrigger: {
@@ -465,20 +626,7 @@ function initHeroReveal() {
 			start: "top top",
 			end: () => "+=" + window.innerHeight * 2, // progress 1 at 200vh, matching #intro's scroll-margin-top
 			scrub: 1,
-			onUpdate(self) {
-				setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
-				const zoom = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
-				setLaptopZoomProgress(zoom);
-				// The hero's logo and nav clear out as the laptop starts to grow, so it never zooms in under them
-				if (heroTop) gsap.set(heroTop, { autoAlpha: 1 - gsap.utils.clamp(0, 1, (self.progress - HERO_TOP_FADE_START) / HERO_TOP_FADE) });
-				hero.classList.toggle("is-zoomed", zoom >= 1); // #hero is fully behind the DOM screen, stop painting it
-				// Looked up fresh each time. SplitText's onSplit can resolve late (font loading)
-				getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
-
-				const isActive = self.progress >= 1;
-				main?.classList.toggle("active", isActive);
-				setHeroActive(isActive);
-			}
+			onUpdate: update
 		}
 	});
 
@@ -653,11 +801,25 @@ export function initScrollControls() {
 			ScrollTrigger.refresh();
 			const hash = window.__pendingHash;
 			const landing = LANDINGS[HASH_LANDINGS[hash]];
-			if (landing) {
-				const y = landing();
+			const section = !landing && hash && document.querySelector(hash);
+			const y = landing ? landing() : section ? sectionDestY(section) : null;
+			if (y !== null) {
 				if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
 				else window.scrollTo(0, y);
-			} else if (hash) document.querySelector(hash)?.scrollIntoView();
+			}
+			// Hand #brand-mark back to the page's own state (layout.astro) once it shows it the same way: the hero
+			// handed over (body.hero-active) and header-invert.js has measured the band behind it. A frame early
+			// and it blinks dark. Gives up after ~1s so a section without a dark band can't hold it.
+			const root = document.documentElement;
+			const logo = document.getElementById("brand-mark");
+			let frames = 0;
+			const release = () => {
+				const settled = document.body.classList.contains("hero-active")
+					&& parseFloat(logo?.style.getPropertyValue("--inv-b")) > 0;
+				if ((settled && ++frames > 2) || frames++ > 60) root.classList.remove("is-arriving");
+				else requestAnimationFrame(release);
+			};
+			if (root.classList.contains("is-arriving")) requestAnimationFrame(release);
 		}));
 	});
 }

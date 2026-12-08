@@ -9,7 +9,9 @@ html.has-custom-cursor {
 		cursor: none !important;
 	}
 
-	input,
+	// Only real text fields (as FIELDS in custom-cursor.js). The filter pills' radios cover each pill, so a bare
+	// `input` here gave them a text caret instead of the custom cursor
+	input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]):not([type="button"]),
 	textarea,
 	select,
 	[contenteditable] {
