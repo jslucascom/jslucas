@@ -32,6 +32,15 @@ $ivory:				#F2EBE3;
 $cs-ivory: #F7F4ED; // Figma "Jsl Ivory": the case studies' text, and the header's links
 $pebble:			#9C9796; // case-study pill borders
 
+// Skill categories: the dots on the skill hill's pills (muted so the pile stays in the background)
+$skill-colours: (
+	"ux":       #C46A8D,
+	"ui":       #559FA9,
+	"ds":       #CB9855,
+	"fe":       #A0AC58,
+	"branding": #8088D4,
+);
+
 // Thumbnail background gradients (Figma "Gradient" variables: Start -> End).
 // Thumbnails are transparent; .thumb-bg--{name} paints the gradient behind them in CSS.
 $thumb-gradient-angle: 120.55deg; // Figma's thumbnail gradient angle

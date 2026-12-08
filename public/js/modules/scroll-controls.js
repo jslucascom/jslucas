@@ -456,34 +456,48 @@ function initDock() {
 }
 
 // ─── Intro title accents ────────────────────────────────────────────────
-// The title is on the laptop's screen through the spin. As the spin hands the screen over, each line ticks over
-// (split-text ticker-line), then the "Hire a" badge zooms and spins in, and once it lands the underline wipes in
-// under "Who Codes!". All of it goes back if the visitor scrolls back into the spin.
+// The title is on the laptop's screen through the spin. As the spin hands the screen over, one timeline plays: the
+// "Hire a" badge zooms and spins in, then each line ticks over (split-text ticker-line), then the underline wipes in
+// under "Who Codes!". Scrolling back into the spin runs it back, quicker.
 const BADGE_HIDDEN = { autoAlpha: 0, scale: 0.6, rotation: -14 };
 const BADGE_SHOWN = { autoAlpha: 1, scale: 1, rotation: -4 }; // -4: its resting tilt (_section.scss)
 const UNDERLINE_HIDDEN = { clipPath: "inset(0% 100% 0% 0%)" };
 const UNDERLINE_SHOWN = { clipPath: "inset(0% 0% 0% 0%)" };
-const BADGE_DELAY = 0.7; // after the ticker's first characters have gone round
+const INTRO_ACCENTS = {
+	badge: { duration: 0.7, ease: "back.out(1.8)" },
+	tickerAt: 0.5, // the ticker starts as the badge settles out of its overshoot
+	lineGap: 0.15, // second line after the first
+	underline: { duration: 0.8, ease: "power2.out" }, // once the last character has landed
+	reverseSpeed: 2.5
+};
 
 function initIntroAccents(splitReady) {
-	const lines = document.querySelectorAll(".intro-title__line[split-text]");
+	const lines = [...document.querySelectorAll(".intro-title__line[split-text]")];
 	const badge = document.querySelector(".intro-title__badge");
 	const underline = document.querySelector(".intro-title__underline");
 
 	if (badge) gsap.set(badge, { ...BADGE_HIDDEN, transformOrigin: "50% 50%" });
 	if (underline) gsap.set(underline, UNDERLINE_HIDDEN);
-	const wipeIn = (delay = 0) => underline && gsap.to(underline, { ...UNDERLINE_SHOWN, duration: 0.8, delay, ease: "power2.out", overwrite: true });
+
+	// Built once the lines are split, as their tickers go into it. Kept in a variable, not resolved from a promise:
+	// a timeline is a thenable, so a promise would wait for it to finish playing.
+	let tl = null;
+	let wantOn = false; // the hand-off's state, for if it comes before the split
+	const apply = () => tl && (wantOn ? tl.timeScale(1).play() : tl.timeScale(INTRO_ACCENTS.reverseSpeed).reverse());
+	splitReady.then(() => {
+		tl = gsap.timeline({ paused: true });
+		if (badge) tl.to(badge, { ...BADGE_SHOWN, ...INTRO_ACCENTS.badge }, 0);
+		lines.forEach((el, i) => {
+			const ticker = getSplitTween(el);
+			if (ticker) tl.add(ticker.paused(false), INTRO_ACCENTS.tickerAt + i * INTRO_ACCENTS.lineGap);
+		});
+		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline });
+		apply();
+	});
 
 	onHandOffChange((on) => {
-		splitReady.then(() => lines.forEach((el, i) => (on ? revealSplitText(el, { delay: i * 0.15 }) : hideSplitText(el, { timeScale: 2 }))));
-		if (on) {
-			// The badge's tween is overwritten (and its onComplete dropped) if the visitor scrolls back first
-			if (badge) gsap.to(badge, { ...BADGE_SHOWN, duration: 0.7, delay: BADGE_DELAY, ease: "back.out(1.8)", overwrite: true, onComplete: wipeIn });
-			else wipeIn(BADGE_DELAY);
-		} else {
-			if (badge) gsap.to(badge, { ...BADGE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
-			if (underline) gsap.to(underline, { ...UNDERLINE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
-		}
+		wantOn = on;
+		apply();
 	});
 }
 

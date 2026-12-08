@@ -149,14 +149,15 @@ function setLidAngle(degrees) {
 }
 
 // Plane parented to the lid, facing +Y like the screen mesh. polygonOffset lifts it clear of the
-// coincident screen so depthTest can stay on (hides it correctly from the back view).
+// coincident screen so depthTest can stay on. Front side only: from behind, depth alone didn't hide it on iPhones,
+// where that pull forward is strong enough at a slant to beat the lid's back, so the screen showed through mirrored.
 function overlayPlane(url, { width, height, x, y, z }, renderOrder) {
 	const map = new THREE.TextureLoader().load(url);
 	map.minFilter = THREE.LinearFilter; // NPOT SVG source; mipmaps were banding into blocky squares
 	map.generateMipmaps = false;
 	const mesh = new THREE.Mesh(
 		new THREE.PlaneGeometry(width, height),
-		new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })
+		new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })
 	);
 	mesh.position.set(x, y, z);
 	mesh.rotation.x = Math.PI / 2;
@@ -168,16 +169,19 @@ function overlayPlane(url, { width, height, x, y, z }, renderOrder) {
 // A plane over the model's screen showing a drawing of #screen: the band that's pinned to the screen (screenBand),
 // centred in it as #screen's own fit is (screenFit), and --screen-color round it. Drawn from #screen's live layout
 // (paintScreen), so it follows the markup and styles, not a copy of them. Only the header and the title are drawn:
-// everything else in #screen is hidden until the hero hands over. The badge isn't either: it spins in on #screen
-// itself once it takes over (scroll-controls.js, initIntroAccents).
+// everything else in #screen is hidden until the hero hands over. Always as the screen is when the spin hands over,
+// whenever it's redrawn (a resize, maybe well down the page): without the badge and underline, which come in on
+// #screen itself after (scroll-controls.js, initIntroAccents), and with the title's characters at rest.
 const SCREEN_PAINT_ROOTS = '.header, .intro-heading';
+const SCREEN_PAINT_SKIP = '.intro-title__badge, .intro-title__underline';
+const SCREEN_PAINT_AT_REST = '[split-text] *'; // their transforms are animation states, never drawn
 const MAX_TEXTURE_PX = 4096;
 let screenOverlay = null;
 
 function addScreenOverlay(color) {
 	const mesh = new THREE.Mesh(
 		new THREE.PlaneGeometry(SCREEN.width, SCREEN.height),
-		new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+		new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: false, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
 	);
 	// Just in front of the model's screen (toward the viewer is -y here; that face is a hair off flat, y 0.0103 to
 	// 0.0105, so a plane at SCREEN.y cuts through it and the two fight), still behind the camera cover (0.0083)
@@ -236,12 +240,21 @@ function paintScreen(ctx, band) {
 	domScreen.style.transform = 'matrix(1, 0, 0, 1, 0, 0)';
 	domScreen.style.clipPath = 'none';
 	domScreen.style.setProperty('--screen-band-top', band.top + 'px'); // as through the spin
+	// Anything moving the roots from between them and #screen goes back to rest, as at the hand-off: .intro-scroll,
+	// which rides the title up once the hero has landed, so a redraw (a resize) from further down the page would
+	// otherwise catch the title up there
+	const movers = [...new Set(roots.flatMap((root) => {
+		const up = [];
+		for (let n = root.parentElement; n && n !== domScreen; n = n.parentElement) up.push(n);
+		return up;
+	}))].map((el) => ({ el, transform: el.style.transform, translate: el.style.translate }));
+	movers.forEach(({ el }) => Object.assign(el.style, { transform: 'none', translate: 'none' }));
 
-	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]);
+	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]).filter((el) => !el.closest(SCREEN_PAINT_SKIP));
 	const transformed = els
 		.map((el) => ({ el, cs: getComputedStyle(el) }))
 		.filter(({ cs }) => cs.transform && cs.transform !== 'none')
-		.map(({ el, cs }) => ({ el, matrix: new DOMMatrix(cs.transform), origin: cs.transformOrigin.split(' ').map(parseFloat), inline: el.style.transform }));
+		.map(({ el, cs }) => ({ el, matrix: el.matches(SCREEN_PAINT_AT_REST) ? new DOMMatrix() : new DOMMatrix(cs.transform), origin: cs.transformOrigin.split(' ').map(parseFloat), inline: el.style.transform }));
 	transformed.forEach(({ el }) => (el.style.transform = 'none'));
 
 	const box = domScreen.getBoundingClientRect();
@@ -280,6 +293,7 @@ function paintScreen(ctx, band) {
 	}
 
 	transformed.forEach(({ el, inline }) => (el.style.transform = inline));
+	movers.forEach(({ el, transform, translate }) => Object.assign(el.style, { transform, translate }));
 	domScreen.style.visibility = saved.visibility;
 	domScreen.style.transform = saved.transform;
 	domScreen.style.clipPath = saved.clipPath;

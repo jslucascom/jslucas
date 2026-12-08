@@ -15,6 +15,9 @@ const {
 <!doctype html>
 <html lang="en-GB">
 	<head>
+		<!-- Dev only (production has no toolbar): on iPhone Safari the Astro dev toolbar left an empty stretch to
+			 scroll into under the footer. Hidden on touch phones; desktop keeps it, and the comment mode with it. -->
+		{import.meta.env.DEV && <style is:inline>@media (hover: none) and (pointer: coarse) { astro-dev-toolbar { display: none !important; } }</style>}
 		<!-- Deep-linking straight to a section (e.g. #portfolio) makes the browser jump there
 			 before ScrollTrigger/SplitText finish setup, freezing smartWrap's line-wraps against the wrong width. Stash the hash and strip it here,
 			 before the browser gets a chance to act on it — scroll-controls.js jumps to it once ready. -->

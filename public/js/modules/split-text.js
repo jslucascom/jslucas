@@ -6,13 +6,13 @@
 
 // Ticker (after GreenSock's SplitText ticker pen, codepen.io/GreenSock/pen/WNaEBNo): shown at rest. Each character
 // drops out of its mask and back in from above, one after another, like a departure board ticking over to the same
-// text. Out on expo.in, back on expo.out: together, the pen's one-second expo.inOut.
+// text. Out on expo.in, back on expo.out: together an expo.inOut, a touch slower than the pen's one second.
 const ticker = (chars, stagger) =>
 	gsap.to(chars, {
 		keyframes: [
-			{ yPercent: 130, duration: 0.5, ease: "expo.in" }, // past 100: the masks have room for tall glyphs (_split-text.scss)
+			{ yPercent: 130, duration: 0.65, ease: "expo.in" }, // past 100: the masks have room for tall glyphs (_split-text.scss)
 			{ yPercent: -130, duration: 0 },
-			{ yPercent: 0, duration: 0.5, ease: "expo.out" }
+			{ yPercent: 0, duration: 0.65, ease: "expo.out" }
 		],
 		stagger,
 		paused: true

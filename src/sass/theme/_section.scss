@@ -6,7 +6,6 @@ section {
 	justify-content: center;
 	font-size: 2rem;
 	min-width: 100vw;
-	min-height: 100vh;
 	position: relative;
 	transition: background-color .4s;
 	padding-top: calc(var(--bs-gutter-x) * 0.5);
@@ -647,70 +646,6 @@ section {
 		justify-content: flex-start; // the column at the top (.section centres), the pile gathering to its right
 		background-color: $carbon; // Figma: Carbon, a step up from the Ink Black sections around it
 		overflow: clip; // the pile's bounds; pills never spill into the footer
-
-		// The skill hill (skill-hill.js): pills that drop and pile up right of the form (under it on phones) once
-		// #contact's top is 40vh down the screen. Positions come from Matter.js each frame; hidden until released, so nothing flashes at the top.
-		.skill-hill {
-			position: absolute;
-			inset: 0;
-			z-index: 0;
-			pointer-events: none;
-
-			&:not(.is-live) .skill-hill__pill {
-				visibility: hidden;
-			}
-
-			&__pill {
-				--skill-colour: #{$linen};
-				position: absolute;
-				top: 0;
-				left: 0;
-				display: inline-flex;
-				align-items: center;
-				gap: .5em;
-				padding: .5em .85em;
-				@include font-body;
-				font-size: vw(12);
-				line-height: 1;
-				white-space: nowrap;
-				color: $pebble;
-				background: $off-black;
-				border: .5px solid $graphite;
-				border-radius: 50px;
-				opacity: .5;
-				pointer-events: auto;
-				cursor: pointer;
-				user-select: none;
-				will-change: transform;
-				transition: opacity .18s ease, color .18s ease, background-color .18s ease;
-
-				&[hidden] {
-					display: none;
-				}
-
-				&::before {
-					content: "";
-					width: .5em;
-					height: .5em;
-					flex-shrink: 0;
-					border-radius: 50%;
-					background: var(--skill-colour);
-				}
-
-				&:hover {
-					opacity: 1;
-					color: $ivory;
-					background-color: #1C1C1C;
-				}
-
-				// Muted takes on the skill colours, as the Figma pile, so the hill stays in the background
-				&[data-category="ux"] { --skill-colour: #C46A8D; }
-				&[data-category="ui"] { --skill-colour: #559FA9; }
-				&[data-category="ds"] { --skill-colour: #CB9855; }
-				&[data-category="fe"] { --skill-colour: #A0AC58; }
-				&[data-category="branding"] { --skill-colour: #8088D4; }
-			}
-		}
 
 		.contact-box {
 			position: relative;
