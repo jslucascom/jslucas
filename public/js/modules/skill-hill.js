@@ -1,17 +1,19 @@
 /**
- * The skill hill: the skill pills in #contact drop and pile up to the right of the form (under it on phones,
- * where there's no room beside it), under Matter.js physics.
- * They're released once #contact's top rises to RELEASE_AT of the viewport's height from the top of the screen
- * (with the form in view, so they're seen falling behind it), fall once, and stay as a pile. Tapping a pill
- * nudges it. Matter.js loads only as #contact comes near.
+ * The skill hill: the skill pills in #contact drop and pile up under the form, heaped in the middle, under
+ * Matter.js physics.
+ * They're released once #contact's top reaches the top of the screen and the hill's floor (where the pile rests) is
+ * on screen: the same moment on desktop, where the floor is the section's foot; later on phones, where the hill sits
+ * a scroll below the form, so the fall is seen. Dropped one after another onto the same spot in the middle, they
+ * heap into a hill; they fall once and stay as a pile.
+ * Tapping a pill nudges it. Matter.js loads only as #contact comes near.
  *
- * Reduced motion: the pile is worked out in one go and shown already settled. Phones get as many pills as fit a
- * pile about PILE_HEIGHT tall, so it never buries the form.
+ * Reduced motion: no fall. The pile is worked out in one go as #contact comes into view, so it's already
+ * there, settled, by the time it scrolls up into sight.
  */
 
 const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js";
-const RELEASE_AT = 0.4; // #contact's top this far down the screen, as a share of the viewport's height
-const PILE_HEIGHT = 170; // px of solid pills per px of width: a loose pile stands about twice this tall
+const HILL_SPREAD = 0.14; // how far either side of the middle pills drop, as a share of the hill's width
+const DROP_EVERY = 70; // ms between one pill and the next, so each lands on the heap before the next arrives
 const WALL = 200;
 const SETTLE_MS = 10000; // the most a drop (or a nudge) runs for
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -38,17 +40,21 @@ export function initSkillHill() {
 	const section = hill.closest("section") || hill.parentElement;
 	let released = false;
 
-	// Fetch Matter.js as #contact comes into view, so it's ready by the release point
+	// Fetch Matter.js as #contact comes into view, so it's ready by the release point. With reduced motion, build
+	// the settled pile here instead, well before it's on screen
 	ScrollTrigger.create({
 		trigger: section,
 		start: "top bottom",
 		once: true,
-		onEnter: () => loadMatter().catch(() => {})
+		onEnter: () => (REDUCED_MOTION.matches ? release() : loadMatter().catch(() => {}))
 	});
 
 	// Never later than the page can scroll, in case #contact ever sits too near the foot to reach it
 	ScrollTrigger.create({
-		start: () => Math.min(documentTop(section) - window.innerHeight * RELEASE_AT, ScrollTrigger.maxScroll(window) - 1),
+		start: () => Math.min(
+			Math.max(documentTop(section), documentTop(hill) + hill.offsetHeight - window.innerHeight),
+			ScrollTrigger.maxScroll(window) - 1
+		),
 		end: "max",
 		invalidateOnRefresh: true,
 		onEnter: release
@@ -74,20 +80,14 @@ function startHill(hill, section) {
 	const width = () => hill.offsetWidth;
 	const height = () => hill.offsetHeight;
 
-	// Every pill where they heap beside the form; under it (phones), as many as fit the area budget, picked at
-	// random each visit
-	const zone = dropZone(hill, section);
-	let budget = zone.left > 0 ? Infinity : width() * PILE_HEIGHT;
-	const pills = shuffle(allPills.slice()).filter((pill) => {
-		budget -= pill.offsetWidth * pill.offsetHeight;
-		return budget >= 0;
-	});
-	allPills.forEach((pill) => { if (!pills.includes(pill)) pill.hidden = true; });
+	// Every pill, dropped in a new order each visit
+	const pills = shuffle(allPills.slice());
 
 	const engine = Engine.create({ enableSleeping: true });
 	engine.gravity.y = 1.5;
 
-	const ground = Bodies.rectangle(0, 0, 1, WALL, { isStatic: true });
+	// A grippy floor: Matter's default (0.1) wins over the pills' own friction, so they'd skate out flat
+	const ground = Bodies.rectangle(0, 0, 1, WALL, { isStatic: true, friction: 1, frictionStatic: 10 });
 	const leftWall = Bodies.rectangle(0, 0, WALL, 1, { isStatic: true });
 	const rightWall = Bodies.rectangle(0, 0, WALL, 1, { isStatic: true });
 	Composite.add(engine.world, [ground, leftWall, rightWall]);
@@ -104,26 +104,25 @@ function startHill(hill, section) {
 	}
 	placeBounds();
 
-	// Dropped into the space right of the form, thicker in its middle, so they heap there; where there's no room
-	// beside it (phones), across the section's width, to pile under it. From just above the screen's top edge (or
-	// the section's, if that's lower), so they're seen falling straight away
+	// Dropped one at a time onto the middle (DROP_EVERY apart), so each lands on the last and the heap builds up into
+	// a hill rather than spreading out flat. Each starts just above the screen's top edge (or the section's, if that's
+	// lower), out of sight until it falls
 	const dropFrom = Math.max(0, -hill.getBoundingClientRect().top);
 	const bodies = pills.map((pill, i) => {
 		const w = pill.offsetWidth;
 		const h = pill.offsetHeight;
-		const spread = (Math.random() + Math.random() - 1) * 0.9; // -0.9…0.9, centre-weighted
-		const half = Math.max(0, (zone.right - zone.left) / 2 - w / 2);
+		const spread = (Math.random() + Math.random() - 1) * HILL_SPREAD; // centre-weighted
 		const body = Bodies.rectangle(
-			(zone.left + zone.right) / 2 + spread * half,
-			dropFrom - h - i * (h * 0.4), // staggered, so they don't all land at once
+			width() / 2 + spread * width(),
+			dropFrom - h,
 			w,
 			h,
 			{
 				chamfer: { radius: h / 2 },
 				restitution: 0,
 				density: 0.005,
-				angle: (Math.random() - 0.5) * Math.PI,
-				friction: 0.9,
+				angle: (Math.random() - 0.5) * Math.PI * 0.5, // up to 45° off flat, so they stack rather than topple
+				friction: 1,
 				frictionStatic: 2,
 				frictionAir: 0.06
 			}
@@ -132,7 +131,15 @@ function startHill(hill, section) {
 		pill._body = body;
 		return body;
 	});
-	Composite.add(engine.world, bodies);
+
+	// Pills join the world one by one as drop time passes; time only counts while the hill runs
+	let dropped = 0;
+	let dropTime = 0;
+	function dropDue(dt) {
+		dropTime += dt;
+		while (dropped < bodies.length && dropped * DROP_EVERY <= dropTime) Composite.add(engine.world, bodies[dropped++]);
+	}
+	const settled = () => dropped === bodies.length && bodies.every((b) => b.isSleeping);
 
 	function draw() {
 		for (const body of bodies) {
@@ -154,10 +161,11 @@ function startHill(hill, section) {
 	function tick(now) {
 		const dt = Math.min(1000 / 30, now - (last || now - 1000 / 60));
 		last = now;
+		dropDue(dt);
 		Engine.update(engine, dt);
 		simTime += dt;
 		draw();
-		stillFrames = bodies.every((b) => b.isSleeping || b.speed < 0.4) ? stillFrames + 1 : 0;
+		stillFrames = dropped === bodies.length && bodies.every((b) => b.isSleeping || b.speed < 0.4) ? stillFrames + 1 : 0;
 		if (onScreen && stillFrames < 60 && simTime < SETTLE_MS) {
 			requestAnimationFrame(tick);
 		} else {
@@ -180,7 +188,10 @@ function startHill(hill, section) {
 
 	if (REDUCED_MOTION.matches) {
 		// Settle it off screen, then show the finished pile
-		for (let i = 0; i < 900 && !bodies.every((b) => b.isSleeping); i++) Engine.update(engine, 1000 / 60);
+		for (let i = 0; i < 1500 && !settled(); i++) {
+			dropDue(1000 / 60);
+			Engine.update(engine, 1000 / 60);
+		}
 		draw();
 	} else {
 		draw();
@@ -217,15 +228,6 @@ function startHill(hill, section) {
 			run();
 		}
 	}).observe(hill);
-}
-
-// The strip right of the form, if it's at least MIN_ZONE wide, else the whole section
-const MIN_ZONE = 240;
-function dropZone(hill, section) {
-	const box = hill.getBoundingClientRect();
-	const form = section.querySelector(".contact")?.getBoundingClientRect();
-	const left = form ? form.right - box.left : 0;
-	return box.width - left >= MIN_ZONE ? { left, right: box.width } : { left: 0, right: box.width };
 }
 
 function shuffle(array) {

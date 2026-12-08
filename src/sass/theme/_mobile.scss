@@ -12,7 +12,7 @@ $gutter-m: 24px; // side margin on phones
 	// body-qualified to beat _global.scss, which nests these under body. Figma header, Device=mobile
 	// (2021:10949): 16 from the top, 20 in from the sides, the logo 134 × 40 between two equal columns
 	body .header {
-		padding: 16px 20px 0;
+		padding: 24px 20px 0;
 
 		> .row {
 			margin: 0;
@@ -28,10 +28,10 @@ $gutter-m: 24px; // side margin on phones
 	}
 
 	// ─── Dock ───────────────────────────────────────────────────────────
-	// Figma: 345 wide (the gutters), 24 off the bottom
+	// 20 in from either edge (a little wider than the 24 gutters), 24 off the bottom
 	#dock {
 		bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-		width: min(380px, calc(100vw - #{$gutter-m * 2}));
+		width: min(380px, calc(100vw - 40px));
 	}
 
 	section {
@@ -318,7 +318,7 @@ $gutter-m: 24px; // side margin on phones
 		// Figma #about (1983:10323): the metal mark, the copy, then the three cards, 32 apart, 32 below
 		&#values {
 			gap: 32px;
-			padding: 32px $gutter-m;
+			padding: 96px $gutter-m;
 
 			// Its own block above the copy, 240 × 174, centred: not the desktop's backdrop (no parallax on
 			// phones either, scroll-controls.js initValuesParallax)
@@ -441,11 +441,30 @@ $gutter-m: 24px; // side margin on phones
 		// ─── Contact ────────────────────────────────────────────────────
 		&#contact {
 			min-height: 0;
-			padding: 96px $gutter-m calc(280px + env(safe-area-inset-bottom, 0px)); // room for the skill hill and the parked dock
+			padding: 96px $gutter-m calc(492px + env(safe-area-inset-bottom, 0px)); // the hill's floor (100) plus every pill (a ~390 pile at 375 wide)
 
+			// The pile rests on the hill's bottom edge (skill-hill.js): lifted 20 clear of the parked dock (24 off the
+			// bottom, 56 tall), as the lowest pills settle ~15 into the floor, so no pill sits behind it
+			.skill-hill {
+				bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+
+				&__pill {
+					pointer-events: none;
+				}
+			}
+
+			// A screen tall (less the section's 96 top padding, matched below), with the form centred in it: centred on
+			// the phone's screen when #contact reaches the top, the hill below it. Never closer than 96 to the screen
+			// edges, so it clears the logo on short phones
 			.contact-box {
-				min-height: 0;
+				align-items: center;
+				min-height: calc(100svh - 192px);
 				padding: 0;
+			}
+
+			// Case studies: no hill, so 96 below as above, and the form centred in a screen-tall section
+			&.section-contact--no-hill {
+				padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 			}
 
 			.contact {
@@ -492,10 +511,6 @@ $gutter-m: 24px; // side margin on phones
 // ─── Phone landscape ────────────────────────────────────────────────────
 // Short and wide: sized by height rather than width, and stacks turned into rows.
 @media (max-width: $mobile-max) and (orientation: landscape) and (max-height: 560px) {
-
-	body .header {
-		padding-top: 14px;
-	}
 
 	body #brand-mark {
 		width: 88px;

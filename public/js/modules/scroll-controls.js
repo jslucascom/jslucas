@@ -8,6 +8,7 @@ import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/j
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initPreloader } from "/jslucas/js/modules/preloader.js";
 import { initPageExit } from "/jslucas/js/modules/page-exit.js";
+import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
 
 // ─── Smooth scroll ──────────────────────────────────────────────────────
 // Lenis eases the real window scroll, so CSS sticky stages still hold. Driven off GSAP's ticker.
@@ -523,33 +524,6 @@ function initValuesParallax() {
 	});
 }
 
-// ─── Footer parallax ────────────────────────────────────────────────────
-// The footer sits pinned under #main (_footer.scss), so it's revealed by #main's bottom edge lifting off it. Over
-// that reveal its metal mark and the text under it rise into place, the mark further (no blur, no scale), and
-// the footer fades up from 10% to full, all landing as the page reaches its end. Keyed off #main: the pinned footer's own position never moves.
-const FOOTER_PARALLAX = {
-	from: 25, // logo's offset as the reveal starts, as % of the logo's own height (+ is down). Lands at 0
-	textFrom: 10, // the © line and links': the logo's old 10%, so they rise the same distance it used to
-	fadeFrom: 0.1, // footer's opacity as the reveal starts. Lands at 1
-	start: "bottom bottom", // #main's bottom leaves the viewport's bottom: the footer starts to show
-	end: "max", // the end of the page: the footer fully uncovered
-	scrub: 0.6 // seconds to catch up with the scroll, as above
-};
-
-function initFooterParallax() {
-	const main = document.querySelector("#main");
-	const footer = document.querySelector("#footer");
-	const logo = footer?.querySelector(".site-footer__logo");
-	if (!main || !logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-	const { from, textFrom, fadeFrom, start, end, scrub } = FOOTER_PARALLAX;
-	const scrollTrigger = { trigger: main, start, end, scrub, invalidateOnRefresh: true };
-	gsap.fromTo(logo, { yPercent: from }, { yPercent: 0, ease: "none", scrollTrigger });
-	const text = footer.querySelector(".site-footer__bottom");
-	if (text) gsap.fromTo(text, { y: () => logo.offsetHeight * textFrom / 100 }, { y: 0, ease: "none", scrollTrigger: { ...scrollTrigger } });
-	gsap.fromTo(footer, { opacity: fadeFrom }, { opacity: 1, ease: "none", scrollTrigger: { ...scrollTrigger } });
-}
-
 // ─── Hero reveal ────────────────────────────────────────────────────────
 const INTRO_SNAP_VH = 30; // snap window either side of #intro's resting point
 const SPIN_END = 0.5; // spin owns the first half of #hero's scrub span
@@ -791,7 +765,7 @@ export function initScrollControls() {
 	initScrollStages(splitReady);
 	initDock();
 	initIntroAccents(splitReady);
-	initFooterParallax();
+	initFooterParallax(document.querySelector("#main"));
 	initValuesParallax();
 	initSimpleSolutionScroll();
 	initNavScroll();

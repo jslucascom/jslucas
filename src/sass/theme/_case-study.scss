@@ -67,6 +67,28 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	overflow-x: clip;
 }
 
+// The page and its contact form (case-study-layout.astro), over the footer: the footer is pinned to the screen's
+// foot (_footer.scss) and shows as this lifts off it, as #main does on the homepage
+.cs-cover {
+	position: relative;
+	z-index: 1;
+	background-color: $off-black;
+}
+
+// The homepage's contact section (_section.scss), without the skill hill. The resets below make case-study sections
+// plain blocks; it gets its own centred column back
+.case-study section#contact {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	position: relative;
+	font-size: 2rem;
+
+	.contact-box {
+		padding-bottom: 0; // the homepage's room under the form is for the hill
+	}
+}
+
 .cs-accent {
 	color: $accent-des-sys;
 
@@ -785,14 +807,15 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
-// A few px up and a hair of tilt, and back
+// A few px up and a hair of tilt, and back. --parallax is each phone's scroll lag (case-study.js), carried in the
+// float's own transform since the running animation would override a transform set any other way
 @keyframes cs-float {
 	0%,
 	100% {
-		transform: none;
+		transform: translateY(var(--parallax, 0px));
 	}
 
 	50% {
-		transform: translateY(-10px) rotate(var(--float-tilt, -1deg));
+		transform: translateY(calc(var(--parallax, 0px) - 10px)) rotate(var(--float-tilt, -1deg));
 	}
 }

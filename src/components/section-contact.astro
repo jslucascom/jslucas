@@ -1,8 +1,9 @@
 ---
 export interface Props {
 	CustomClass?: string;
+	hill?: boolean; // the skill hill under the form: the homepage's. Case studies leave it out
 }
-const { CustomClass = "section section-contact dark" } = Astro.props;
+const { CustomClass = "section section-contact dark", hill = true } = Astro.props;
 
 // Formspree form ID: formspree.io → New form → copy the ID from its endpoint (https://formspree.io/f/<id>).
 // Your email address lives in the Formspree dashboard only; this ID is safe to publish.
@@ -33,11 +34,13 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 ];
 ---
 
-<section class={CustomClass} id="contact" data-section="contact">
-	<!-- The skill hill, under the form. Decorative: the skills are in the portfolio and case studies, so screen readers skip it -->
-	<div class="skill-hill" data-skill-hill aria-hidden="true">
-		{hillSkills.map(([name, category]) => <span class="skill-hill__pill" data-category={category}>{name}</span>)}
-	</div>
+<section class:list={[CustomClass, { "section-contact--no-hill": !hill }]} id="contact" data-section="contact">
+	<!-- The skill hill, under the form (homepage only). Decorative: the skills are in the portfolio and case studies, so screen readers skip it -->
+	{hill && (
+		<div class="skill-hill" data-skill-hill aria-hidden="true">
+			{hillSkills.map(([name, category]) => <span class="skill-hill__pill" data-category={category}>{name}</span>)}
+		</div>
+	)}
 
 	<!-- Figma contact-section (2027:21820): a 692-wide column, 88 from the top; the pile gathers below it -->
 	<div class="contact-box">
@@ -84,15 +87,17 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 	</div>
 </section>
 
-<script type="module" is:inline>
-	import { initSkillHill } from "/jslucas/js/modules/skill-hill.js";
+{hill && (
+	<script type="module" is:inline>
+		import { initSkillHill } from "/jslucas/js/modules/skill-hill.js";
 
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initSkillHill);
-	} else {
-		initSkillHill();
-	}
-</script>
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", initSkillHill);
+		} else {
+			initSkillHill();
+		}
+	</script>
+)}
 
 <script type="module" is:inline>
 	// Posts in the background so visitors stay on the page instead of landing on Formspree's thank-you page.

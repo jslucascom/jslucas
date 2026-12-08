@@ -1,9 +1,11 @@
 /**
- * Case study pages: the homepage's custom cursor, and a scroll parallax on the shots.
+ * Case study pages: the homepage's custom cursor and footer parallax, and a scroll parallax on the shots and the
+ * hero phones.
  * Each .cs-shot image/video is taller than its frame (_case-study.scss, $cs-parallax) and centred;
  * here it slides down through the frame as the page scrolls up, so it moves slower than the page.
  */
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
+import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
 
 function initShotParallax() {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -34,8 +36,41 @@ function initShotParallax() {
 	window.addEventListener("load", () => ScrollTrigger.refresh());
 }
 
+// The hero phones hold back as the page scrolls, each by its own share of the scroll, so they drift apart in depth
+// rather than moving as one. Set as --parallax, which the float animation adds in (_case-study.scss, cs-float)
+const PHONE_LAG = { ".cs-phones__left": 0.12, ".cs-phones__right": 0.22 };
+
+function initPhoneParallax() {
+	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	const phones = document.querySelector(".cs-phones");
+	if (!phones) return;
+	const travel = () => phones.getBoundingClientRect().bottom + window.scrollY; // scroll until they're off the top
+
+	Object.entries(PHONE_LAG).forEach(([selector, lag]) => {
+		const phone = phones.querySelector(selector);
+		if (!phone) return;
+		gsap.fromTo(
+			phone,
+			{ "--parallax": "0px" },
+			{
+				"--parallax": () => `${Math.round(travel() * lag)}px`,
+				ease: "none",
+				scrollTrigger: {
+					trigger: phones,
+					start: 0,
+					end: "bottom top",
+					scrub: true,
+					invalidateOnRefresh: true,
+				},
+			},
+		);
+	});
+}
+
 export function initCaseStudy() {
 	gsap.registerPlugin(ScrollTrigger);
 	initCustomCursor();
 	initShotParallax();
+	initPhoneParallax();
+	initFooterParallax(document.querySelector(".cs-cover"));
 }

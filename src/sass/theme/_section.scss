@@ -643,7 +643,7 @@ section {
 	&#contact {
 		min-height: 100vh;
 		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
-		justify-content: flex-start; // the column at the top (.section centres), the pile gathering to its right
+		justify-content: center; // the column centred on the screen, the hill heaped behind its foot
 		background-color: $carbon; // Figma: Carbon, a step up from the Ink Black sections around it
 		overflow: clip; // the pile's bounds; pills never spill into the footer
 
@@ -654,6 +654,7 @@ section {
 			justify-content: center;
 			width: 100%;
 			pointer-events: none; // the pile stays tappable either side of the column
+			padding-bottom: vw(120);
 		}
 
 		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides for the italic, 4 radius)
