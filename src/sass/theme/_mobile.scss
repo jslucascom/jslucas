@@ -441,7 +441,7 @@ $gutter-m: 24px; // side margin on phones
 		// ─── Contact ────────────────────────────────────────────────────
 		&#contact {
 			min-height: 0;
-			padding: 96px $gutter-m calc(220px + env(safe-area-inset-bottom, 0px)); // room for the skill hill and the parked dock
+			padding: 96px $gutter-m calc(280px + env(safe-area-inset-bottom, 0px)); // room for the skill hill and the parked dock
 
 			.contact-box {
 				min-height: 0;

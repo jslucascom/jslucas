@@ -15,7 +15,7 @@ const CV_FILE = "Jason-Lucas-CV.pdf";
 const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
 const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${import.meta.env.BASE_URL}cv/${CV_FILE}` : OLD_CV_URL;
 
-// The skill hill: pills that drop behind the form (skill-hill.js). Category keys colour the dots (_section.scss).
+// The skill hill: pills that drop and pile up under the form (skill-hill.js). Category keys colour the dots (_section.scss).
 const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"],
 	["Conversion Optimisation", "ux"], ["Interaction Design", "ux"], ["Stakeholder Management", "ux"],
@@ -34,12 +34,12 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 ---
 
 <section class={CustomClass} id="contact" data-section="contact">
-	<!-- Decorative: the same skills are in the portfolio and case studies, so screen readers skip the pile -->
+	<!-- The skill hill, under the form. Decorative: the skills are in the portfolio and case studies, so screen readers skip it -->
 	<div class="skill-hill" data-skill-hill aria-hidden="true">
 		{hillSkills.map(([name, category]) => <span class="skill-hill__pill" data-category={category}>{name}</span>)}
 	</div>
 
-	<!-- Figma contact-section (2027:21820): a 692-wide column, 88 above it, 200 below for the pile -->
+	<!-- Figma contact-section (2027:21820): a 692-wide column, 88 from the top; the pile gathers below it -->
 	<div class="contact-box">
 		<div class="contact">
 			<div class="contact__head">

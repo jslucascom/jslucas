@@ -1,16 +1,19 @@
 /**
- * The skill hill: the skill pills in #contact drop and pile up behind the form, under Matter.js physics.
+ * The skill hill: the skill pills in #contact drop and pile up to the right of the form (under it on phones,
+ * where there's no room beside it), under Matter.js physics.
  * They're released once #contact's top rises to RELEASE_AT of the viewport's height from the top of the screen
- * (with the form in view, so they're seen falling behind it), fall once, and stay as a pile. Tapping a pill nudges it. Matter.js loads only as #contact comes near.
+ * (with the form in view, so they're seen falling behind it), fall once, and stay as a pile. Tapping a pill
+ * nudges it. Matter.js loads only as #contact comes near.
  *
- * Reduced motion: the pile is worked out in one go and shown already settled. Phones get fewer pills, so the
- * pile stays about as tall as on desktop.
+ * Reduced motion: the pile is worked out in one go and shown already settled. Phones get as many pills as fit a
+ * pile about PILE_HEIGHT tall, so it never buries the form.
  */
 
 const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js";
 const RELEASE_AT = 0.4; // #contact's top this far down the screen, as a share of the viewport's height
-const FULL_WIDTH = 1100; // px wide that fits every pill; narrower screens get a share of them
+const PILE_HEIGHT = 170; // px of solid pills per px of width: a loose pile stands about twice this tall
 const WALL = 200;
+const SETTLE_MS = 10000; // the most a drop (or a nudge) runs for
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let matterLoading = null;
@@ -71,9 +74,14 @@ function startHill(hill, section) {
 	const width = () => hill.offsetWidth;
 	const height = () => hill.offsetHeight;
 
-	// Fewer pills on narrow screens, picked at random each visit
-	const share = Math.min(1, width() / FULL_WIDTH);
-	const pills = shuffle(allPills.slice()).slice(0, Math.max(12, Math.round(allPills.length * share)));
+	// Every pill where they heap beside the form; under it (phones), as many as fit the area budget, picked at
+	// random each visit
+	const zone = dropZone(hill, section);
+	let budget = zone.left > 0 ? Infinity : width() * PILE_HEIGHT;
+	const pills = shuffle(allPills.slice()).filter((pill) => {
+		budget -= pill.offsetWidth * pill.offsetHeight;
+		return budget >= 0;
+	});
 	allPills.forEach((pill) => { if (!pills.includes(pill)) pill.hidden = true; });
 
 	const engine = Engine.create({ enableSleeping: true });
@@ -96,14 +104,18 @@ function startHill(hill, section) {
 	}
 	placeBounds();
 
-	// Dropped from above the section across most of its width, thicker in the middle, so they heap into a low hill
+	// Dropped into the space right of the form, thicker in its middle, so they heap there; where there's no room
+	// beside it (phones), across the section's width, to pile under it. From just above the screen's top edge (or
+	// the section's, if that's lower), so they're seen falling straight away
+	const dropFrom = Math.max(0, -hill.getBoundingClientRect().top);
 	const bodies = pills.map((pill, i) => {
 		const w = pill.offsetWidth;
 		const h = pill.offsetHeight;
 		const spread = (Math.random() + Math.random() - 1) * 0.9; // -0.9…0.9, centre-weighted
+		const half = Math.max(0, (zone.right - zone.left) / 2 - w / 2);
 		const body = Bodies.rectangle(
-			width() / 2 + spread * (width() / 2 - w / 2),
-			-h - i * (h * 0.9),
+			(zone.left + zone.right) / 2 + spread * half,
+			dropFrom - h - i * (h * 0.4), // staggered, so they don't all land at once
 			w,
 			h,
 			{
@@ -135,12 +147,18 @@ function startHill(hill, section) {
 	let running = false;
 	let onScreen = true;
 	let last = 0;
+	// A pile can jitter on without ever sleeping, so also stop once every pill has been all but still for a second,
+	// or after SETTLE_MS of simulated time (physics time, so a slow device still sees the whole fall)
+	let stillFrames = 0;
+	let simTime = 0;
 	function tick(now) {
 		const dt = Math.min(1000 / 30, now - (last || now - 1000 / 60));
 		last = now;
 		Engine.update(engine, dt);
+		simTime += dt;
 		draw();
-		if (onScreen && !bodies.every((b) => b.isSleeping)) {
+		stillFrames = bodies.every((b) => b.isSleeping || b.speed < 0.4) ? stillFrames + 1 : 0;
+		if (onScreen && stillFrames < 60 && simTime < SETTLE_MS) {
 			requestAnimationFrame(tick);
 		} else {
 			running = false;
@@ -150,6 +168,8 @@ function startHill(hill, section) {
 		if (running || REDUCED_MOTION.matches) return;
 		running = true;
 		last = 0;
+		stillFrames = 0;
+		simTime = 0;
 		requestAnimationFrame(tick);
 	}
 
@@ -197,6 +217,15 @@ function startHill(hill, section) {
 			run();
 		}
 	}).observe(hill);
+}
+
+// The strip right of the form, if it's at least MIN_ZONE wide, else the whole section
+const MIN_ZONE = 240;
+function dropZone(hill, section) {
+	const box = hill.getBoundingClientRect();
+	const form = section.querySelector(".contact")?.getBoundingClientRect();
+	const left = form ? form.right - box.left : 0;
+	return box.width - left >= MIN_ZONE ? { left, right: box.width } : { left: 0, right: box.width };
 }
 
 function shuffle(array) {

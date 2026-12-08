@@ -469,7 +469,7 @@ section {
 			width: vw(307);
 			font-size: vw(14);
 			line-height: 1.8;
-			text-align: justify;
+			text-align: left; // as Figma, not justified
 			color: $pebble;
 
 			p {
@@ -482,7 +482,7 @@ section {
 				}
 			}
 
-			// SplitText makes nested inline elements inline-block, which boxes off their lines and stops them justifying
+			// SplitText makes nested inline elements inline-block, which boxes off their lines so they won't wrap mid-phrase
 			i {
 				display: inline !important;
 			}
@@ -669,12 +669,13 @@ section {
 	&#contact {
 		position: relative;
 		min-height: 100vh;
-		padding: vw(88) vw(48) vw(200); // Figma contact-section (2027:21820): 88 above, 200 below for the skill hill
-		justify-content: flex-end; // Figma's column ends 200 above the foot, the pile reaching up behind it. A viewport tall, the spare room goes above, clear of the header
+		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
+		justify-content: flex-start; // the column at the top (.section centres), the pile gathering to its right
+		background-color: $carbon; // Figma: Carbon, a step up from the Ink Black sections around it
 		overflow: clip; // the pile's bounds; pills never spill into the footer
 
-		// The skill hill (skill-hill.js): pills that drop behind the form once #contact is 40vh scrolled in.
-		// Positions come from Matter.js each frame; hidden until released, so nothing flashes at the top.
+		// The skill hill (skill-hill.js): pills that drop and pile up right of the form (under it on phones) once
+		// #contact's top is 40vh down the screen. Positions come from Matter.js each frame; hidden until released, so nothing flashes at the top.
 		.skill-hill {
 			position: absolute;
 			inset: 0;
@@ -693,16 +694,16 @@ section {
 				display: inline-flex;
 				align-items: center;
 				gap: .5em;
-				padding: 6px 10px;
+				padding: .5em .85em; // 6 / 10 at 12px, scaling with the type
 				@include font-body;
-				font-size: 12px;
+				font-size: vw(12); // about 11px on phones too (vw() tracks --px there), so more fit
 				line-height: 1;
 				white-space: nowrap;
 				color: $pebble;
-				background: $carbon;
+				background: $off-black; // Ink Black, to stand off the Carbon section
 				border: .5px solid $graphite;
 				border-radius: 50px;
-				opacity: .7;
+				opacity: .5;
 				pointer-events: auto; // a tap nudges it (skill-hill.js)
 				cursor: pointer;
 				user-select: none;
@@ -728,7 +729,7 @@ section {
 					background-color: #1C1C1C;
 				}
 
-				// Muted takes on the skill colours, as the Figma pile, so the hill stays behind the form
+				// Muted takes on the skill colours, as the Figma pile, so the hill stays in the background
 				&[data-category="ux"] { --skill-colour: #C46A8D; }
 				&[data-category="ui"] { --skill-colour: #559FA9; }
 				&[data-category="ds"] { --skill-colour: #CB9855; }
@@ -736,6 +737,7 @@ section {
 				&[data-category="branding"] { --skill-colour: #8088D4; }
 			}
 		}
+
 
 		.contact-box {
 			position: relative;
@@ -833,15 +835,13 @@ section {
 				color: $ivory;
 			}
 
-			// Ink Black fill, so pills sliding behind are hidden by the fields
 			input,
 			textarea {
 				width: 100%;
 				padding: 0 16px;
 				border: 1px solid var(--pill-border, #{$dark-grey});
 				border-radius: 8px;
-				background-color: $off-black;
-				backdrop-filter: blur(5px);
+				background-color: $carbon; // as the section, so it reads unfilled (Figma) but hides pills behind it
 				color: inherit;
 				font: inherit;
 				font-size: max(16px, #{vw(18)}); // 16px floor stops iOS zooming in on focus
