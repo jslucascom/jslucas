@@ -6,24 +6,18 @@ section {
 	justify-content: center;
 	font-size: 2rem;
 	min-width: 100vw;
+	min-height: 100vh;
 	position: relative;
 	transition: background-color .4s;
 	padding-top: calc(var(--bs-gutter-x) * 0.5);
 	padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 
-	// Dark mode. Text inherits $ivory; secondary text reads --text-muted. Pill borders are
-	// $dark-grey. The fixed header reverses over these sections too (header-invert.js).
+	// Dark mode. Text inherits $ivory; pill borders are $dark-grey. The fixed header reverses over
+	// these sections too (header-invert.js).
 	&.dark {
 		background-color: $off-black;
 		color: $ivory;
-		--text-muted: #{$grey};
-		--pill-border: #{$dark-grey}; // .tag-button, .cta
-
-		.cta,
-		.cta:hover,
-		.cta:focus {
-			color: $ivory; // .cta hardcodes $off-black
-		}
+		--pill-border: #{$dark-grey};
 	}
 
 	&#hero {
@@ -177,7 +171,6 @@ section {
 		position: sticky;
 		top: 0;
 		z-index: 9999;
-		justify-content: start;
 		// Exactly the viewport, not 16:10: a fixed ratio overflowed narrower viewports and clipped the hero.
 		// laptop-3d.js fits whatever ratio this is into the model's screen, which --screen-color fills round.
 		width: 100vw;
@@ -193,7 +186,6 @@ section {
 		transition: opacity .4s, background-color .6s, filter .4s;
 		transform-origin: 0 0;
 		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
-		backface-visibility: hidden;
 		overflow: hidden; // .intro-scroll runs 50vh past the bottom
 		opacity: .96;
 		filter: blur(.5px);
@@ -395,23 +387,6 @@ section {
 			.hero-active & {
 				opacity: 1;
 			}
-		}
-	}
-
-	&#intro {
-		min-height: 350vh;
-	}
-
-	&#about {
-
-		.about-logo {
-			transform: scale(1.5) translateY(20px);
-			transform-origin: right;
-		}
-
-		.sticky-inner {
-			padding-top: vw(80);
-			padding-bottom: vw(80);
 		}
 	}
 
@@ -667,7 +642,6 @@ section {
 	}
 
 	&#contact {
-		position: relative;
 		min-height: 100vh;
 		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
 		justify-content: flex-start; // the column at the top (.section centres), the pile gathering to its right
@@ -694,24 +668,24 @@ section {
 				display: inline-flex;
 				align-items: center;
 				gap: .5em;
-				padding: .5em .85em; // 6 / 10 at 12px, scaling with the type
+				padding: .5em .85em;
 				@include font-body;
-				font-size: vw(12); // about 11px on phones too (vw() tracks --px there), so more fit
+				font-size: vw(12);
 				line-height: 1;
 				white-space: nowrap;
 				color: $pebble;
-				background: $off-black; // Ink Black, to stand off the Carbon section
+				background: $off-black;
 				border: .5px solid $graphite;
 				border-radius: 50px;
 				opacity: .5;
-				pointer-events: auto; // a tap nudges it (skill-hill.js)
+				pointer-events: auto;
 				cursor: pointer;
 				user-select: none;
 				will-change: transform;
 				transition: opacity .18s ease, color .18s ease, background-color .18s ease;
 
 				&[hidden] {
-					display: none; // the share left out on narrow screens
+					display: none;
 				}
 
 				&::before {
@@ -737,7 +711,6 @@ section {
 				&[data-category="branding"] { --skill-colour: #8088D4; }
 			}
 		}
-
 
 		.contact-box {
 			position: relative;
@@ -953,13 +926,6 @@ section {
 			gap: vw(32);
 		}
 
-		.skills__label {
-			@include font-body;
-			margin: 0;
-			font-size: vw(18);
-			line-height: 1.6;
-		}
-
 		.skills__pills {
 			display: flex;
 			flex-wrap: wrap;
@@ -1119,148 +1085,6 @@ section {
 			}
 		}
 	}
-
-	.spinning-text-container {
-		cursor: pointer;
-		width: vw(320);
-		aspect-ratio: 1 / 1;
-		scale: 0;
-		rotate: 90deg;
-		// #intro's .sticky-inner is already viewport-pinned while stuck, so this rides along on that
-		// instead of position:fixed.
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform: translateX(25vw) translateY(-10vw);
-		bottom: vw(-14);
-		right: vw(140);
-
-		.spinning-text-inner {
-			font-weight: 400;
-			background-image: url('/jslucas/images/memojis.png');
-			background-size: cover;
-			background-position: left;
-			background-repeat: no-repeat;
-			border-radius: 50%;
-			overflow: hidden;
-			transition: scale ease-out 130ms;
-
-			&:hover {
-				scale: 1.1;
-				background-position: center;
-			}
-
-			&:active {
-				scale: 0.9;
-				background-position: right;
-			}
-
-			.spin-svg {
-				display: block;
-				width: 100%;
-				height: 100%;
-
-				#circlePath {
-					stroke: $off-black;
-				}
-
-				.spin-text {
-					transform-origin: center center;
-					animation: spin 20s linear infinite;
-					// fill: $off-black !important;
-					font-size: 6px;
-					font-style: italic;
-					letter-spacing: 0px;
-					font-weight: 800;
-					text-transform: uppercase;
-					scale: .94;
-
-					#textPath {
-						display: flex;
-
-						span {
-							display: inline-flex;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	// #usp {
-	// 	position: relative;
-	// 	pointer-events: none;
-	// 	padding-left: vw(72);
-	// 	// padding-right: vw(24);
-
-	// 	#hero-btn {
-	// 		position: absolute;
-	// 		top: 0;
-	// 		left: 50%;
-	// 		transform: translateX(-50%);
-	// 	}
-
-	// 	li {
-	// 		padding-left: vw(32);
-	// 		display: flex;
-	// 		flex-direction: column;
-
-	// 		h3 {
-	// 			position: relative;
-	// 			overflow: visible;
-	// 			width: 110%;
-
-	// 			&::before {
-	// 				content: "";
-	// 				display: block;
-	// 				width: vw(18);
-	// 				height: vw(18);
-	// 				position: absolute;
-	// 				border-radius: 999px;
-	// 				top: 50%;
-	// 				transform: translateY(-50%);
-	// 				left: vw(-28);
-	// 				scale: 0;
-	// 				transition: scale .3s; // fast, un-staggered hide — reveal's transition (below) overrides this while #usp.is-revealed
-	// 			}
-	// 		}
-
-	// 		&:nth-child(1) {
-
-	// 			h3::before {
-	// 				background-color: $accent-ux-ui;
-	// 			}
-	// 		}
-
-	// 		&:nth-child(2) {
-
-	// 			h3::before {
-	// 				background-color: $accent-branding;
-	// 			}
-	// 		}
-
-	// 		&:nth-child(3) {
-
-	// 			h3::before {
-	// 				background-color: $accent-des-sys;
-	// 			}
-	// 		}
-
-	// 		&:nth-child(4) {
-
-	// 			h3::before {
-	// 				background-color: $accent-front-end;
-	// 			}
-	// 		}
-	// 	}
-
-	// 	// --dot-delay is set per <li> by initUspReveal() in scroll-controls.js, matching its text stagger.
-	// 	&.is-revealed li h3::before {
-	// 		scale: 1;
-	// 		transition: scale .6s;
-	// 		transition-delay: var(--dot-delay, 0s);
-	// 	}
-	// }
 }
 
 /* Scroll stage — any element, not just <section>. CSS holds, ScrollTrigger only scrubs. */

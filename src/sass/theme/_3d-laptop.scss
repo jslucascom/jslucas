@@ -36,7 +36,6 @@ html.laptop-hover * {
 	transform: translate(-30.7%, -50%) scale(1);
 	width: vw(1000);
 	aspect-ratio: 1000 / 100;
-	// animation: shadow 8s linear infinite;
 }
 
 // Hidden unless the model is still loading after a beat (laptop-3d.js LOADING_NOTE_DELAY)

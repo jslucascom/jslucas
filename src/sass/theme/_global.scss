@@ -11,6 +11,9 @@ html {
 	font-size: 100%;
 	-webkit-text-size-adjust: 100%; // no iOS text inflation in landscape
 	text-size-adjust: 100%;
+	// No sideways scroll. On html, which hands it to the viewport: iOS Safari ignores it on body alone and lets the
+	// whole page pan (the tag and gallery strips scroll in their own boxes)
+	overflow-x: hidden;
 }
 
 // See vw() (_mixins.scss)
@@ -22,10 +25,19 @@ html {
 	}
 }
 
-// No sideways scroll. On html, which hands it to the viewport: iOS Safari ignores it on body alone and lets the
-// whole page pan (the tag and gallery strips scroll in their own boxes)
-html {
-	overflow-x: hidden;
+// Lenis (scroll-controls.js) puts its classes on <html>. Native smooth scroll off while it drives, or the two
+// stack; no scrolling while it's stopped (page-exit.js)
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+
+.lenis.lenis-smooth {
+	scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+	overflow: clip;
 }
 
 body {
@@ -36,7 +48,7 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	background-color: $off-black;
-	overflow-x: clip; // not hidden: with html's below, hidden would make body its own scroller and break sticky
+	overflow-x: clip; // not hidden: with html's above, hidden would make body its own scroller and break sticky
 
 	&.hero-active {
 
@@ -53,7 +65,6 @@ body {
 
 	&:not(.hero-active) {
 
-		#nav,
 		#dock {
 			clip-path: inset(-50% 100% -50% -10%);
 			pointer-events: none;
@@ -73,26 +84,9 @@ body {
 		padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 	}
 
-	.scroll-position {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 40px;
-		height: 1000px;
-		background-image: url('../images/scroll-pos.png');
-		background-position: top left;
-	}
-
 	.sticky-screen-container {
 		position: relative;
 		height: 350vh; // 200vh hero reveal, then 150vh of #intro (initIntroScroll), as #portfolio rises over it
-
-		.screen-reveal {
-			position: sticky;
-			width: 100vw;
-			height: 100vh;
-			top: 0;
-		}
 	}
 
 	main {
@@ -109,20 +103,6 @@ body {
 			background-color: $ivory;
 			opacity: 1;
 		}
-	}
-
-	// Lenis. Native smooth scroll off while it drives, or the two stack.
-	html.lenis,
-	html.lenis body {
-		height: auto;
-	}
-
-	.lenis.lenis-smooth {
-		scroll-behavior: auto !important;
-	}
-
-	.lenis.lenis-stopped {
-		overflow: clip;
 	}
 
 	.header {
@@ -208,16 +188,6 @@ body {
 		}
 	}
 
-	// Nav text: currentColor outside the .dark band, $ivory inside it
-	#nav .nav-link[data-invert] {
-		background-image: linear-gradient(to bottom,
-				currentColor var(--inv-a, 0px), $ivory var(--inv-a, 0px),
-				$ivory var(--inv-b, 0px), currentColor var(--inv-b, 0px));
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-	}
-
 	// The case studies' back link and "Let's connect" label (navbar.astro): $off-black outside the .dark band,
 	// $ivory inside it, like the logo, so they still read over the ivory pager at the foot of the page
 	.header-back[data-invert],
@@ -229,165 +199,8 @@ body {
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
-
-	// "Let's talk" pill border: $dark-grey inside the .dark band, like .cta in a .dark section
-	#nav .cta[data-invert]::after {
-		content: "";
-		position: absolute;
-		inset: -1px; // border box, over .cta's own 1px border (same top edge the band is measured from)
-		border: 1px solid $dark-grey;
-		border-radius: inherit;
-		pointer-events: none;
-		mask-image: $inv-band;
-	}
-
-	#nav {
-		@include font-sans;
-		z-index: 999;
-
-		.nav {
-			align-items: center;
-			width: 100%;
-			height: 100%;
-			gap: vw(24);
-		}
-
-		.nav-item {
-			display: flex;
-			position: relative;
-
-			.nav-link {
-				@include font-sans;
-				font-size: vw(14);
-				letter-spacing: vw(.5);
-				font-weight: 900;
-				text-transform: uppercase;
-				font-style: italic;
-				margin-bottom: 0;
-				color: $off-black;
-			}
-		}
-	}
-
-	// #dock {
-	// 	@include font-sans;
-	// 	position: fixed;
-	// 	bottom: vw(40);
-	// 	left: 50%;
-	// 	z-index: 999;
-	// 	border-radius: 999px;
-	// 	pointer-events: none;
-	// 	transform: translate(-50%, 0%);
-	// 	transition: all .5s, clip-path 0s; // clip-path is GSAP's (mask reveal), a CSS transition would fight it
-	// 	// box-shadow: 0px 25px 10px -20px rgba(93, 91, 89, 0.1);
-
-	// 	.dock-wrap {
-	// 		position: relative;
-	// 		display: flex;
-	// 		pointer-events: auto;
-	// 		justify-content: space-evenly;
-	// 		padding: 4px 8px;
-	// 		border-radius: 999px;
-	// 		--active-height: 40px;
-	// 		transition: border .5s;
-	// 		// background-color: $ivory-trans;
-	// 		border: 1.5px solid $off-black;
-
-	// 		.dock-link {
-	// 			position: relative;
-	// 			height: var(--active-height);
-	// 			aspect-ratio: 2 / 1;
-	// 			z-index: 2;
-	// 			display: flex;
-	// 			justify-content: center;
-	// 			color: $ivory;
-	// 			text-decoration: none;
-	// 			align-content: center;
-	// 			flex-wrap: wrap;
-	// 			margin-left: -2px;
-	// 			margin-right: -2px;
-
-	// 			&-text {
-	// 				font-size: 12px;
-	// 				font-weight: 900;
-	// 				position: relative;
-	// 				text-transform: uppercase;
-	// 				font-style: italic;
-	// 				margin-bottom: 0;
-	// 				color: $off-black;
-
-	// 				.is-active & {
-	// 					color: $ivory;
-	// 				}
-	// 			}
-
-	// 			&:hover &-bg {
-	// 				opacity: .12;
-	// 			}
-
-	// 			&.is-active {
-
-	// 				.dock-link-text {
-	// 					color: $ivory;
-	// 				}
-
-	// 				&-bg {
-	// 					opacity: 1;
-	// 				}
-	// 			}
-
-	// 			&.view-my-cv {
-	// 				background-color: $accent-des-sys;
-	// 				// background-image: url("data:image/svg+xml,%3csvg width='16' height='19' viewBox='0 0 16 19' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M8.92518 14.1026H4.47378V13.1615H8.92518V14.1026Z' fill='black'/%3e%3cpath d='M12.9381 12.2655H4.47378V11.3244H12.9381V12.2655Z' fill='black'/%3e%3cpath d='M12.9381 10.4277H4.47378V9.48658H12.9381V10.4277Z' fill='black'/%3e%3cpath d='M12.9381 8.59061H4.47378V7.6495H12.9381V8.59061Z' fill='black'/%3e%3cpath d='M7.29749 3.06837V5.8917H4.47378V3.06837H7.29749Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M16 4.93049V17.4187H14.5881V18.8305H0V1.41185H1.41185V0H11.8748L16 4.93049ZM2.35296 16.4776H15.0589V5.57193H11.1848V0.941489H2.35296V16.4776ZM12.1259 4.64979H14.5221L12.1259 1.78549V4.64979Z' fill='black'/%3e%3c/svg%3e");
-	// 				// background-image:url("data:image/svg+xml,%3csvg width='15' height='16' viewBox='0 0 15 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.5947 4.18945V5.41113H12.7949V4.73438H9.50391V0.799805H1.99902V14.001H12.7949V12.2197L13 12.1172L13.5947 12.415V14.8008H12.3955V16H0V1.19922H1.19922V0H10.0898L13.5947 4.18945ZM10.3027 3.95117H12.3389L10.3027 1.51758V3.95117Z' fill='black'/%3e%3cpath d='M7.60938 12.9824H3.29492V12.1836H7.60938V12.9824Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13 6.00098C13.0639 6.00098 13.1271 6.00489 13.1895 6.01074C13.2032 6.01203 13.2168 6.01406 13.2305 6.01562C13.2815 6.02148 13.332 6.02846 13.3818 6.03809C13.389 6.03947 13.3962 6.04053 13.4033 6.04199L13.4521 6.05176C13.5004 6.0629 13.5479 6.07625 13.5947 6.09082C14.4089 6.34403 15 7.1035 15 8.00098C15 8.55972 14.7698 9.06387 14.4004 9.42676V12.1484L13 11.4473L11.5996 12.1484V9.42676C11.2665 9.09956 11.0478 8.65742 11.0078 8.16406C11.0026 8.11034 11 8.05597 11 8.00098C11 7.94398 11.0037 7.88771 11.0088 7.83203C11.0108 7.80745 11.0137 7.78311 11.0166 7.75879C11.018 7.74804 11.0189 7.73726 11.0205 7.72656C11.1452 6.81868 11.8774 6.10518 12.7949 6.01172C12.8624 6.00485 12.9308 6.00098 13 6.00098ZM13.4551 9.94824C13.4412 9.95149 13.427 9.9531 13.4131 9.95605C13.2797 9.98421 13.1418 10.001 13 10.001C12.7911 10.001 12.5897 9.96861 12.4004 9.90918V10.8535L12.7949 10.6562L12.8213 10.6436L13 10.5537L13.1787 10.6436L13.5996 10.8535V9.90918C13.5522 9.92406 13.5039 9.93684 13.4551 9.94824ZM12.8955 6.80566C12.8626 6.80877 12.83 6.81289 12.7979 6.81836C12.2314 6.91453 11.7998 7.40716 11.7998 8.00098C11.7998 8.59368 12.23 9.08417 12.7949 9.18164C12.8617 9.19316 12.93 9.20117 13 9.20117C13.11 9.20117 13.2162 9.18496 13.3174 9.15723C13.4153 9.13003 13.5084 9.09143 13.5947 9.04199C13.956 8.83511 14.2002 8.44705 14.2002 8.00098C14.2002 7.55473 13.9562 7.1658 13.5947 6.95898C13.5523 6.9347 13.5084 6.91264 13.4629 6.89355C13.3204 6.83392 13.1641 6.80078 13 6.80078C12.9648 6.80078 12.93 6.80269 12.8955 6.80566Z' fill='black'/%3e%3cpath d='M10.8 11.4219H3.29492V10.6221H10.8V11.4219Z' fill='black'/%3e%3cpath d='M10.43 9.06055C10.5273 9.27726 10.6503 9.479 10.8 9.65918V9.86035H3.29492V9.06055H10.43Z' fill='black'/%3e%3cpath d='M10.25 7.5C10.2184 7.66214 10.2 7.82956 10.2 8.00098C10.2 8.10184 10.2088 8.20103 10.22 8.29883H3.29492V7.5H10.25Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.72656 4.05078C6.59549 4.05201 7.29878 4.71881 7.2998 5.54199V6.55078H3.2998V5.54199C3.30082 4.71871 4.00495 4.05185 4.87402 4.05078H5.72656ZM4.87402 4.7959C4.4395 4.79691 4.08793 5.13034 4.08691 5.54199L4.08789 5.80566H6.51367V5.54199C6.51265 5.13033 6.16018 4.79686 5.72559 4.7959H4.87402Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.30078 1.80078C5.85441 1.8062 6.2998 2.25274 6.2998 2.80078C6.2998 3.34882 5.85441 3.79538 5.30078 3.80078C4.74616 3.79547 4.2998 3.34889 4.2998 2.80078C4.2998 2.25268 4.74616 1.80608 5.30078 1.80078ZM5.30078 2.48145C5.12425 2.48499 4.98341 2.62692 4.9834 2.80078C4.9834 2.97466 5.12423 3.11659 5.30078 3.12012C5.47634 3.11646 5.61719 2.97459 5.61719 2.80078C5.61718 2.62698 5.47633 2.48508 5.30078 2.48145Z' fill='black'/%3e%3c/svg%3e");
-	// 				// background-image: url("data:image/svg+xml,%3csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.5947 3.18945V4.05078H12.7949V3.73438H10.5039V0.799805H1.99902V14.001H12.7949V12.8359L13.2334 12.543L13.5947 12.7842V14.8008H12V16H0V1.59961H1.19922V0H11.0898L13.5947 3.18945ZM11.3027 2.95117H12.3389L11.3027 1.51758V2.95117Z' fill='black'/%3e%3cpath d='M7.60938 12.9824H3.29492V12.1836H7.60938V12.9824Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.2334 4.59961C14.7429 4.59961 15.9666 5.82358 15.9668 7.33301C15.9668 8.25901 15.5052 9.0759 14.8008 9.57031V12.7471L14.1787 12.333L13.2334 11.7021L12.2891 12.333L11.667 12.7471V9.57031C10.9624 9.07592 10.5 8.25911 10.5 7.33301C10.5002 5.82369 11.7241 4.59979 13.2334 4.59961ZM14 9.95508C13.7567 10.0261 13.4997 10.0664 13.2334 10.0664C12.967 10.0664 12.7102 10.0262 12.4668 9.95508V11.2529L13.0117 10.8896L13.2334 10.7412L14 11.252V9.95508ZM13.2334 5.40039C12.1659 5.40057 11.301 6.26552 11.3008 7.33301C11.3008 8.40065 12.1658 9.26643 13.2334 9.2666C14.3011 9.2666 15.167 8.40076 15.167 7.33301C15.1668 6.26541 14.301 5.40039 13.2334 5.40039Z' fill='black'/%3e%3cpath d='M10.6973 11.4219H3.29492V10.6221H10.6973V11.4219Z' fill='black'/%3e%3cpath d='M10 9.06055C10.1751 9.35895 10.3934 9.62839 10.6465 9.86035H3.29492V9.06055H10Z' fill='black'/%3e%3cpath d='M9.53711 7.5498C9.5533 7.80858 9.59936 8.0591 9.66992 8.29883H3.29492V7.5H9.53516L9.53711 7.5498Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.72656 4.05078C6.59549 4.05201 7.29878 4.71881 7.2998 5.54199V6.55078H3.2998V5.54199C3.30082 4.71871 4.00495 4.05185 4.87402 4.05078H5.72656ZM4.87402 4.7959C4.4395 4.79691 4.08793 5.13034 4.08691 5.54199L4.08789 5.80566H6.51367V5.54199C6.51265 5.13033 6.16018 4.79686 5.72559 4.7959H4.87402Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.30078 1.80078C5.85441 1.8062 6.2998 2.25274 6.2998 2.80078C6.2998 3.34882 5.85441 3.79538 5.30078 3.80078C4.74616 3.79547 4.2998 3.34889 4.2998 2.80078C4.2998 2.25268 4.74616 1.80608 5.30078 1.80078ZM5.30078 2.48145C5.12425 2.48499 4.98341 2.62692 4.9834 2.80078C4.9834 2.97466 5.12423 3.11659 5.30078 3.12012C5.47634 3.11646 5.61719 2.97459 5.61719 2.80078C5.61718 2.62698 5.47633 2.48508 5.30078 2.48145Z' fill='black'/%3e%3c/svg%3e");
-	// 				background-image: url("data:image/svg+xml,%3csvg width='16' height='17' viewBox='0 0 16 17' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M12.333 7C14.171 7 15.6669 8.52501 15.667 10.3994C15.667 11.4117 15.2216 12.3111 14.5322 12.9336V17L12.333 15.6611L10.1338 17V12.9336C9.44445 12.3111 9 11.4107 9 10.3994C9.00005 8.52502 10.4951 7.00018 12.333 7ZM13.6816 13.5029C13.2678 13.6903 12.813 13.7988 12.333 13.7988C11.8522 13.7988 11.398 13.6902 10.9854 13.5029V15.4697L12.333 14.6504L13.6816 15.4697V13.5029ZM12.333 7.86816C10.9644 7.8684 9.85161 9.00357 9.85156 10.3994C9.85156 11.7953 10.9643 12.9304 12.333 12.9307C13.7019 12.9307 14.8154 11.7954 14.8154 10.3994C14.8154 9.00343 13.7018 7.86816 12.333 7.86816Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M13.5947 4.18945V6.18945C13.3377 6.11009 13.0703 6.05499 12.7949 6.02539V4.73438H9.50391V0.799805H1.99902V14.001H9.13379V16H0V1.19922H1.19922V0H10.0898L13.5947 4.18945ZM10.3027 3.95117H12.3389L10.3027 1.51758V3.95117Z' fill='black'/%3e%3cpath d='M7.60938 12.9824H3.29492V12.1836H7.60938V12.9824Z' fill='black'/%3e%3cpath d='M8.00586 10.6221C8.01966 10.8966 8.0592 11.1638 8.12109 11.4219H3.29492V10.6221H8.00586Z' fill='black'/%3e%3cpath d='M8.20605 9.06055C8.1248 9.318 8.06751 9.58549 8.03418 9.86035H3.29492V9.06055H8.20605Z' fill='black'/%3e%3cpath d='M9.07812 7.5C8.86702 7.74436 8.68153 8.01176 8.52734 8.29883H3.29492V7.5H9.07812Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.92578 4.25C6.79489 4.25102 7.49898 4.9179 7.5 5.74121V6.75H3.5V5.74121C3.50102 4.9179 4.20511 4.25102 5.07422 4.25H5.92578ZM5.07422 4.99512C4.63965 4.99609 4.28715 5.32953 4.28613 5.74121L4.28711 6.00488H6.71387V5.74121C6.71285 5.32955 6.36038 4.99608 5.92578 4.99512H5.07422Z' fill='black'/%3e%3cpath fill-rule='evenodd' clip-rule='evenodd' d='M5.50098 2C6.0545 2.00555 6.5 2.45204 6.5 3C6.5 3.54796 6.0545 3.99447 5.50098 4C4.94636 3.99469 4.5 3.5481 4.5 3C4.5 2.4519 4.94636 2.0053 5.50098 2ZM5.50098 2.68066C5.32444 2.68421 5.18361 2.82614 5.18359 3C5.18359 3.17388 5.32443 3.31581 5.50098 3.31934C5.67642 3.31555 5.81738 3.17372 5.81738 3C5.81737 2.82628 5.67642 2.68443 5.50098 2.68066Z' fill='black'/%3e%3c/svg%3e");
-	// 				background-position: center right 10px;
-	// 				background-repeat: no-repeat;
-	// 				background-size: 28px;
-	// 				border-radius: 999px;
-	// 				aspect-ratio: 3 / 1;
-	// 				padding-right: 24px;
-
-	// 				.dock-link-text {}
-	// 			}
-
-	// 		}
-
-	// 		.dock-shape {
-	// 			position: absolute;
-	// 			height: var(--active-height);
-	// 			aspect-ratio: 2 / 1; // matches dock SVG's own viewBox
-	// 			top: 50%;
-	// 			left: 0px;
-	// 			z-index: 1;
-	// 			opacity: 0;
-	// 			border-radius: 999px;
-	// 			background-color: $off-black;
-	// 			margin-top: calc(var(--active-height) / -2);
-	// 		}
-
-	// 		// &::before {
-	// 		// 	content: "Menu";
-	// 		// 	background-image: url(../images/menu-bg.svg);
-	// 		// 	background-size: cover;
-	// 		// 	position: absolute;
-	// 		// 	right: 32px;
-	// 		// 	bottom: -20px;
-	// 		// 	font-size: 8px;
-	// 		// 	text-transform: uppercase;
-	// 		// 	color: $ivory;
-	// 		// 	font-weight: 800;
-	// 		// 	letter-spacing: 1px;
-	// 		// 	width: 64px;
-	// 		// 	height: 20px;
-	// 		// 	display: flex;
-	// 		// 	align-items: center;
-	// 		// 	justify-content: center;
-	// 		// }
-	// 	}
-	// }
 }
+
 // ─── Page transitions ───────────────────────────────────────────────────
 // Cross-document view transitions between the homepage and the case studies (both layouts load this
 // stylesheet). The page you're leaving sinks back and fades; the next one wipes up over it from the bottom.

@@ -1,12 +1,7 @@
 @use "sass:color";
 @use "sass:map";
 
-/* Button styles with rotating border */
-@property --angle {
-	syntax: '<angle>';
-	initial-value: 0deg;
-	inherits: false;
-}
+/* BUTTONS */
 
 // Tokens. Only two colours to set: the fill and the focus ring.
 // Everything else derives from the fill via HSL lightness, below.
@@ -25,42 +20,23 @@ $btn-radius: vw(4); // every CTA is a rounded rectangle, never a pill
 $btn-ring: $btn-focus-color;
 $btn-ring-width: 3px;
 $btn-ring-offset: 3px; // gap between button edge and ring
-$btn-depth: 0px; // press travel distance. tune for more/less tangibility
-$btn-pulse-duration: 4s;
-$btn-pulse-scale: 1.7; // how far each ring grows before fading out
 
 // Click squash. No shadow/depth trick — just scale, so this is what carries the "tangible" feel.
 $btn-press-scale-x: 1.1; // widens slightly
 $btn-press-scale-y: 0.8; // flattens more, this is the main squish
 $btn-press-move: 2px; // small sink, independent of any shadow
 
-// Sizes. lg min-height fixed at 56px per spec.
+// Sizes
 $btn-sizes: (
-	sm: (min-height: vw(48), padding: 0 vw(32), font-size: vw(12)),
-	md: (min-height: vw(48), padding: 0 vw(40), font-size: vw(14)),
 	lg: (min-height: vw(48), padding: 0 vw(40), font-size: vw(16)),
 );
-
-// Sonar ring: scale up, fade out, reset each cycle.
-// Two instances (::before/::after), offset via animation-delay below.
-@keyframes btn-pulse-ring {
-	0% {
-		transform: translate(-50%, -50%) scale(1);
-		opacity: 0.6;
-	}
-
-	30%,
-	100% {
-		transform: translate(-50%, -50%) scale($btn-pulse-scale);
-		opacity: 0;
-	}
-}
 
 .btn {
 	display: inline-flex;
 	width: fit-content;
 	align-items: center;
 	justify-content: center;
+	vertical-align: middle;
 	border: none;
 	border-radius: $btn-radius;
 	@include font-sans;
@@ -85,109 +61,29 @@ $btn-sizes: (
 		background-color 0.15s ease;
 
 	// Hover. Lighter fill only, shape untouched.
-	&:hover:not(:disabled):not(.is-disabled):not(.btn--glow) {
+	&:hover:not(:disabled) {
 		background: $btn-bg-hover;
 	}
 
 	// Focus. Keyboard only. Full outline shorthand on purpose to override Bootstrap.
-	&:focus-visible,
-	&.is-focus {
+	&:focus-visible {
 		outline: $btn-ring-width solid $btn-ring;
 	}
 
 	// Active/clicked. This is the whole trick now: fast snap into the squash, then the
 	// base transition's overshoot bounces it back out. No shadow doing any of the work.
-	&:active:not(:disabled):not(.is-disabled):not(.btn--glow),
-	&.is-active {
+	&:active:not(:disabled) {
 		transform: scale($btn-press-scale-x, $btn-press-scale-y) translateY($btn-press-move);
 		background: $btn-bg-active;
 		transition: transform 0.05s ease-out, background-color 0.05s ease;
 	}
 
 	// Disabled. Muted, inert, no reaction to interaction.
-	&:disabled,
-	&.is-disabled {
+	&:disabled {
 		opacity: 0.45;
 		cursor: not-allowed;
 		pointer-events: none;
 		transform: scale(1) translateY(0);
-	}
-
-	// Shape variants. No pill: CTAs keep the rounded rectangle.
-	&--stroke {
-		background-color: $btn-text;
-		color: $btn-bg;
-		border: 2px solid $btn-bg !important;
-		box-shadow: 0px 0px 0px 2px $ivory;
-	}
-
-	// fix later
-	&--glow {
-		position: relative;
-		white-space: nowrap;
-		animation: rotate 6s linear infinite;
-		background:
-			linear-gradient(83deg, rgba(109, 109, 109, 0) 8.11%, rgba(109, 109, 109, 0.2) 100%) padding-box,
-			linear-gradient(black 0 0) padding-box,
-			conic-gradient(from var(--angle),
-				#3f3f3f 0%,
-				#c9c9c9 17%,
-				#6d6d6d 35%,
-				#6d6d6d 51%,
-				#c9c9c9 68%,
-				#3f3f3f 84%) border-box;
-		border: 1px solid transparent;
-		box-shadow:
-			0 0 20px rgba(118, 118, 118, 0.3),
-			0 0 40px rgba(118, 118, 118, 0.15);
-
-		&:hover:not(:disabled):not(.is-disabled) {
-			box-shadow:
-				0 0 25px rgba(118, 118, 118, 0.4),
-				0 0 50px rgba(118, 118, 118, 0.2);
-			color: $btn-text;
-		}
-	}
-
-	// Icon. Square footprint.
-	&--icon {
-		padding: 0;
-		aspect-ratio: 1;
-	}
-
-	// Border + backdrop-filter rings, not box-shadow — lets the displacement filter distort
-	// the background as each ring expands. Needs <SvgFilter shape="pill" /> rendered in the DOM.
-	&--pulse {
-		position: relative; // anchors the ::before/::after rings
-		background-color: transparent !important;
-
-		@media (prefers-reduced-motion: reduce) {
-
-			&::before,
-			&::after {
-				animation: none; // no pulsing rings, just the plain button
-				opacity: 0;
-			}
-		}
-
-		&::before,
-		&::after {
-			content: '';
-			position: absolute;
-			left: 50%;
-			top: 50%;
-			width: 100%;
-			height: 100%;
-			border: 1px solid rgba($btn-bg, 0.6);
-			border-radius: inherit;
-			backdrop-filter: url(#pill-filter) saturate(1);
-			animation: btn-pulse-ring $btn-pulse-duration ease-out infinite;
-			pointer-events: none;
-		}
-
-		&::after {
-			animation-delay: calc(#{$btn-pulse-duration} / 10);
-		}
 	}
 
 	// Sizes, generated from the map above.
@@ -197,52 +93,5 @@ $btn-sizes: (
 			padding: map.get($props, padding);
 			font-size: map.get($props, font-size);
 		}
-	}
-}
-
-// Magnetic CTA. Pull driven by magnetic-button.js.
-.mag-zone {
-	--mag-pad: #{vw(48)}; // hit area beyond the button. Negative margin keeps layout unchanged.
-	display: inline-flex;
-	padding: var(--mag-pad);
-	margin: calc(var(--mag-pad) * -1);
-}
-
-.mag-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: vw(48);
-	padding: 0 vw(40);
-	border-radius: $btn-radius;
-	overflow: hidden;
-	@include font-sans;
-	@include font-sans;
-	text-transform: uppercase;
-	font-weight: 900;
-	font-style: italic;
-	letter-spacing: vw(.5);
-	font-size: vw(16);
-	color: $off-black;
-	text-decoration: none;
-	background: linear-gradient(165.72deg, #fff 21.15%, hsl(45 20% 60%) 81.93%);
-	background: radial-gradient(61.62% 92.03% at 50% 16.41%, #FFFFFF 0%, #CFCDC9 72.17%, #9E9B94 100%) /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */;
-	box-shadow: inset 0px -4px 38px #6B6861;
-	outline: $btn-ring-width solid transparent;
-	outline-offset: $btn-ring-offset;
-	transition: outline-color 0.15s ease;
-	will-change: transform;
-
-	&:hover {
-		color: $off-black;
-	}
-
-	&:focus-visible {
-		outline-color: $btn-ring;
-	}
-
-	&__label {
-		position: relative;
-		pointer-events: none;
 	}
 }

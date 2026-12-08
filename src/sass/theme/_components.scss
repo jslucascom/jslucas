@@ -1,6 +1,5 @@
 // COMPONENT
 
-
 /* Filter SVG */
 .filter {
 	width: 100%;
@@ -9,90 +8,18 @@
 	position: absolute;
 	inset: 0;
 
-	&.filter-circle {
-		aspect-ratio: 1;
-	}
-
 	&.filter-ellipse {
 		aspect-ratio: 1000 / 300;
 	}
-
-	&.filter-dock {
-		aspect-ratio: 328 / 40;
-		border-radius: 999px;
-	}
 }
 
-/* Main effect container */
-.effect {
-	opacity: 1;
-	height: 300px;
-	width: 300px;
-	border-radius: 300px;
-	position: fixed;
-	z-index: 999999;
-	background: hsl(0 0% 0% / 0);
-	backdrop-filter: url(#displacement-filter) saturate(1);
-	box-shadow:
-		0 0 2px 1px rgba(255, 255, 255, 0.15) inset,
-		0 0 10px 4px rgba(255, 255, 255, 0.15) inset,
-		0px 4px 16px rgba(17, 17, 26, 0.05),
-		0px 8px 24px rgba(17, 17, 26, 0.05),
-		0px 16px 56px rgba(17, 17, 26, 0.05),
-		0px 4px 16px rgba(17, 17, 26, 0.05) inset,
-		0px 8px 24px rgba(17, 17, 26, 0.05) inset,
-		0px 16px 56px rgba(17, 17, 26, 0.05) inset;
-}
-
-/* Displacement glass filter */
-
-main.active {
-	.svg-circle {
-		backdrop-filter: url(#circle-filter);
-	}
-}
-
-// #brand-mark and #dock live outside #main, so they key off body.hero-active (scroll-controls.js). The case
+// #brand-mark lives outside #main, so it keys off body.hero-active (scroll-controls.js). The case
 // studies have no hero to wait for, so the logo's lens is on from the start there
-body.case-study .svg-ellipse {
+body.case-study .svg-ellipse,
+body.hero-active .svg-ellipse {
 	backdrop-filter: url(#ellipse-filter);
 }
 
-body.hero-active {
-	.svg-ellipse {
-		backdrop-filter: url(#ellipse-filter);
-	}
-
-	.svg-dock {
-		backdrop-filter: url(#dock-filter);
-		border-radius: 999px;
-	}
-}
-
-.icon-bullet {
-	display: block;
-	width: 0;
-	height: 0;
-	max-width: vw(21);
-	max-height: vw(21);
-	border-radius: vw(12);
-
-	&.user-exp {
-		background-color: $accent-ux-ui;
-	}
-
-	&.user-int {
-		background-color: $accent-branding;
-	}
-
-	&.desi-sys {
-		background-color: $accent-des-sys;
-	}
-
-	&.fend-dev {
-		background-color: $accent-front-end;
-	}
-}
 // Thumbnail gradient backgrounds. Sets --thumb-bg; the element decides where to paint it.
 @each $name, $stops in $thumb-gradients {
 	.thumb-bg--#{$name} {

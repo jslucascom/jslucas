@@ -1,14 +1,4 @@
 /* FOOTER */
-footer {
-
-	&#hero-footer {
-		display: flex;
-		align-content: flex-end;
-		height: vw(120);
-		padding-bottom: vw(32);
-	}
-}
-
 // Figma "Footer Section" (1733:6336), 1512 wide: vw() px map one to one. 32 / 48 padding, the wordmark
 // (1416 × 240) 32 above the links row.
 // Revealed rather than scrolled in: pinned to the viewport's foot, under #main (z 240), whose bottom edge

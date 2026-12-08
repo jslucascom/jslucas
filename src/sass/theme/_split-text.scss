@@ -20,3 +20,10 @@
 	overflow-block: clip !important;
 	overflow-inline: visible !important;
 }
+
+// ticker-line: the title's glyphs stand taller than their 1em line (_section.scss), so the masks get room above and
+// below, and the roll goes past 100% to clear it (split-text.js)
+[ticker-line] .char-mask {
+	padding-block: .25em;
+	margin-block: -.25em;
+}

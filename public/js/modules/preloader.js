@@ -19,22 +19,23 @@ export function initPreloader({ lenis, splitReady }) {
 
 	window.__preloaderStarted = true; // stands down layout.astro's no-JS fallback timeout
 
-	// First load of the visit: always. Later loads in the same tab (back from a case study, a reload) start
-	// with it hidden (layout.astro's html.is-preloaded), so a cached laptop never flashes it, but bring it in if
-	// the laptop still isn't there after REPEAT_GRACE_MS: otherwise the hero shows with no laptop in it.
+	// First load of the visit: the full count. Later loads in the same tab (back from a case study, a reload) start
+	// with just its black cover (layout.astro's html.is-preloaded), lifted as soon as the page is ready: fonts in,
+	// text split, and the laptop drawn (not needed when arriving at a section, where it isn't in view). So the page
+	// never shows half set up, and a quick load never flashes the count. If it isn't ready after REPEAT_GRACE_MS,
+	// the ring and count come in over the cover as on a first load.
 	const root = document.documentElement;
 	if (root.classList.contains("is-preloaded")) {
-		// Arriving at a section (Back to work's #portfolio) never needs it: the laptop isn't in view there
-		if (getLaptopLoadProgress() >= 1 || window.__pendingHash) return el.remove();
+		let splitDone = false;
+		splitReady.then(() => (splitDone = true));
 		const waited = performance.now();
 		const wait = () => {
-			if (getLaptopLoadProgress() >= 1) {
+			if (splitDone && (window.__pendingHash || getLaptopLoadProgress() >= 1)) {
 				gsap.ticker.remove(wait);
-				el.remove();
+				gsap.to(el, { autoAlpha: 0, duration: 0.3, ease: "power1.inOut", onComplete: () => el.remove() });
 			} else if (performance.now() - waited > REPEAT_GRACE_MS) {
 				gsap.ticker.remove(wait);
 				root.classList.remove("is-preloaded");
-				gsap.from(el, { autoAlpha: 0, duration: 0.3, ease: "power1.out" });
 				start();
 			}
 		};
@@ -52,8 +53,9 @@ export function initPreloader({ lenis, splitReady }) {
 		if (!pageLoaded) window.addEventListener("load", () => (pageLoaded = true), { once: true });
 
 		let shown = 0;
+		const laptop = () => (window.__pendingHash ? 1 : getLaptopLoadProgress()); // a section link lands away from it
 		const target = () =>
-			(getLaptopLoadProgress() * MODEL_SHARE + (splitDone ? 0.1 : 0) + (pageLoaded ? 0.1 : 0)) * 100;
+			(laptop() * MODEL_SHARE + (splitDone ? 0.1 : 0) + (pageLoaded ? 0.1 : 0)) * 100;
 
 		const tick = () => {
 			const goal = target();

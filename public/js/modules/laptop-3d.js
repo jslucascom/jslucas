@@ -24,9 +24,9 @@ const SPIN = {
 };
 
 // Zoom phase. #laptop scales/moves until its screen sits on #screen's untransformed box (cover > 1 overshoots).
-// #screen: matrix3d on the model through the spin, easing to an unstretched fit from settleFrom (spin 0–1).
-// The zoom is then a plain scale to full size.
-const ZOOM = { cover: 1, settleFrom: .6, pushFrom: .6, growDown: .4 };
+// Through the spin the model's screen shows a drawing of #screen (addScreenOverlay); #screen itself takes over
+// at the spin's end, flat at its unstretched fit. The zoom is then a plain scale to full size.
+const ZOOM = { cover: 1, pushFrom: .6, growDown: .4 };
 // Where only a band of #screen shows on the laptop (phones):
 // pushFrom: the zoom carries the laptop up until its screen is that band at the top of the viewport (where the logo
 // and title come to rest) over 0–pushFrom, then pushes on in from the screen's top edge over pushFrom–1, until the
@@ -35,10 +35,6 @@ const ZOOM = { cover: 1, settleFrom: .6, pushFrom: .6, growDown: .4 };
 // back up: a dip. The canvas is lifted through the spin instead, to where the move up only grows the screen: of
 // the height it gains, this share goes on its bottom edge (so the cream under the title only ever grows) and the
 // rest on its top edge, up to the top of the viewport. .5 grows it evenly about a fixed centre.
-
-// #screen is shrunk by this fraction towards the model screen's centre through the spin, so its edges sit inside
-// the model's screen rather than over the bezel. Eases out over the settle, so it's exact by the end of the spin.
-const SPIN_INSET = 0.03;
 
 // Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_RAISE up, as a fraction of
 // viewport height; REST_SHIFT right, as a fraction of viewport width. Shadow sits separately (.laptop-shadow).
@@ -70,8 +66,8 @@ const SCREEN = { width: 1.0433, height: 0.6544, x: 0.0004, y: 0.0104, z: 0.396 }
 const CAMERA_COVER = { width: 0.012, height: 0.012, x: 0.0112, y: 0.0083, z: 0.7401 };
 
 // Corners in lid space, TL TR BR BL, of the largest centred area of the model's screen with #screen's own
-// aspect. #screen is mapped onto these, so it's never stretched whatever the viewport ratio. The rest of the
-// model's screen is filled with --screen-color. Rebuilt on resize (setScreenCorners).
+// aspect: where #screen's band sits when the spin hands over, so it's never stretched whatever the viewport ratio.
+// The rest of the model's screen is filled with --screen-color. Rebuilt on resize (setScreenCorners).
 let screenCorners = [];
 // That area's size as shares of the model's screen, [width, height].
 function screenFit(aspect) {
@@ -87,7 +83,7 @@ function setScreenCorners(aspect) {
 const corner = new THREE.Vector3();
 
 // ─── Module state ───────────────────────────────────────────────────────
-let scene, camera, renderer, loop, isMobile;
+let scene, camera, renderer, loop;
 let laptop = null;
 let laptopEl = null;
 let canvasEl = null; // the WebGL canvas
@@ -168,6 +164,206 @@ function overlayPlane(url, { width, height, x, y, z }, renderOrder) {
 	return mesh;
 }
 
+// ─── Screen texture ────────────────────────────────────
+// A plane over the model's screen showing a drawing of #screen: the band that's pinned to the screen (screenBand),
+// centred in it as #screen's own fit is (screenFit), and --screen-color round it. Drawn from #screen's live layout
+// (paintScreen), so it follows the markup and styles, not a copy of them. Only the header and the title are drawn:
+// everything else in #screen is hidden until the hero hands over. The badge isn't either: it spins in on #screen
+// itself once it takes over (scroll-controls.js, initIntroAccents).
+const SCREEN_PAINT_ROOTS = '.header, .intro-heading';
+const MAX_TEXTURE_PX = 4096;
+let screenOverlay = null;
+
+function addScreenOverlay(color) {
+	const mesh = new THREE.Mesh(
+		new THREE.PlaneGeometry(SCREEN.width, SCREEN.height),
+		new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
+	);
+	// Just in front of the model's screen (toward the viewer is -y here; that face is a hair off flat, y 0.0103 to
+	// 0.0105, so a plane at SCREEN.y cuts through it and the two fight), still behind the camera cover (0.0083)
+	mesh.position.set(SCREEN.x, SCREEN.y - 0.0006, SCREEN.z);
+	mesh.rotation.x = Math.PI / 2;
+	mesh.renderOrder = 10; // under the camera cover (11)
+	mesh.visible = false; // until there's a drawing to show
+	lidNode.add(mesh);
+	screenOverlay = { mesh, color, canvas: document.createElement('canvas') };
+}
+
+// The effective opacity of el, up to (not including) #screen.
+function opacityWithin(el) {
+	let o = 1;
+	for (let n = el; n && n !== domScreen; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+	return o;
+}
+
+// Whether el is drawn at all: shown, not faded out, not wiped out by a clip, not masked to a band (those only
+// show over dark sections, never on the screen).
+function painted(el) {
+	const cs = getComputedStyle(el);
+	if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+	if (cs.maskImage && cs.maskImage !== 'none') return false;
+	if (cs.webkitMaskImage && cs.webkitMaskImage !== 'none') return false;
+	if (/100%/.test(cs.clipPath)) return false; // the underline, wiped out until the hero hands over
+	return opacityWithin(el) > 0.01;
+}
+
+const isTransparent = (colour) => colour === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(colour);
+
+// Outline of a box with its border-radius, for fills and strokes. 50% (or more) radii make an ellipse.
+function boxPath(ctx, x, y, w, h, cs) {
+	ctx.beginPath();
+	const radius = cs.borderTopLeftRadius;
+	if (radius.endsWith('%') && parseFloat(radius) >= 50) {
+		ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+	} else {
+		ctx.roundRect(x, y, w, h, Math.min(parseFloat(radius) || 0, w / 2, h / 2));
+	}
+}
+
+// Draws the band of #screen (band-local CSS px) into ctx. Layout is read with #screen and any transformed element
+// inside it set flat, then each transform is put back on the canvas, so rotated pieces (the "Hire a" badge) come
+// out as they look. One level of transform deep, which is all the header and title use.
+function paintScreen(ctx, band) {
+	const roots = [...domScreen.querySelectorAll(SCREEN_PAINT_ROOTS)];
+	const saved = {
+		visibility: domScreen.style.visibility,
+		transform: domScreen.style.transform,
+		clipPath: domScreen.style.clipPath,
+		bandTop: domScreen.style.getPropertyValue('--screen-band-top')
+	};
+	// Flat, but still a containing block for the fixed header, as it is while transformed
+	domScreen.style.visibility = 'visible';
+	domScreen.style.transform = 'matrix(1, 0, 0, 1, 0, 0)';
+	domScreen.style.clipPath = 'none';
+	domScreen.style.setProperty('--screen-band-top', band.top + 'px'); // as through the spin
+
+	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]);
+	const transformed = els
+		.map((el) => ({ el, cs: getComputedStyle(el) }))
+		.filter(({ cs }) => cs.transform && cs.transform !== 'none')
+		.map(({ el, cs }) => ({ el, matrix: new DOMMatrix(cs.transform), origin: cs.transformOrigin.split(' ').map(parseFloat), inline: el.style.transform }));
+	transformed.forEach(({ el }) => (el.style.transform = 'none'));
+
+	const box = domScreen.getBoundingClientRect();
+	const left = box.left, top = box.top + band.top;
+	const local = (r) => ({ x: r.left - left, y: r.top - top, w: r.width, h: r.height });
+	transformed.forEach((t) => (t.rect = local(t.el.getBoundingClientRect())));
+	const transformOf = (el) => transformed.find((t) => t.el === el || t.el.contains(el));
+
+	// Measured first, drawn after, so nothing is laid out again between reads
+	const ops = [];
+	for (const el of els) {
+		if (!painted(el)) continue;
+		const cs = getComputedStyle(el);
+		const r = local(el.getBoundingClientRect());
+		const t = transformOf(el);
+		const alpha = opacityWithin(el);
+		const fill = !isTransparent(cs.backgroundColor);
+		const border = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && !isTransparent(cs.borderTopColor);
+		if (fill || border) ops.push({ kind: 'box', r, cs, t, alpha, fill, border, bw: parseFloat(cs.borderTopWidth) });
+		if (el.tagName === 'IMG' && el.complete && el.naturalWidth) ops.push({ kind: 'img', r, el, t, alpha });
+		for (const node of el.childNodes) {
+			if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+			const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+			// One character at a time, from its own laid-out box, so letter-spacing, kerning and line breaks are the
+			// browser's, not the canvas's
+			const range = document.createRange();
+			for (let i = 0; i < node.data.length; i++) {
+				const ch = node.data[i];
+				if (!ch.trim()) continue;
+				range.setStart(node, i);
+				range.setEnd(node, i + 1);
+				const cr = range.getClientRects()[0];
+				if (cr) ops.push({ kind: 'char', r: local(cr), ch, font, color: cs.color, t, alpha });
+			}
+		}
+	}
+
+	transformed.forEach(({ el, inline }) => (el.style.transform = inline));
+	domScreen.style.visibility = saved.visibility;
+	domScreen.style.transform = saved.transform;
+	domScreen.style.clipPath = saved.clipPath;
+	domScreen.style.setProperty('--screen-band-top', saved.bandTop);
+
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(0, 0, band.W, band.h);
+	ctx.clip();
+	for (const op of ops) {
+		ctx.save();
+		ctx.globalAlpha = op.alpha;
+		if (op.t) {
+			const { rect, origin: [ox, oy], matrix: m } = op.t;
+			ctx.translate(rect.x + ox, rect.y + oy);
+			ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+			ctx.translate(-(rect.x + ox), -(rect.y + oy));
+		}
+		const { x, y, w, h } = op.r;
+		if (op.kind === 'box') {
+			if (op.fill) {
+				boxPath(ctx, x, y, w, h, op.cs);
+				ctx.fillStyle = op.cs.backgroundColor;
+				ctx.fill();
+			}
+			if (op.border) {
+				boxPath(ctx, x + op.bw / 2, y + op.bw / 2, w - op.bw, h - op.bw, op.cs);
+				ctx.lineWidth = op.bw;
+				ctx.strokeStyle = op.cs.borderTopColor;
+				ctx.stroke();
+			}
+		} else if (op.kind === 'img') {
+			ctx.drawImage(op.el, x, y, w, h);
+		} else {
+			ctx.font = op.font;
+			ctx.fillStyle = op.color;
+			ctx.textBaseline = 'alphabetic';
+			// A text box is the font's ascent over its descent, so the baseline sits the ascent down from its top
+			const ascent = ctx.measureText(op.ch).fontBoundingBoxAscent;
+			ctx.fillText(op.ch, x, y + ascent);
+		}
+		ctx.restore();
+	}
+	ctx.restore();
+}
+
+// Redraws the screen texture at the current band size. Called once the model, fonts and images are in, and on resize.
+function updateScreenTexture() {
+	if (!screenOverlay || !domScreen) return;
+	const band = screenBand();
+	const [fw, fh] = screenFit(band.W / band.h); // the band's share of the model's screen
+	const k = Math.min(window.devicePixelRatio || 1, 2);
+	const width = Math.min(MAX_TEXTURE_PX, Math.round((band.W / fw) * k));
+	const height = Math.round((width * SCREEN.height) / SCREEN.width);
+	const { canvas, mesh, color } = screenOverlay;
+	canvas.width = width;
+	canvas.height = height;
+	const ctx = canvas.getContext('2d');
+	ctx.fillStyle = color;
+	ctx.fillRect(0, 0, width, height);
+	const s = (fw * width) / band.W;
+	ctx.setTransform(s, 0, 0, s, ((1 - fw) * width) / 2, ((1 - fh) * height) / 2);
+	paintScreen(ctx, band);
+	ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+	// A new texture each time: a texture's size is fixed once it's on the GPU
+	const texture = new THREE.CanvasTexture(canvas);
+	texture.colorSpace = THREE.SRGBColorSpace;
+	texture.minFilter = THREE.LinearFilter;
+	texture.generateMipmaps = false;
+	texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+	mesh.material.map?.dispose();
+	mesh.material.map = texture;
+	mesh.material.needsUpdate = true;
+	mesh.visible = spinProgress < 1;
+	loop?.start();
+}
+
+// Once fonts and the header and title's images are ready: everything paintScreen measures.
+function whenScreenReady() {
+	const images = [...domScreen.querySelectorAll(`${SCREEN_PAINT_ROOTS.split(', ').map((s) => s + ' img').join(', ')}`)];
+	return Promise.all([document.fonts.ready, ...images.map((img) => img.decode().catch(() => {}))]);
+}
+
 function addLight(intensity, x, y, z) {
 	const light = new THREE.DirectionalLight(0xffffff, intensity);
 	light.position.set(x, y, z);
@@ -188,6 +384,7 @@ function prepareModel(gltf) {
 	// Unlit, untone-mapped, so it matches #screen's --screen-color exactly where #screen's fit leaves gaps.
 	const screenColor = domScreen && getComputedStyle(domScreen).getPropertyValue('--screen-color').trim();
 	const screenMaterial = new THREE.MeshBasicMaterial({ color: screenColor || 0x000000, toneMapped: false });
+	if (lidNode && domScreen) addScreenOverlay(screenColor || '#000');
 	const interiorDarkMeshes = ['Object_18', 'Object_19', 'Object_20', 'Object_29']; // baseColor baked in GLB, so darken here
 
 	laptop.traverse((child) => {
@@ -377,7 +574,7 @@ function measureZoomEnd(quad, fromScale) {
 	const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
 	const scale = ZOOM.cover / fromScale;
 	const [sx, sy] = screenOrigin();
-	const box = laptopEl.getBoundingClientRect(), ox = box.left + box.width / 2 - sx, oy = box.top + box.height / 2 - sy; // transform-origin
+	const box = laptopEl.getBoundingClientRect(), ox = box.left + box.width / 2 - sx, oy = box.top - heroUnpinned() + box.height / 2 - sy; // transform-origin
 	const band = screenBand();
 	const cx = band.W / 2, cy = isBanded(band) ? band.h / 2 : band.H / 2; // banded: to the top, not the middle
 	return { scale, ox, oy, x: cx - ox - ((x0 + x1) / 2 - ox) * scale, y: cy - oy - ((y0 + y1) / 2 - oy) * scale };
@@ -439,17 +636,26 @@ function liftFor(t, unliftedY) {
 	return e * (goal - unliftedY);
 }
 
-// #screen's untransformed top-left in viewport px.
+// The laptop and #screen are each in their own sticky layer (#hero's .sticky-inner, and #screen itself), both
+// pinned to the viewport's top all through the spin and zoom. Everything here is measured as they sit there,
+// whatever the scroll: the zoom's measurements are kept until the next resize, and a resize can come while
+// the page is scrolled well past the hero, where the two layers have scrolled away by different amounts.
+// Measured from there, every later zoom would be thrown off (the laptop flying up, #screen dropping down).
+
+// How far #hero's sticky layer, which holds the canvas and #laptop, is from where it's pinned (0 while pinned).
+const heroUnpinned = () => canvasEl.closest('.sticky-inner')?.getBoundingClientRect().top ?? 0;
+
+// #screen's untransformed top-left in viewport px, pinned (sticky top: 0).
 function screenOrigin() {
-	const parent = domScreen.parentElement.getBoundingClientRect();
-	return [parent.left, Math.min(Math.max(parent.top, 0), parent.bottom - domScreen.offsetHeight)]; // sticky top: 0
+	return [domScreen.parentElement.getBoundingClientRect().left, 0];
 }
 
 // NDC to px, relative to #screen's untransformed top-left.
 function toScreenPx(ndc) {
 	const canvas = canvasEl.getBoundingClientRect(); // includes the --laptop-zoom transform
 	const [sx, sy] = screenOrigin();
-	return ndc.map(([x, y]) => [canvas.left + (x + 1) / 2 * canvas.width - sx, canvas.top + (1 - y) / 2 * canvas.height - sy]);
+	const top = canvas.top - heroUnpinned();
+	return ndc.map(([x, y]) => [canvas.left + (x + 1) / 2 * canvas.width - sx, top + (1 - y) / 2 * canvas.height - sy]);
 }
 
 // The part of #screen that's pinned to the model's screen: a band through its middle, full width and in the
@@ -469,22 +675,13 @@ const bandAspect = () => {
 	return W / h;
 };
 
-// Maps a W×H box onto quad TL TR BR BL (Heckbert square-to-quad), as column-major matrix3d values.
-function quadMatrix([[x0, y0], [x1, y1], [x2, y2], [x3, y3]], W, H) {
-	const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
-	const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
-	const den = dx1 * dy2 - dx2 * dy1;
-	const g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
-	const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
-	return [a / W, d / W, 0, g / W, b / H, e / H, 0, h / H, 0, 0, 1, 0, x0, y0, 0, 1];
-}
-
-// Unstretched fit of the band (W×h, band-local) inside quad, centred, as matrix3d values (transform-origin 0 0).
-function fitMatrix(quad, W, h) {
+// Unstretched fit of the band (W×h, band-local) inside quad, centred, as a 2D transform for #screen (transform-origin
+// 0 0), with #screen moved up by the band's top so the band is what lands in the quad.
+function fitTransform(quad, { W, h, top }) {
 	const xs = quad.map(([x]) => x), ys = quad.map(([, y]) => y);
 	const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
 	const s = Math.min((x1 - x0) / W, (y1 - y0) / h);
-	return [s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1, 0, (x0 + x1) / 2 - s * W / 2, (y0 + y1) / 2 - s * h / 2, 0, 1];
+	return `matrix(${s}, 0, 0, ${s}, ${(x0 + x1) / 2 - s * W / 2}, ${(y0 + y1) / 2 - s * h / 2 - s * top})`;
 }
 
 // The same fit on the open screen, as a scale + origin for the zoom.
@@ -501,7 +698,7 @@ function measureZoomFrom(quad) {
 	};
 }
 
-// Spin: pinned to the model's screen, eased to the unstretched fit by the end. Zoom: scale only.
+// Spin: hidden behind the drawing until the screen's flat, then at its unstretched fit. Zoom: scale only.
 function poseDomScreen() {
 	if (!domScreen || !openNdc) return;
 	if (!zoomEnd || !zoomFrom) {
@@ -515,6 +712,7 @@ function poseDomScreen() {
 		zoomProgress = p;
 	}
 	applyLaptopZoom();
+	if (screenOverlay?.mesh.material.map) screenOverlay.mesh.visible = spinProgress < 1; // once it's drawn
 
 	const band = screenBand(), banded = isBanded(band);
 	const zooming = zoomProgress > 0 && spinProgress === 1;
@@ -567,26 +765,16 @@ function poseDomScreen() {
 		return;
 	}
 
-	domScreen.style.transformOrigin = ''; // back to the SCSS 0 0 for matrix3d
+	domScreen.style.transformOrigin = ''; // back to the SCSS 0 0 for fitTransform
 	let quad = toScreenPx(projectScreenNDC());
 	const lift = liftFor(spinProgress, quadMidY(quad) - spinLift), dy = lift - spinLift;
 	setSpinLift(lift);
 	if (dy) quad = quad.map(([x, y]) => [x, y + dy]);
-	const [[x0, y0], [x1, y1], , [x3, y3]] = quad;
-	const facing = (x1 - x0) * (y3 - y0) - (y1 - y0) * (x3 - x0) > 0;
-	domScreen.style.visibility = facing ? '' : 'hidden';
-	if (!facing) return;
-	const k = Math.min(Math.max((spinProgress - ZOOM.settleFrom) / (1 - ZOOM.settleFrom), 0), 1);
-	const settle = k * k * (3 - 2 * k); // smoothstep
-	const inset = SPIN_INSET * (1 - settle);
-	if (inset > 0) {
-		const cx = quad.reduce((s, [x]) => s + x, 0) / 4, cy = quad.reduce((s, [, y]) => s + y, 0) / 4;
-		quad = quad.map(([x, y]) => [x + (cx - x) * inset, y + (cy - y) * inset]);
-	}
-	const m = quadMatrix(quad, band.W, band.h); // the band onto the screen...
-	const fit = fitMatrix(quad, band.W, band.h); // follows the laptop's growth, lands on zoomFrom at spin 1
-	// ...so #screen's own coordinates are moved up by the band's top first
-	domScreen.style.transform = `matrix3d(${m.map((v, i) => v + (fit[i] - v) * settle).join()}) translateY(${-band.top}px)`;
+	// The drawing is the screen through the spin. #screen takes over once it's done, at the same flat fit the
+	// zoom starts from, so there's nothing to keep in step with the model while it turns
+	const flat = spinProgress >= 1;
+	domScreen.style.visibility = flat ? '' : 'hidden';
+	if (flat) domScreen.style.transform = fitTransform(quad, band);
 }
 
 function renderFrame() {
@@ -617,7 +805,7 @@ function initWebGL(container) {
 	camera.position.set(0, 2, 8);
 	camera.lookAt(0, 0, 0);
 
-	isMobile = window.innerWidth < 768;
+	const isMobile = window.innerWidth < 768;
 	// No shadows. MSAA on phones only: their canvas is a quarter of a laptop's pixels, so it's cheap there, and at
 	// phone sizes the model's edges otherwise step and crawl as it bobs and spins (reads as shaking). Desktop's
 	// larger, 2× canvas doesn't need it, and its frame budget goes to scroll
@@ -645,6 +833,7 @@ function initWebGL(container) {
 
 	new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(modelFile, (gltf) => {
 		prepareModel(gltf);
+		if (screenOverlay) whenScreenReady().then(updateScreenTexture);
 		// The mobile slot is bounded by the hero heading, which moves once its web fonts land
 		document.fonts?.ready.then(() => {
 			if (!restSlot()) return;
@@ -702,6 +891,7 @@ export function initLaptop3D() {
 		// layout. Cheap enough here: address-bar resizes no longer reach this far.
 		if (camera.fov !== prevFov || restSlot()) centreRestPose();
 		zoomEnd = zoomFrom = openNdc = endFit = null; // re-measured for the new viewport
+		updateScreenTexture(); // the band's size and shape follow the viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes
 		if (loop.isVisible()) renderer.render(scene, camera);
 	}

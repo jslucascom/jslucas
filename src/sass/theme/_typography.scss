@@ -101,6 +101,11 @@
 	font-display: swap;
 }
 
+::selection {
+	background: $accent-front-end;
+	color: $off-black;
+}
+
 /* TYPOGRAPHY */
 h1,
 .h1,
@@ -117,7 +122,6 @@ h6,
 	@include font-display-sans;
 	font-style: italic;
 	line-height: 1.4;
-	// text-transform: uppercase;
 
 	i {
 		@include font-display-serif;
@@ -136,7 +140,6 @@ h1,
 .h1 {
 	font-size: vw(164);
 	line-height: 1.1;
-	// letter-spacing: vw(-2);
 }
 
 h2,
@@ -169,20 +172,8 @@ h5,
 
 p,
 .p {
-	// @include clamp-text(16, 20, 40);
 	font-size: vw(18);
 	text-wrap: pretty; // never leaves a single word on the last line
-
-	// Figma "Paragraph small": 14 at 180%
-	&.smaller {
-		font-size: vw(14);
-		line-height: 1.8;
-	}
-
-	&.bigger {
-		// @include clamp-text(20, 22, 48);
-		font-size: vw(20);
-	}
 }
 
 // Text styles shared by both templates (the case studies use them throughout). Scale with the page via vw(),
@@ -267,84 +258,4 @@ strong {
 
 .font-display {
 	@include font-display;
-}
-
-.font-sans {
-	@include font-sans;
-}
-
-.font-serif,
-em,
-i {
-
-	&.no-italic {
-		font-style: normal;
-	}
-}
-
-a.skip-link:active,
-a.skip-link:focus {
-	position: absolute;
-	width: auto;
-	height: auto;
-	overflow: visible;
-	height: 32px;
-	z-index: 400;
-	clip: auto;
-	white-space: normal;
-}
-
-// CTA with a coloured dot, like .tag-button in the portfolio filter but a rounded rectangle, as every CTA.
-// Pick the dot colour with a modifier (.cta--front-end etc.) or style="--tag-colour: …".
-.cta {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	flex: 0 0 auto;
-	border: 1px solid var(--pill-border, #{$dark}); // $dark-grey inside .dark
-	border-radius: vw(4);
-	cursor: pointer;
-	line-height: 1;
-	text-decoration: none;
-	padding: vw(6) vw(10) vw(6) vw(28);
-
-	font-weight: 900;
-	text-transform: uppercase;
-	font-style: italic;
-	margin-bottom: 0;
-	color: $off-black;
-
-	&::before {
-		content: "";
-		display: block;
-		width: vw(18);
-		height: vw(18);
-		position: absolute;
-		left: vw(6);
-		top: 50%;
-		transform: translateY(-50%);
-		border-radius: 999px;
-		background-color: var(--tag-colour, #{$off-black});
-	}
-
-	&:hover,
-	&:focus {
-		color: $off-black;
-	}
-
-	&--ux-ui {
-		--tag-colour: #{$accent-ux-ui};
-	}
-
-	&--branding {
-		--tag-colour: #{$accent-branding};
-	}
-
-	&--des-sys {
-		--tag-colour: #{$accent-des-sys};
-	}
-
-	&--front-end {
-		--tag-colour: #{$accent-front-end};
-	}
 }

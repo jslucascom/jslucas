@@ -5,7 +5,6 @@
 
 import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
 import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/jslucas/js/modules/split-text.js";
-import { initMagneticButtons } from "/jslucas/js/modules/magnetic-button.js";
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initPreloader } from "/jslucas/js/modules/preloader.js";
 import { initPageExit } from "/jslucas/js/modules/page-exit.js";
@@ -50,6 +49,21 @@ function maskRevealOnHeroActive(el) {
 	});
 }
 
+// ─── Screen hand-off ────────────────────────────────────────────────────
+// The spin's end, where #screen itself takes over from the laptop's drawing of it (laptop-3d.js). What
+// animates on #screen has to wait for it: the drawing is a still. Same on/off contract as hero-active.
+let handedOff = false;
+const handOffListeners = [];
+const onHandOffChange = (fn) => {
+	handOffListeners.push(fn);
+	if (handedOff) fn(true);
+};
+function setHandedOff(on) {
+	if (on === handedOff) return;
+	handedOff = on;
+	handOffListeners.forEach((fn) => fn(on));
+}
+
 function setHeroActive(active) {
 	if (active === heroActive) return;
 	heroActive = active;
@@ -73,38 +87,7 @@ const stageTrigger = (stage, vars = {}) => ({
 	...vars
 });
 
-// [data-text-reveal]: scrubs each [chars-scroll-reveal] paragraph in turn, equal back-to-back slices,
-// then holds the finished state for the last data-hold-vh (default 15).
-const DEFAULT_HOLD_VH = 15;
-
-function initTextRevealStage(stage) {
-	const texts = [...stage.querySelectorAll("[chars-scroll-reveal]")];
-	if (!texts.length) return;
-
-	const holdVh = parseFloat(stage.dataset.holdVh) || DEFAULT_HOLD_VH;
-	// Share of the stuck range spent revealing. Derived, so CSS owns the distance.
-	const revealRatio = () => 1 - (window.innerHeight * holdVh / 100) / stageScrollDistance(stage);
-
-	// Animate .about-logo translateY from 30px to -30px over the text reveal.
-	const logo = stage.querySelector(".about-logo");
-	if (logo) {
-		gsap.set(logo, { y: 20 });
-		gsap.to(logo, {
-			y: -20,
-			scrollTrigger: stageTrigger(stage)
-		});
-	}
-
-	ScrollTrigger.create(stageTrigger(stage, {
-		// Tweens looked up fresh each time. SplitText's onSplit can resolve late (font loading)
-		onUpdate: (self) => {
-			const progress = gsap.utils.clamp(0, 1, self.progress / revealRatio()) * texts.length;
-			texts.forEach((el, i) => getSplitTween(el)?.progress(gsap.utils.clamp(0, 1, progress - i)));
-		}
-	}));
-}
-
-// Unpinned [data-text-reveal] (#values): the same back-to-back paragraph scrub, starting REVEAL_LEAD_VH before the
+// [data-text-reveal] (#values): scrubs each [chars-scroll-reveal] paragraph in turn, back to back, starting REVEAL_LEAD_VH before the
 // dock's link lands (its section's top at the viewport's top), so the copy is already filling in on arrival, and
 // scrubbing in over REVEAL_SPAN_VH. Phones skip it: the copy is just there.
 const REVEAL_SPAN_VH = 50;
@@ -299,7 +282,7 @@ function initHorizontalScrub(stage, track, scrollDistance) {
 	sizeStage();
 
 	// Skew scales with scroll speed and always tweens back to 0, so a slowing scroll eases out naturally
-	// rather than snapping. transform-origin lives in _horizontal-scroll.scss.
+	// rather than snapping. transform-origin lives in _section.scss.
 	const skewProxy = { skew: 0 };
 	const skewSetter = gsap.quickSetter(track, "skewX", "deg");
 	const clampSkew = gsap.utils.clamp(-20, 20);
@@ -376,8 +359,7 @@ function initSidewaysScroll(stage, track, scrollDistance) {
 }
 
 function initScrollStages(splitReady) {
-	document.querySelectorAll(".sticky-container[data-text-reveal]").forEach(initTextRevealStage);
-	document.querySelectorAll("[data-text-reveal]:not(.sticky-container)").forEach((block) => initTextRevealInline(block, splitReady));
+	document.querySelectorAll("[data-text-reveal]").forEach((block) => initTextRevealInline(block, splitReady));
 	document.querySelectorAll(".sticky-container[data-horizontal-scroll]").forEach(initHorizontalScrollStage);
 	initValueCards();
 	initUspReveal(splitReady);
@@ -474,21 +456,33 @@ function initDock() {
 }
 
 // ─── Intro title accents ────────────────────────────────────────────────
-// The underline wipes in under "Who Codes!" once the laptop zoom has finished (body.hero-active), and tucks
-// away again if the visitor scrolls back into the zoom. The "Hire a" badge is simply there throughout.
-function initIntroAccents() {
+// The title is on the laptop's screen through the spin. As the spin hands the screen over, each line ticks over
+// (split-text ticker-line), then the "Hire a" badge zooms and spins in, and once it lands the underline wipes in
+// under "Who Codes!". All of it goes back if the visitor scrolls back into the spin.
+const BADGE_HIDDEN = { autoAlpha: 0, scale: 0.6, rotation: -14 };
+const BADGE_SHOWN = { autoAlpha: 1, scale: 1, rotation: -4 }; // -4: its resting tilt (_section.scss)
+const UNDERLINE_HIDDEN = { clipPath: "inset(0% 100% 0% 0%)" };
+const UNDERLINE_SHOWN = { clipPath: "inset(0% 0% 0% 0%)" };
+const BADGE_DELAY = 0.7; // after the ticker's first characters have gone round
+
+function initIntroAccents(splitReady) {
+	const lines = document.querySelectorAll(".intro-title__line[split-text]");
+	const badge = document.querySelector(".intro-title__badge");
 	const underline = document.querySelector(".intro-title__underline");
-	if (!underline) return;
 
-	const UNDERLINE_HIDDEN = "inset(0% 100% 0% 0%)";
-	const UNDERLINE_SHOWN = "inset(0% 0% 0% 0%)";
-	if (underline) gsap.set(underline, { clipPath: UNDERLINE_HIDDEN });
+	if (badge) gsap.set(badge, { ...BADGE_HIDDEN, transformOrigin: "50% 50%" });
+	if (underline) gsap.set(underline, UNDERLINE_HIDDEN);
+	const wipeIn = (delay = 0) => underline && gsap.to(underline, { ...UNDERLINE_SHOWN, duration: 0.8, delay, ease: "power2.out", overwrite: true });
 
-	onHeroActiveChange((active) => {
-		if (active) {
-			if (underline) gsap.to(underline, { clipPath: UNDERLINE_SHOWN, duration: 0.8, delay: 0.45, ease: "power2.out", overwrite: true });
+	onHandOffChange((on) => {
+		splitReady.then(() => lines.forEach((el, i) => (on ? revealSplitText(el, { delay: i * 0.15 }) : hideSplitText(el, { timeScale: 2 }))));
+		if (on) {
+			// The badge's tween is overwritten (and its onComplete dropped) if the visitor scrolls back first
+			if (badge) gsap.to(badge, { ...BADGE_SHOWN, duration: 0.7, delay: BADGE_DELAY, ease: "back.out(1.8)", overwrite: true, onComplete: wipeIn });
+			else wipeIn(BADGE_DELAY);
 		} else {
-			if (underline) gsap.to(underline, { clipPath: UNDERLINE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
+			if (badge) gsap.to(badge, { ...BADGE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
+			if (underline) gsap.to(underline, { ...UNDERLINE_HIDDEN, duration: 0.3, ease: "power2.in", overwrite: true });
 		}
 	});
 }
@@ -507,7 +501,7 @@ function initValuesParallax() {
 	const logo = document.querySelector(".values-logo");
 	if (!logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 	// Phones: the mark is an inline block above the copy (_mobile.scss), not a backdrop, so it stays put
-	if (window.matchMedia("(max-width: 1023.98px)").matches) return;
+	if (isPhone()) return;
 	const { from, to, start, end, scrub } = VALUES_PARALLAX;
 	gsap.fromTo(logo, { yPercent: from }, {
 		yPercent: to, ease: "none",
@@ -590,6 +584,7 @@ function initHeroReveal() {
 	function update(self) {
 		last = self;
 		setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
+		setHandedOff(self.progress >= SPIN_END);
 		const scrolled = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
 		const pushFrom = laptopPushFrom();
 		let zoom = scrolled;
@@ -620,7 +615,7 @@ function initHeroReveal() {
 		setHeroActive(isActive);
 	}
 
-	const tl = gsap.timeline({
+	gsap.timeline({
 		scrollTrigger: {
 			trigger: hero,
 			start: "top top",
@@ -630,8 +625,7 @@ function initHeroReveal() {
 		}
 	});
 
-	// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model
-
+	// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model.
 	// Snap back to #intro's resting point (hero top + 200vh) from up to INTRO_SNAP_VH past it.
 	// Past side only. Snapping from below auto-played the end of the zoom. Separate trigger so it can run past the timeline.
 	ScrollTrigger.create({
@@ -727,7 +721,7 @@ function initSimpleSolutionScroll() {
 const scrollToMainActive = () => smoothScrollTo(mainActiveY(), { duration: HERO_SCROLL_DURATION, easing: easeInOutSine });
 
 // ─── Header nav anchor scroll ──────────────────────────────────────────
-// #nav and #hero-nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="skip" links
+// #hero-nav links to on-page sections glide there via Lenis instead of jumping. data-scroll="skip" links
 // (eg. "Let's talk" → #contact) cut to a screen's height away first, so the glide is one short, smooth
 // move instead of a crawl through every scroll stage in between.
 function skipTo(destY) {
@@ -757,7 +751,7 @@ function initHomeLink() {
 const HASH_LANDINGS = { "#intro": "intro-copy" };
 
 function initNavScroll() {
-	document.querySelectorAll('#nav a[href^="#"]:not([href="#"]), #hero-nav a[href^="#"]').forEach((link) => {
+	document.querySelectorAll('#hero-nav a[href^="#"]').forEach((link) => {
 		const section = document.querySelector(link.getAttribute("href"));
 		if (!section) return;
 		link.addEventListener("click", (e) => {
@@ -774,6 +768,7 @@ export function initScrollControls() {
 		console.warn("Scroll controls: GSAP or ScrollTrigger not loaded");
 		return;
 	}
+	gsap.registerPlugin(ScrollTrigger);
 
 	initSmoothScroll();
 	const splitReady = initTextSplit();
@@ -781,16 +776,13 @@ export function initScrollControls() {
 	initHeroReveal();
 	initScrollStages(splitReady);
 	initDock();
-	initIntroAccents();
+	initIntroAccents(splitReady);
 	initFooterParallax();
 	initValuesParallax();
-	const nav = document.querySelector("#nav");
-	if (nav) maskRevealOnHeroActive(nav);
 	initSimpleSolutionScroll();
 	initNavScroll();
 	initHomeLink();
 	onLaptopClick(scrollToMainActive); // same landing as the dock's Intro link
-	initMagneticButtons();
 	initCustomCursor();
 	initPageExit({ lenis });
 

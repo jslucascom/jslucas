@@ -7,7 +7,7 @@
 import { getSplitTween, hideSplitText } from "/jslucas/js/modules/split-text.js";
 
 // Tune the exit here. Seconds.
-export const PAGE_EXIT = {
+const PAGE_EXIT = {
 	cards: { duration: 0.5, stagger: 0.06, y: 60 }, // last card leaves first
 	pills: { duration: 0.45, stagger: 0.04, at: 0.2 }, // "at": seconds after the cards start
 	title: { timeScale: 1.8, at: 0.35 }, // the title's letters-slide-up, reversed

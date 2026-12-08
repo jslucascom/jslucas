@@ -124,7 +124,8 @@ const {
 				font-variant-numeric: tabular-nums;
 			}
 		</style>
-		<style is:inline>.is-preloaded #preloader { display: none; }</style>
+		<!-- Repeat loads: just the black cover, no ring or count, until the page is ready (preloader.js) -->
+		<style is:inline>.is-preloaded #preloader > * { visibility: hidden; }</style>
 		<noscript><style is:inline>#preloader { display: none; }</style></noscript>
 	</head>
 
@@ -161,9 +162,6 @@ const {
 			is:inline
 			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/SplitText.min.js"
 		></script>
-
-		<!-- JS bundle -->
-		<script is:inline src="/jslucas/js/main.min.js"></script>
 
 		<!-- Single home for every GSAP/ScrollTrigger effect: hero reveal, scroll stages, dock, anchor scroll -->
 		<script type="module" is:inline>

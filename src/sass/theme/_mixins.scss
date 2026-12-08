@@ -1,5 +1,4 @@
 // MIXINS & FUNCTIONS
-@use "sass:math";
 
 // Design px to screen. One design px is --px (_global.scss): 1512 design px across the viewport on desktop,
 // close to a real px on phones and tablets, where the layout switches (_mobile.scss). A block can set its own
@@ -16,18 +15,6 @@
 
 // Below this the site uses its phone/tablet layout (_mobile.scss) and --px stops tracking the viewport width
 $mobile-max: 1023.98px;
-
-@function vh($value) {
-	@return calc($value / 860 * 100vh);
-}
-
-@mixin clamp-text($min-px, $preferred-px, $max-px) {
-	font-size: clamp(#{math.div($min-px, 16)}rem, #{vw($preferred-px)}, #{math.div($max-px, 16)}rem) !important;
-}
-
-@function vh($value) {
-	@return calc($value / 860 * 100vh);
-}
 
 // Base face for body copy.
 @mixin font-body {

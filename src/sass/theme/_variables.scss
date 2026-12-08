@@ -19,46 +19,39 @@ $skill-colours: (
 );
 
 $dark:				#1C1B25;
-$black: 			#000000;
 $off-black: 		#0A0A0A;
-$off-black-1:		#111111;
-$off-black-2:		#222222;
 $off-black-3: 		#333333;
 $dark-grey: 		#55504D;
 // Figma "Jsl" greys (dock, skill pills)
 $carbon:			#121212;
 $graphite:			#2A2A2A;
 $flint:				$dark-grey;
-$grey:				#BBBDB7;
-$linen:				#F4E9E0; // Figma "Jsl Linen"
+$linen:				#F4E9E0;
 $screen:			$linen;
 $ivory:				#F2EBE3;
 $cs-ivory: #F7F4ED; // Figma "Jsl Ivory": the case studies' text, and the header's links
 $pebble:			#9C9796; // case-study pill borders
 
-$ivory-trans:	rgba(242, 235, 227, 0.1);
-
 // Thumbnail background gradients (Figma "Gradient" variables: Start -> End).
 // Thumbnails are transparent; .thumb-bg--{name} paints the gradient behind them in CSS.
 $thumb-gradient-angle: 120.55deg; // Figma's thumbnail gradient angle
 $thumb-gradients: (
-	yellow:    (#E8B45A, #C77A18),
-	taupe:     (#CCAEA3, #795B53),
-	navy:      (#315E78, #143952),
-	purple:    (#B3A0D4, #60478F),
-	rose:      (#DEB0B2, #A96872),
-	green:     (#4D5544, #20261D),
-	pink:      (#D79DB8, #914C72),
-	blue:      (#84A1AE, #345C70),
-	orange:    (#DD986E, #A94D25),
-	sandstone: (#BFB4B0, #70605C),
-	charcoal:  (#383838, #141414),
-	pebble:    (#B4B2B1, #9E9994),
-	salmon:    (#C6605D, #782629),
-	plum:      (#BB88BF, #6A2F6F),
-	dark-teal: (#224848, #010505), // widened from Figma's #0E1F1F → #030909 (11–22 colour steps): ~35–65 steps, so it blends without banding or dither
+	"yellow":    (#E8B45A, #C77A18),
+	"taupe":     (#CCAEA3, #795B53),
+	"navy":      (#315E78, #143952),
+	"purple":    (#B3A0D4, #60478F),
+	"rose":      (#DEB0B2, #A96872),
+	"green":     (#4D5544, #20261D),
+	"pink":      (#D79DB8, #914C72),
+	"blue":      (#84A1AE, #345C70),
+	"orange":    (#DD986E, #A94D25),
+	"sandstone": (#BFB4B0, #70605C),
+	"charcoal":  (#383838, #141414),
+	"pebble":    (#B4B2B1, #9E9994),
+	"salmon":    (#C6605D, #782629),
+	"plum":      (#BB88BF, #6A2F6F),
+	"dark-teal": (#224848, #010505), // widened from Figma's #0E1F1F → #030909 (11–22 colour steps): ~35–65 steps, so it blends without banding or dither
 );
-
 
 $primary: $off-black-3; // Once we've changed the value, we'll also make it the primary brand color.
 

@@ -3,9 +3,26 @@
 
 @import "theme/mixins"; // functions first: theme/variables calls vw()
 @import "theme/variables";
-@import "assets/bootstrap5/bootstrap";
 
-@import "theme/animations";
+// Bootstrap: only the parts the site uses. Add a component back here if the markup starts using it.
+@import "assets/bootstrap5/functions";
+@import "assets/bootstrap5/variables";
+@import "assets/bootstrap5/maps";
+@import "assets/bootstrap5/mixins";
+@import "assets/bootstrap5/utilities";
+// Utility classes generated: only these groups (d-flex, flex-column, gap-5, mb-0, ms-lg-auto, justify-content-*,
+// align-items-*). Add a group's key from assets/bootstrap5/_utilities.scss to use more.
+$utilities: map-get-multiple($utilities, ("display", "flex-direction", "gap", "margin-bottom", "margin-start", "justify-content", "align-items"));
+
+@import "assets/bootstrap5/root";
+@import "assets/bootstrap5/reboot";
+@import "assets/bootstrap5/type";
+@import "assets/bootstrap5/images";
+@import "assets/bootstrap5/containers";
+@import "assets/bootstrap5/grid";
+@import "assets/bootstrap5/helpers/visually-hidden";
+@import "assets/bootstrap5/utilities/api";
+
 @import "theme/global";
 @import "theme/typography";
 @import "theme/ctas";
@@ -13,11 +30,9 @@
 @import "theme/header";
 @import "theme/components";
 @import "theme/custom-cursor";
-@import "theme/gradient-bg";
 @import "theme/3d-laptop";
 @import "theme/section";
 @import "theme/case-study";
 @import "theme/footer";
-@import "theme/model-credit";
 @import "theme/split-text";
 @import "theme/mobile"; // last: phone/tablet overrides
