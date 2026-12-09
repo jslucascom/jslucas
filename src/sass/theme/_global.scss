@@ -89,6 +89,23 @@ body {
 		height: 350vh; // 200vh hero reveal, then 150vh of #intro (initIntroScroll), as #portfolio rises over it
 	}
 
+	// Landed: the hero and the 200vh it ran over are gone for good, so #intro is the top of the page
+	// (scroll-controls.js initHeroReveal). Over _mobile.scss's .intro-fits height too.
+	html.hero-gone & {
+
+		#hero {
+			display: none;
+		}
+
+		.sticky-screen-container {
+			height: 150vh;
+		}
+
+		#screen {
+			scroll-margin-top: 0;
+		}
+	}
+
 	main {
 		position: sticky;
 		top: 0;

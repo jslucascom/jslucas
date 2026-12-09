@@ -26,15 +26,16 @@ const SPIN = {
 // Zoom phase. #laptop scales/moves until its screen sits on #screen's untransformed box (cover > 1 overshoots).
 // Through the spin the model's screen shows a drawing of #screen (addScreenOverlay); #screen itself takes over
 // at the spin's end, flat at its unstretched fit. The zoom is then a plain scale to full size.
-const ZOOM = { cover: 1, pushFrom: .6, growDown: .4 };
-// Where only a band of #screen shows on the laptop (phones):
-// pushFrom: the zoom carries the laptop up until its screen is that band at the top of the viewport (where the logo
-// and title come to rest) over 0–pushFrom, then pushes on in from the screen's top edge over pushFrom–1, until the
-// screen's bottom edge (and the keyboard under it) has gone off the bottom of the viewport.
-// growDown: left to itself the spin brings the screen down to the viewport's middle, so the zoom would take it
-// back up: a dip. The canvas is lifted through the spin instead, to where the move up only grows the screen: of
-// the height it gains, this share goes on its bottom edge (so the cream under the title only ever grows) and the
-// rest on its top edge, up to the top of the viewport. .5 grows it evenly about a fixed centre.
+const ZOOM = { cover: 1, pushFrom: .6 };
+const LID_CLEAR = 6; // px the banded zoom carries the screen's top edge past the viewport's top, so no lid shows above it
+// Where only a band of #screen shows on the laptop (phones), after the mobile prototype (Dec 2026). PHONE_POSE is in
+// viewport widths: the open laptop's screen, endWidth wide with its top endTop down, under the hero's logo row, and
+// the title alone on it, centred. The zoom then grows it over 0–pushFrom until it's the full width, its top come up
+// to fullTop; then pushes on in over pushFrom–1, about the point that takes its top edge off the top of the viewport
+// as its bottom edge (and the keyboard under it) goes off the bottom. #screen rides it at its fit until it's full
+// width, then stays at full size while the title rises from the screen's middle to where it rests.
+const PHONE_POSE = { endWidth: .71, endTop: .372, fullTop: .307 };
+const OPEN_SCALE = 5; // SPIN.scale's open value; banded viewports scale it to PHONE_POSE.endWidth (measureOpen)
 
 // Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_RAISE up, as a fraction of
 // viewport height; REST_SHIFT right, as a fraction of viewport width. Shadow sits separately (.laptop-shadow).
@@ -239,7 +240,7 @@ function paintScreen(ctx, band) {
 	domScreen.style.visibility = 'visible';
 	domScreen.style.transform = 'matrix(1, 0, 0, 1, 0, 0)';
 	domScreen.style.clipPath = 'none';
-	domScreen.style.setProperty('--screen-band-top', band.top + 'px'); // as through the spin
+	domScreen.style.setProperty('--screen-band-top', spinBandTop(band) + 'px'); // as through the spin
 	// Anything moving the roots from between them and #screen goes back to rest, as at the hand-off: .intro-scroll,
 	// which rides the title up once the hero has landed, so a redraw (a resize) from further down the page would
 	// otherwise catch the title up there
@@ -250,7 +251,9 @@ function paintScreen(ctx, band) {
 	}))].map((el) => ({ el, transform: el.style.transform, translate: el.style.translate }));
 	movers.forEach(({ el }) => Object.assign(el.style, { transform: 'none', translate: 'none' }));
 
-	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]).filter((el) => !el.closest(SCREEN_PAINT_SKIP));
+	// Banded: the title alone, centred; the logo comes in after the zoom (_mobile.scss)
+	const skip = isBanded(band) ? `${SCREEN_PAINT_SKIP}, #brand-mark` : SCREEN_PAINT_SKIP;
+	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]).filter((el) => !el.closest(skip));
 	const transformed = els
 		.map((el) => ({ el, cs: getComputedStyle(el) }))
 		.filter(({ cs }) => cs.transform && cs.transform !== 'none')
@@ -527,10 +530,7 @@ function hoverTarget() {
 
 // ─── Render ─────────────────────────────────────────────────────────────
 function updateLaptopTransform() {
-	if (!openNdc && lidNode) {
-		applyPose(1);
-		openNdc = projectScreenNDC();
-	}
+	if (!openNdc && lidNode) openNdc = measureOpen();
 	const now = performance.now();
 	const dt = Math.min(now - (lastPoseTime || now), 100); // capped, so a hidden tab doesn't jump the bob
 	lastPoseTime = now;
@@ -546,6 +546,23 @@ function updateLaptopTransform() {
 	const h = hover * hover * (3 - 2 * hover);
 	applyPose(spinProgress, (bob + HOVER.lift * h) * rest, HOVER.lid * h * rest);
 	poseDomScreen();
+}
+
+// The open screen's corners in NDC, with SPIN.scale's open value set for this viewport: banded, so the screen is
+// PHONE_POSE.endWidth of the viewport wide (NDC spans 2 across it). A few passes, for the perspective.
+function measureOpen() {
+	SPIN.scale[1] = OPEN_SCALE;
+	applyPose(1);
+	let ndc = projectScreenNDC();
+	if (domScreen && isBanded(screenBand())) {
+		for (let i = 0; i < 3; i++) {
+			const xs = ndc.map(([x]) => x);
+			SPIN.scale[1] *= PHONE_POSE.endWidth * 2 / (Math.max(...xs) - Math.min(...xs));
+			applyPose(1);
+			ndc = projectScreenNDC();
+		}
+	}
+	return ndc;
 }
 
 // lift and lidExtra are the idle extras (bob, hover). Measurements pass none, so they're never baked in.
@@ -590,18 +607,28 @@ function measureZoomEnd(quad, fromScale) {
 	const [sx, sy] = screenOrigin();
 	const box = laptopEl.getBoundingClientRect(), ox = box.left + box.width / 2 - sx, oy = box.top - heroUnpinned() + box.height / 2 - sy; // transform-origin
 	const band = screenBand();
-	const cx = band.W / 2, cy = isBanded(band) ? band.h / 2 : band.H / 2; // banded: to the top, not the middle
-	return { scale, ox, oy, x: cx - ox - ((x0 + x1) / 2 - ox) * scale, y: cy - oy - ((y0 + y1) / 2 - oy) * scale };
+	const cx = band.W / 2, x = cx - ox - ((x0 + x1) / 2 - ox) * scale;
+	// Banded: full width, the screen's top edge at PHONE_POSE.fullTop (the push takes it on up, pushPlan)
+	if (isBanded(band)) return { scale, ox, oy, x, y: PHONE_POSE.fullTop * band.W - oy - (y0 - oy) * scale };
+	return { scale, ox, oy, x, y: band.H / 2 - oy - ((y0 + y1) / 2 - oy) * scale };
 }
 
-// Banded zoom phases, 0–1: the move up to the top (to ZOOM.pushFrom), and the push in after it.
+// Banded zoom phases, 0–1: the grow to full width (to ZOOM.pushFrom), and the push in after it.
 const zoomMove = () => isBanded(screenBand()) ? Math.min(zoomProgress / ZOOM.pushFrom, 1) : zoomProgress;
 const zoomPush = () => isBanded(screenBand()) ? Math.max(0, (zoomProgress - ZOOM.pushFrom) / (1 - ZOOM.pushFrom)) : 0;
-// How much the push has grown the screen: from the band's height to the viewport's, geometrically
-const pushGrowth = () => {
-	const { H, h } = screenBand();
-	return Math.pow(H / h, zoomPush());
-};
+// The push: a scale by M, geometrically, about the height p that takes the full-width screen (h tall, top at t0) to
+// LID_CLEAR above the viewport's top and its bottom to the viewport's bottom
+function pushPlan() {
+	const { W, H, h } = screenBand();
+	const t0 = PHONE_POSE.fullTop * W, M = (H + LID_CLEAR) / h;
+	return { t0, h, M, p: (M * t0 + LID_CLEAR) / (M - 1) };
+}
+const pushGrowth = () => Math.pow(pushPlan().M, zoomPush());
+// The model's screen's top and bottom edges through the push, in #screen px
+function pushedScreen() {
+	const { t0, h, p } = pushPlan(), m = pushGrowth();
+	return { top: p + (t0 - p) * m, bottom: p + (t0 + h - p) * m };
+}
 
 function applyLaptopZoom() {
 	if (!laptopEl) return;
@@ -609,9 +636,9 @@ function applyLaptopZoom() {
 	let S = 1 + (scale - 1) * p, tx = x * p, ty = y * p;
 	const m = zoomEnd ? pushGrowth() : 1;
 	if (m !== 1) {
-		// The push: a further scale about the top-centre of the viewport, where the screen's top edge now sits,
-		// folded into #laptop's translate-then-scale-about-its-centre
-		const ax = screenBand().W / 2, ay = 0, { ox, oy } = zoomEnd;
+		// The push: a further scale about pushPlan's point, centred across, folded into #laptop's
+		// translate-then-scale-about-its-centre
+		const ax = screenBand().W / 2, ay = pushPlan().p, { ox, oy } = zoomEnd;
 		tx = ax + (ox - ax + tx) * m - ox;
 		ty = ay + (oy - ay + ty) * m - oy;
 		S *= m;
@@ -621,8 +648,9 @@ function applyLaptopZoom() {
 	laptopEl.style.setProperty('--laptop-zoom-y', ty + 'px');
 }
 
-// The spin's lift (ZOOM.growDown), on the canvas so #laptop's box, the zoom's origin, doesn't move. px, up < 0.
+// The spin's lift (to PHONE_POSE.endTop), on the canvas so #laptop's box, the zoom's origin, doesn't move. px, up < 0.
 let spinLift = 0;
+let endLift = 0; // the lift at the spin's end, measured with the zoom (poseDomScreen)
 function setSpinLift(px) {
 	if (px === spinLift) return;
 	spinLift = px;
@@ -643,10 +671,10 @@ function endFitScale() {
 function liftFor(t, unliftedY) {
 	const band = screenBand();
 	if (!isBanded(band) || !openNdc) return 0;
-	const s = endFitScale();
-	const top = band.h * (1 - s) * (1 - ZOOM.growDown); // the band's top at the spin's end
-	const goal = top + s * band.h / 2;
-	const e = 1 - Math.pow(1 - t, 3); // most of it early, so the spin's drift down never shows
+	const goal = PHONE_POSE.endTop * band.W + endFitScale() * band.h / 2; // the screen's centre at the spin's end
+	// Most of it late, as the laptop grows towards the screen: early on, it held the turning laptop up by the logo,
+	// well above where it rests. The spin's own drift down is late too (SPIN.y, easeInExpo), so this still covers it
+	const e = t * t * t;
 	return e * (goal - unliftedY);
 }
 
@@ -683,7 +711,32 @@ function screenBand() {
 }
 const isBanded = (band) => band.top > 0.5;
 let heroCopyEls = null;
-const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__heading, #hero .hero__scroll')]);
+const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__top, #hero .hero__heading, #hero .hero__scroll')]);
+
+// Banded: how far down to hold the intro (--screen-band-top) for the title's two lines to sit centred in a band
+// whose top is bandTop, in #screen px. From layout, so the title's own transforms (the ticker) don't count.
+let titleLines = null; // { top, height } at rest, from #screen's top
+function titleLinesAtRest() {
+	if (!titleLines) {
+		const lines = [...domScreen.querySelectorAll('.intro-title__line')];
+		const scroller = domScreen.querySelector('.intro-scroll');
+		const topOf = (el) => {
+			let y = 0;
+			for (let n = el; n && n !== scroller && n !== domScreen; n = n.offsetParent) y += n.offsetTop;
+			return y;
+		};
+		if (!lines.length) return { top: 0, height: 0 };
+		const top = topOf(lines[0]), last = lines[lines.length - 1];
+		titleLines = { top, height: topOf(last) + last.offsetHeight - top };
+	}
+	return titleLines;
+}
+function centredTitleTop(bandTop, band) {
+	const { top, height } = titleLinesAtRest();
+	return bandTop + (band.h - height) / 2 - top;
+}
+// Where the band's content is held through the spin: the title centred on banded viewports, else the top edge
+const spinBandTop = (band) => isBanded(band) ? centredTitleTop(band.top, band) : band.top;
 const bandAspect = () => {
 	const { W, h } = screenBand();
 	return W / h;
@@ -719,7 +772,8 @@ function poseDomScreen() {
 		const p = zoomProgress;
 		zoomProgress = 0; // measure against the unzoomed laptop
 		applyLaptopZoom();
-		setSpinLift(liftFor(1, quadMidY(toScreenPx(openNdc)) - spinLift)); // and lifted as at the spin's end
+		endLift = liftFor(1, quadMidY(toScreenPx(openNdc)) - spinLift);
+		setSpinLift(endLift); // and lifted as at the spin's end
 		const quad = toScreenPx(openNdc); // #screen-relative, which is the viewport once it's stuck
 		zoomFrom = measureZoomFrom(quad);
 		zoomEnd = measureZoomEnd(quad, zoomFrom.scale);
@@ -730,6 +784,9 @@ function poseDomScreen() {
 
 	const band = screenBand(), banded = isBanded(band);
 	const zooming = zoomProgress > 0 && spinProgress === 1;
+	// The zoom was measured with the laptop lifted as at the spin's end. A fast scroll can skip the spin's last
+	// frames, leaving the lift short of that, and the laptop's screen below #screen's
+	if (zooming) setSpinLift(endLift);
 	// The resting see-through (#main at .95, #screen at .96, until the hero hands over) is invisible over the
 	// model's cream screen, but greys what the zoom fades in over the dark page
 	const opaque = banded && zooming ? '1' : '';
@@ -743,17 +800,21 @@ function poseDomScreen() {
 	// to the top of the viewport; then #screen stays put while the push grows the screen down over it, until
 	// the screen's bottom edge (and the keyboard under it) has gone off the bottom.
 	if (banded && zooming) {
-		const move = zoomMove(), grown = band.h * pushGrowth();
+		const move = zoomMove();
 		domScreen.style.visibility = '';
-		domScreen.style.setProperty('--screen-band-top', '0px');
-		// The hero copy, uncovered as the laptop rises rather than buried under it, goes over the first half
+		// The hero copy, covered as the screen grows, goes over the first half
 		heroCopy().forEach((el) => (el.style.opacity = String(Math.max(0, 1 - move * 2))));
 		if (move >= 1) {
+			// Full size, clipped to the model's screen as it grows; the title rises from the middle of where the screen
+			// was when it reached full width to where it rests
+			const { top, bottom } = pushedScreen(), push = zoomPush();
 			domScreen.style.transform = 'none'; // none, not scale(1): see below
-			const below = band.H - grown;
-			domScreen.style.clipPath = below > 0.5 ? `inset(0 0 ${below}px 0)` : '';
+			domScreen.style.setProperty('--screen-band-top', centredTitleTop(pushPlan().t0, band) * (1 - push) + 'px');
+			const above = Math.max(0, top), below = Math.max(0, band.H - bottom);
+			domScreen.style.clipPath = above > 0.5 || below > 0.5 ? `inset(${above}px 0 ${below}px 0)` : '';
 			return;
 		}
+		domScreen.style.setProperty('--screen-band-top', centredTitleTop(0, band) + 'px');
 		// The laptop's zoom (translate, then scale about its box's centre) applied to the band's fit on the screen
 		const S = 1 + (zoomEnd.scale - 1) * move, s = zoomFrom.scale;
 		const fx = zoomFrom.matrix[12], fy = zoomFrom.matrix[13] + s * band.top; // the band's top-left at spin 1
@@ -769,7 +830,7 @@ function poseDomScreen() {
 	// Outside the band is clipped off through the spin; the header and intro ride the band's top edge
 	const edge = spinProgress === 1 && zoomProgress > 0 ? 0 : band.top;
 	domScreen.style.clipPath = edge > 0.5 ? `inset(${edge}px 0)` : '';
-	domScreen.style.setProperty('--screen-band-top', edge > 0.5 ? edge + 'px' : '0px');
+	domScreen.style.setProperty('--screen-band-top', edge > 0.5 ? spinBandTop(band) + 'px' : '0px');
 
 	if (zooming) {
 		domScreen.style.visibility = '';
@@ -904,7 +965,7 @@ export function initLaptop3D() {
 		// REST_RAISE/SHIFT are shares of the view, so the pose moves with fov; on mobile it also follows the hero's
 		// layout. Cheap enough here: address-bar resizes no longer reach this far.
 		if (camera.fov !== prevFov || restSlot()) centreRestPose();
-		zoomEnd = zoomFrom = openNdc = endFit = null; // re-measured for the new viewport
+		zoomEnd = zoomFrom = openNdc = endFit = titleLines = null; // re-measured for the new viewport
 		updateScreenTexture(); // the band's size and shape follow the viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes
 		if (loop.isVisible()) renderer.render(scene, camera);

@@ -61,6 +61,13 @@ function restoreKerning(chars, kerned) {
 
 const tweens = new WeakMap();
 
+// Phones and tablets (_mobile.scss's $mobile-max) get no split-text animations outside #screen (the intro): that
+// text is left whole and shown as it is. With no tween for an element, every caller (getSplitTween()?.…) has nothing
+// to play. Decided once at load, so a page loaded wide and narrowed keeps its splits, and one loaded narrow stays
+// plain when widened.
+const PHONE = "(max-width: 1023.98px)";
+const PHONE_KEEP = "#screen";
+
 // Resolves once splitting is done, so callers can wait before anything that depends on final layout.
 export function initTextSplit() {
 	if (typeof SplitText === "undefined") {
@@ -73,7 +80,9 @@ export function initTextSplit() {
 	// against the fallback font's metrics, leaving orphan words once the real font swaps in.
 	return document.fonts.ready.then(() => {
 		splitConfigs.forEach(({ attr, from, stagger, tween: make, kern, ...split }) => {
+			const phone = window.matchMedia(PHONE).matches;
 			document.querySelectorAll(`[${attr}]`).forEach((element) => {
+				if (phone && !element.closest(PHONE_KEEP)) return;
 				const kerned = kern && charLefts(element);
 				SplitText.create(element, {
 					...split,
@@ -97,7 +106,9 @@ export function revealSplitText(element, { delay = 0 } = {}) {
 	getSplitTween(element)?.timeScale(1).delay(delay).restart(true); // includeDelay keeps the stagger on repeat reveals
 }
 
+// Inside #screen (the intro), out at twice the speed it came in, so scrolling back into the zoom clears it quickly.
 // timeScale before reverse(): setting a positive one afterwards would turn the tween forwards again
-export function hideSplitText(element, { timeScale = 1 } = {}) {
+const SCREEN_HIDE_SPEED = 2;
+export function hideSplitText(element, { timeScale = element?.closest("#screen") ? SCREEN_HIDE_SPEED : 1 } = {}) {
 	getSplitTween(element)?.timeScale(timeScale).reverse();
 }

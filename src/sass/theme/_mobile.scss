@@ -10,7 +10,8 @@ $gutter-m: 24px; // side margin on phones
 
 	// ─── Header ─────────────────────────────────────────────────────────
 	// body-qualified to beat _global.scss, which nests these under body. Figma header, Device=mobile
-	// (2021:10949): 16 from the top, 20 in from the sides, the logo 134 × 40 between two equal columns
+	// (2021:10949): 24 from the top, 20 in from the sides, the logo between two equal columns, at the
+	// 120 × 36 of the mobile homepage frame (1983:10379)
 	body .header {
 		padding: 24px 20px 0;
 
@@ -24,7 +25,26 @@ $gutter-m: 24px; // side margin on phones
 	}
 
 	body #brand-mark {
-		width: 134px;
+		width: 120px;
+	}
+
+	// Not on the laptop's screen through the spin and zoom: wiped in once the hero hands over (scroll-controls.js)
+	body:not(.hero-active) #brand-mark {
+		clip-path: inset(-50% 100% -50% -10%);
+	}
+
+	// 200vh of hero, then a 50vh hold with the intro stuck in place (the same length as desktop's, and the 30vh snap
+	// back to its resting point sits inside it), before #portfolio comes up
+	.sticky-screen-container.intro-fits {
+		height: 350vh;
+		margin-bottom: calc(-1 * var(--intro-gap, 0px));
+	}
+
+	// The cream stops short of the gap, so #portfolio shows through it. Its background, not a mask or clip-path
+	// on #screen: either would also cut off #brand-mark, fixed inside it, once #screen scrolls up from under it
+	body.hero-active .intro-fits #screen {
+		background-color: transparent;
+		background-image: linear-gradient($linen calc(100% - var(--intro-gap, 0px)), transparent 0);
 	}
 
 	// ─── Dock ───────────────────────────────────────────────────────────
@@ -107,19 +127,27 @@ $gutter-m: 24px; // side margin on phones
 		}
 
 		// ─── Intro (#screen) ────────────────────────────────────────────
+		// When the tagline and skills fit (scroll-controls.js setIntroGap): the 100vh #screen is cut off 32 under the
+		// skills once the hero hands over, #portfolio follows on from there, and #screen scrolls away from its resting
+		// place at once (300vh: the hero's 200, then #screen's own 100), without the 50vh hold
 		&#screen {
 
-			// The title keeps its desktop composition (badge, serif swaps), scaled so it sets at Figma's 40px:
-			// --px is .25 at 393 (160 × .25 = 40), and grows with the width on bigger phones and tablets.
-			// Figma 1983:10273: 312 wide, 48 above the lines for the badge, two 44 lines (40 at 1.1) 4 apart.
+			// The title keeps its desktop composition (badge, serif swaps), scaled so it sets at Figma's 44px:
+			// "Product Designer" is the 1248 wide title, 343 at 393 (25 either side), so --px is .275 there
+			// (160 × .275 = 44), and grows with the width on bigger phones and tablets. Figma 1983:10273: 56 above
+			// the lines for the badge, two 48 lines 8 apart. Figma px below are × 160 / 44 into this --px.
+			// 64 from the top (Figma #intro 1983:10257), not centred in the band shown on the laptop: it still fits
+			// in that band (246 tall at 393) with the logo above it
 			.intro-heading {
-				--px: calc((100vw - #{$gutter-m * 2}) / 1380);
+				--px: calc((100vw - 50px) / 1248);
+				padding-top: 64px;
 				padding-inline: $gutter-m;
 			}
 
 			.intro-title {
+				gap: calc(29.09 * var(--px)); // 8
 				width: calc(1248 * var(--px));
-				padding-top: calc(192 * var(--px));
+				padding-top: calc(203.64 * var(--px)); // 56
 				line-height: 1.1;
 			}
 
@@ -127,35 +155,40 @@ $gutter-m: 24px; // side margin on phones
 				height: 1.1em;
 			}
 
-			// 92 × 48 at -3°, its rotated bounds at (6.26, 8.79) in the 312 block
+			// 92 × 48 at -4° (scroll-controls.js BADGE_SHOWN), its rotated bounds at (20, 8) in the title, so its own
+			// box at (21.56, 11.15)
 			.intro-title__badge {
-				top: calc(44.64 * var(--px));
-				left: calc(29.8 * var(--px));
-				width: calc(368 * var(--px));
-				height: calc(192 * var(--px));
-				transform: rotate(-3deg);
+				top: calc(40.55 * var(--px));
+				left: calc(78.4 * var(--px));
+				width: calc(334.55 * var(--px));
+				height: calc(174.55 * var(--px));
 
 				.font-display {
-					font-size: calc(94.156 * var(--px));
-					line-height: calc(96.296 * var(--px));
-					letter-spacing: calc(1.883 * var(--px));
+					font-size: calc(85.6 * var(--px)); // 23.54
+					line-height: calc(87.54 * var(--px)); // 24.07
+					letter-spacing: calc(1.712 * var(--px)); // .47
 				}
 			}
 
-			// The phone stroke (section-screen.astro <picture>): 221 wide, centred under the whole line, at its foot
+			// The phone stroke (section-screen.astro <picture>) under "Codes!" only: Figma 1983:10281, 130 × 5, 44 down
+			// the line and 113 into "Who Codes!" (243 wide, centred), so ending with the "!". The SVG's box adds its
+			// stroke overhang round that: 132.6 × 7.19 at (111.4, 42.78)
 			.intro-title__underline {
-				top: calc(171.1 * var(--px));
-				left: 50%;
-				width: calc(894.5 * var(--px));
-				height: calc(28.76 * var(--px));
-				translate: -50% 0;
+				top: calc(155.56 * var(--px));
+				left: calc(587.4 * var(--px));
+				width: calc(482.25 * var(--px));
+				height: calc(26.15 * var(--px));
 			}
 
-			// Figma 1983:10291: 24 under the title, the two tagline lines touching, then 16 to the skills
+			// Figma 1983:10291: 40 under the title, the two tagline lines 4 apart, then 24 to the skills
 			.intro-tagline {
-				gap: 16px;
-				padding-top: 24px;
+				gap: 24px;
+				padding-top: 40px;
 				padding-inline: $gutter-m;
+			}
+
+			.intro-tagline__copy {
+				gap: 4px;
 			}
 
 			.intro-tagline__lead {
@@ -169,16 +202,17 @@ $gutter-m: 24px; // side margin on phones
 				line-height: 1.8;
 			}
 
-			// One column, 12 apart
+			// One column, 16 apart
 			.intro-skills {
 				flex-direction: column;
-				gap: 12px;
+				gap: 16px;
 			}
 
 			.intro-skill {
 				flex: none;
 				gap: 0;
 				padding: 12px 16px;
+				border-width: 1px;
 				border-radius: 8px;
 			}
 
@@ -193,19 +227,25 @@ $gutter-m: 24px; // side margin on phones
 			}
 		}
 
+		// ─── About ──────────────────────────────────────────────────────
+		// Not on the homepage for now (index.astro), but spaced as the sections around it when it is
+		&#about {
+			padding-bottom: vw(32);
+		}
+
 		// ─── Portfolio ──────────────────────────────────────────────────
 		&#portfolio {
 			--card-gap: 16px;
 			min-height: 0; // no scroll-driven stage on phones: the cards swipe sideways in place (scroll-controls.js)
 
 			// Top-aligned under the fixed logo rather than centred, which put the title under it. Figma 1983:10300
-			// has 32 above the title; the logo's foot is at 64 here, so 32 under that. Not sticky: nothing to hold for
+			// has 32 above the title; the logo's foot is at 56 here, so 40 under that. Not sticky: nothing to hold for
 			.sticky-inner {
 				position: relative;
 				min-height: 0;
 				justify-content: flex-start;
 				padding-top: 96px;
-				padding-bottom: 32px;
+				padding-bottom: vw(32);
 			}
 
 			// 16 from the pills to the cards
@@ -318,7 +358,7 @@ $gutter-m: 24px; // side margin on phones
 		// Figma #about (1983:10323): the metal mark, the copy, then the three cards, 32 apart, 32 below
 		&#values {
 			gap: 32px;
-			padding: 96px $gutter-m;
+			padding: 96px $gutter-m vw(32);
 
 			// Its own block above the copy, 240 × 174, centred: not the desktop's backdrop (no parallax on
 			// phones either, scroll-controls.js initValuesParallax)
@@ -363,10 +403,10 @@ $gutter-m: 24px; // side margin on phones
 				}
 			}
 
-			// One card under another, full width, 16 apart
+			// One card under another, full width, 24 apart
 			.values-cards {
 				flex-direction: column;
-				gap: 16px;
+				gap: 24px;
 				width: 100%;
 				max-width: 520px;
 			}
@@ -467,13 +507,18 @@ $gutter-m: 24px; // side margin on phones
 				padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 			}
 
+			// Figma 2033:8969: 32 from the intro to the form; name and email 24 apart, then 20 to the message
+			// and 20 to the button
 			.contact {
+				gap: 32px;
+			}
+
+			.contact-form {
 				gap: 20px;
 			}
 
-			.contact-form,
 			.contact-form__row {
-				gap: 16px;
+				gap: 24px;
 			}
 
 			.btn {
@@ -489,11 +534,11 @@ $gutter-m: 24px; // side margin on phones
 	}
 
 	// ─── Footer ─────────────────────────────────────────────────────────
-	// The wordmark across the gutters, 20 under it the © line and four links spread across one row in
-	// 10px type at 80%, 24 from the foot
+	// Figma footer (2033:9014): the wordmark across the 24 gutters, 16 under it the © line and four links
+	// spread across one row in 10px type at 80%, 24 all round
 	.site-footer {
-		gap: 20px;
-		padding: 32px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+		gap: 16px;
+		padding: 24px $gutter-m calc(24px + env(safe-area-inset-bottom, 0px));
 		font-size: 10px;
 	}
 

@@ -173,11 +173,36 @@ function introShift(scroller, title, usp) {
 	return Math.max(0, shift);
 }
 
+// Phones, when the tagline and skills fit on the screen: what's left under them (less INTRO_PHONE_FOOT) is cut off
+// #screen once the hero hands over. The 50vh hold stays (_mobile.scss), with #screen stuck and nothing scrolling
+// inside it, so a flick doesn't carry the intro straight off. As --intro-gap and .intro-fits on #intro (_mobile.scss). 0 and off where they don't fit, which keep
+// the hold and scroll .intro-scroll up instead (introShift).
+const introFits = () => document.querySelector("#intro")?.classList.contains("intro-fits") ?? false;
+
+// el's foot in root's own layout px, untransformed: #screen is scaled through the hero, and .intro-scroll moved
+function layoutBottom(el, root) {
+	let y = el.offsetHeight;
+	for (let n = el; n && n !== root; n = n.offsetParent) y += n.offsetTop;
+	return y;
+}
+
+function setIntroGap(scroller, usp) {
+	const intro = document.querySelector("#intro");
+	const screen = document.querySelector("#screen");
+	if (!intro || !screen) return;
+	const gap = isPhone() ? Math.max(0, screen.offsetHeight - INTRO_PHONE_FOOT - layoutBottom(usp, scroller)) : 0;
+	intro.style.setProperty("--intro-gap", gap + "px");
+	intro.classList.toggle("intro-fits", gap > 0);
+}
+
 function initUspReveal(splitReady) {
 	const usp = document.querySelector("#usp");
 	const scroller = document.querySelector(".intro-scroll");
 	const title = document.querySelector("#h1");
 	if (!usp || !scroller || !title) return;
+	// Before anything measures, as it moves #portfolio
+	ScrollTrigger.addEventListener("refreshInit", () => setIntroGap(scroller, usp));
+	setIntroGap(scroller, usp);
 	const splits = [...usp.querySelectorAll("[split-text]")];
 	const setY = gsap.quickSetter(scroller, "y", "px");
 
@@ -192,7 +217,7 @@ function initUspReveal(splitReady) {
 			if (shown !== show) return;
 			usp.classList.toggle("is-revealed", show);
 			if (show) splits.forEach((el) => revealSplitText(el));
-			else splits.forEach(hideSplitText);
+			else splits.forEach((el) => hideSplitText(el));
 		}));
 	};
 	onHeroActiveChange(apply);
@@ -381,6 +406,10 @@ function initDock() {
 	const main = document.querySelector("#main");
 
 	maskRevealOnHeroActive(dock);
+	// Phones: the logo isn't on the laptop's screen through the spin and zoom, and comes in as the dock does once it
+	// hands over (_mobile.scss holds it hidden till then)
+	const logo = document.querySelector("#brand-mark");
+	if (logo && isPhone()) maskRevealOnHeroActive(logo);
 
 	// Unstuck once #main's bottom (the end of #contact) rises to where the fixed dock's own foot would be: it then
 	// parks there, in document px, and scrolls away with #contact, never riding over the footer. Measured live on
@@ -459,7 +488,7 @@ function initDock() {
 // ─── Intro title accents ────────────────────────────────────────────────
 // The title is on the laptop's screen through the spin. As the spin hands the screen over, one timeline plays: the
 // "Hire a" badge zooms and spins in, then each line ticks over (split-text ticker-line), then the underline wipes in
-// under "Who Codes!". Scrolling back into the spin runs it back, quicker.
+// under "Who Codes!", after a short wait (playDelay). Scrolling back into the spin runs it all back in reverseTime.
 const BADGE_HIDDEN = { autoAlpha: 0, scale: 0.6, rotation: -14 };
 const BADGE_SHOWN = { autoAlpha: 1, scale: 1, rotation: -4 }; // -4: its resting tilt (_section.scss)
 const UNDERLINE_HIDDEN = { clipPath: "inset(0% 100% 0% 0%)" };
@@ -469,7 +498,8 @@ const INTRO_ACCENTS = {
 	tickerAt: 0.5, // the ticker starts as the badge settles out of its overshoot
 	lineGap: 0.15, // second line after the first
 	underline: { duration: 0.8, ease: "power2.out" }, // once the last character has landed
-	reverseSpeed: 2.5
+	playDelay: 0.2, // s after the hand-off
+	reverseTime: 0.2 // s to run back from fully shown (less from part way)
 };
 
 function initIntroAccents(splitReady) {
@@ -484,7 +514,13 @@ function initIntroAccents(splitReady) {
 	// a timeline is a thenable, so a promise would wait for it to finish playing.
 	let tl = null;
 	let wantOn = false; // the hand-off's state, for if it comes before the split
-	const apply = () => tl && (wantOn ? tl.timeScale(1).play() : tl.timeScale(INTRO_ACCENTS.reverseSpeed).reverse());
+	let pending = null;
+	const apply = () => {
+		if (!tl) return;
+		pending?.kill();
+		if (wantOn) pending = gsap.delayedCall(INTRO_ACCENTS.playDelay, () => tl.timeScale(1).play());
+		else tl.timeScale(tl.duration() / INTRO_ACCENTS.reverseTime).reverse();
+	};
 	splitReady.then(() => {
 		tl = gsap.timeline({ paused: true });
 		if (badge) tl.to(badge, { ...BADGE_SHOWN, ...INTRO_ACCENTS.badge }, 0);
@@ -601,9 +637,31 @@ function initHeroReveal() {
 		const isActive = self.progress >= 1 && zoom >= 1;
 		main?.classList.toggle("active", isActive);
 		setHeroActive(isActive);
+		if (isActive) requestAnimationFrame(removeHero); // out of the trigger's own update
 	}
 
-	gsap.timeline({
+	// Once landed, the hero goes for good: there's no running it back. The 200vh it scrolled over goes with it
+	// (html.hero-gone, _global.scss), so the intro is the top of the page, and the scroll moves up by the same
+	// amount, so nothing on screen moves.
+	const removeHero = () => {
+		if (heroGone) return;
+		const past = Math.max(0, window.scrollY - mainActiveY()); // momentum can carry it a little on
+		heroGone = true;
+		heroTimeline.scrollTrigger?.kill();
+		heroSnap.kill();
+		document.documentElement.classList.add("hero-gone");
+		if (lenis) lenis.scrollTo(past, { immediate: true, force: true });
+		else window.scrollTo(0, past);
+		ScrollTrigger.refresh();
+		// The same snap back to the intro's rest, now the top
+		ScrollTrigger.create({
+			start: 0,
+			end: () => window.innerHeight * (INTRO_SNAP_VH / 100),
+			snap: { snapTo: [0], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power1.inOut" }
+		});
+	};
+
+	const heroTimeline = gsap.timeline({
 		scrollTrigger: {
 			trigger: hero,
 			start: "top top",
@@ -616,7 +674,7 @@ function initHeroReveal() {
 	// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model.
 	// Snap back to #intro's resting point (hero top + 200vh) from up to INTRO_SNAP_VH past it.
 	// Past side only. Snapping from below auto-played the end of the zoom. Separate trigger so it can run past the timeline.
-	ScrollTrigger.create({
+	const heroSnap = ScrollTrigger.create({
 		trigger: hero,
 		start: () => "top+=" + window.innerHeight * 2 + " top",
 		end: () => "+=" + window.innerHeight * (INTRO_SNAP_VH / 100),
@@ -680,7 +738,10 @@ function sectionDestY(section) {
 }
 
 // Where the hero reveal completes and #main gains .active. #hero is absolute, so its top is stable.
+// Once it's gone (initHeroReveal), the top of the page.
+let heroGone = false;
 function mainActiveY() {
+	if (heroGone) return 0;
 	const hero = document.querySelector("#hero");
 	const heroTop = hero ? hero.getBoundingClientRect().top + window.scrollY : 0;
 	return clampY(heroTop + window.innerHeight * 2);
@@ -690,7 +751,7 @@ function mainActiveY() {
 // #main.active, where the intro title and tagline sit centred and #usp's copy has revealed (initUspReveal).
 const LANDINGS = {
 	"main-active": () => mainActiveY(),
-	"intro-copy": () => clampY(mainActiveY() + window.innerHeight * INTRO_SCROLL_VH / 100)
+	"intro-copy": () => clampY(mainActiveY() + (introFits() ? 0 : window.innerHeight * INTRO_SCROLL_VH / 100))
 };
 const linkDestY = (link, section) => (LANDINGS[link.dataset.scrollTo] || (() => sectionDestY(section)))();
 

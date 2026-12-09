@@ -2,6 +2,13 @@
 // so this is just the pre-split FOUC guard. See split-text.js's splitConfigs for the selector list.
 [split-text] {
 	opacity: 0; // prevent flash of unsplit content before initTextSplit() runs
+
+	// Phones and tablets don't split outside #screen (split-text.js), so there's nothing to wait for
+	@media (max-width: $mobile-max) {
+		&:not(#screen *) {
+			opacity: 1;
+		}
+	}
 }
 
 // Italic glyphs lean past their own line/word mask box, so the mask's overflow: clip cuts them off.
