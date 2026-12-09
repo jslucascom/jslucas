@@ -11,8 +11,8 @@
 @import "assets/bootstrap5/mixins";
 @import "assets/bootstrap5/utilities";
 // Utility classes generated: only these groups (d-flex, flex-column, gap-5, mb-0, ms-lg-auto, justify-content-*,
-// align-items-*). Add a group's key from assets/bootstrap5/_utilities.scss to use more.
-$utilities: map-get-multiple($utilities, ("display", "flex-direction", "gap", "margin-bottom", "margin-start", "justify-content", "align-items"));
+// align-items-*, w-100). Add a group's key from assets/bootstrap5/_utilities.scss to use more.
+$utilities: map-get-multiple($utilities, ("display", "flex-direction", "gap", "margin-bottom", "margin-start", "justify-content", "align-items", "width"));
 
 @import "assets/bootstrap5/root";
 @import "assets/bootstrap5/reboot";

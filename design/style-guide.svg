@@ -3,261 +3,241 @@
 <rect id="background" width="1512" height="3922" fill="#0A0A0A"/>
 <g id="header">
 <text y="136" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">JSLUCAS — STYLE GUIDE</tspan></text>
-<text y="232" fill="#F2EBE3" font-size="88" font-weight="400"><tspan x="96" font-family="NeoForma Sans">Style </tspan><tspan font-family="NeoForma Serif" font-style="italic">guide</tspan><tspan font-family="NeoForma Sans">.</tspan></text>
-<text y="280" fill="#BBBDB7" font-family="ZT Nature Variable" font-size="16" font-weight="400"><tspan x="96">Colours, type and components from the live site. Sizes are at the 1512px desktop frame, where 1 vw() unit = 1px.</tspan></text>
+<text y="232" fill="#F4E9E0" font-size="88" font-weight="400"><tspan x="96" font-family="NeoForma Sans">Style </tspan><tspan font-family="NeoForma Serif" font-style="italic">guide</tspan><tspan font-family="NeoForma Sans">.</tspan></text>
+<text y="280" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="16" font-weight="400"><tspan x="96">Colours, type and components from the live site. Sizes are at the 1512px desktop frame, where 1 vw() unit = 1px.</tspan></text>
 </g>
 <g id="section-colour">
 <text y="376" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">01</tspan></text>
-<text y="376" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">COLOUR</tspan></text>
+<text y="376" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">COLOUR</tspan></text>
 <rect x="96" y="388" width="1320" height="1" fill="#55504D"/>
 <text y="432" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">NEUTRALS</tspan></text>
 <g id="neutrals">
 <g id="swatch-ink-black">
 <rect x="96.0" y="452" width="206.7" height="120" rx="12" fill="#0A0A0A" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Ink Black</tspan></text>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Ink Black</tspan></text>
 <text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#0A0A0A  ·  $off-black</tspan></text>
 </g>
 <g id="swatch-carbon">
 <rect x="318.7" y="452" width="206.7" height="120" rx="12" fill="#121212" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="318.7">Carbon</tspan></text>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="318.7">Carbon</tspan></text>
 <text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="318.7">#121212  ·  $carbon</tspan></text>
 </g>
 <g id="swatch-off-black-1">
 <rect x="541.3" y="452" width="206.7" height="120" rx="12" fill="#111111" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="541.3">Off Black 1</tspan></text>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="541.3">Off Black 1</tspan></text>
 <text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="541.3">#111111  ·  $off-black-1</tspan></text>
 </g>
 <g id="swatch-graphite">
 <rect x="764.0" y="452" width="206.7" height="120" rx="12" fill="#2A2A2A" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="764.0">Graphite</tspan></text>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="764.0">Graphite</tspan></text>
 <text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="764.0">#2A2A2A  ·  $graphite</tspan></text>
 </g>
-<g id="swatch-dark">
-<rect x="986.7" y="452" width="206.7" height="120" rx="12" fill="#1C1B25" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="986.7">Dark</tspan></text>
-<text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="986.7">#1C1B25  ·  $dark</tspan></text>
-</g>
 <g id="swatch-flint">
-<rect x="1209.3" y="452" width="206.7" height="120" rx="12" fill="#55504D" stroke="#2A2A2A" stroke-width="1"/>
-<text y="598" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1209.3">Flint</tspan></text>
-<text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1209.3">#55504D  ·  $dark-grey</tspan></text>
+<rect x="986.7" y="452" width="206.7" height="120" rx="12" fill="#55504D" stroke="#2A2A2A" stroke-width="1"/>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="986.7">Flint</tspan></text>
+<text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="986.7">#55504D  ·  $dark-grey</tspan></text>
 </g>
 <g id="swatch-pebble">
-<rect x="96.0" y="648" width="206.7" height="120" rx="12" fill="#9C9796" stroke="#2A2A2A" stroke-width="1"/>
-<text y="794" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Pebble</tspan></text>
-<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#9C9796  ·  $pebble</tspan></text>
-</g>
-<g id="swatch-grey">
-<rect x="318.7" y="648" width="206.7" height="120" rx="12" fill="#BBBDB7" stroke="#2A2A2A" stroke-width="1"/>
-<text y="794" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="318.7">Grey</tspan></text>
-<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="318.7">#BBBDB7  ·  $grey</tspan></text>
+<rect x="1209.3" y="452" width="206.7" height="120" rx="12" fill="#9C9796" stroke="#2A2A2A" stroke-width="1"/>
+<text y="598" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1209.3">Pebble</tspan></text>
+<text y="618" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1209.3">#9C9796  ·  $pebble</tspan></text>
 </g>
 <g id="swatch-linen">
-<rect x="541.3" y="648" width="206.7" height="120" rx="12" fill="#F4E9E0" stroke="#2A2A2A" stroke-width="1"/>
-<text y="794" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="541.3">Linen</tspan></text>
-<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="541.3">#F4E9E0  ·  $linen</tspan></text>
-</g>
-<g id="swatch-ivory">
-<rect x="764.0" y="648" width="206.7" height="120" rx="12" fill="#F2EBE3" stroke="#2A2A2A" stroke-width="1"/>
-<text y="794" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="764.0">Ivory</tspan></text>
-<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="764.0">#F2EBE3  ·  $ivory</tspan></text>
-</g>
-<g id="swatch-cs-ivory">
-<rect x="986.7" y="648" width="206.7" height="120" rx="12" fill="#F7F4ED" stroke="#2A2A2A" stroke-width="1"/>
-<text y="794" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="986.7">CS Ivory</tspan></text>
-<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="986.7">#F7F4ED  ·  $cs-ivory</tspan></text>
+<rect x="96.0" y="648" width="206.7" height="120" rx="12" fill="#F4E9E0" stroke="#2A2A2A" stroke-width="1"/>
+<text y="794" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Linen</tspan></text>
+<text y="814" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#F4E9E0  ·  $linen</tspan></text>
 </g>
 </g>
 <text y="868" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">SKILL ACCENTS</tspan></text>
 <g id="skill-accents">
 <g id="swatch-user-experience">
 <rect x="96.0" y="888" width="206.7" height="120" rx="12" fill="#DE5487" stroke="#2A2A2A" stroke-width="1"/>
-<text y="1034" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">User Experience</tspan></text>
+<text y="1034" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">User Experience</tspan></text>
 <text y="1054" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#DE5487  ·  $accent-ux-ui</tspan></text>
 </g>
 <g id="swatch-user-interface">
 <rect x="318.7" y="888" width="206.7" height="120" rx="12" fill="#0BADBF" stroke="#2A2A2A" stroke-width="1"/>
-<text y="1034" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="318.7">User Interface</tspan></text>
+<text y="1034" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="318.7">User Interface</tspan></text>
 <text y="1054" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="318.7">#0BADBF  ·  $skill-user-interface</tspan></text>
 </g>
 <g id="swatch-design-systems">
 <rect x="541.3" y="888" width="206.7" height="120" rx="12" fill="#F2911B" stroke="#2A2A2A" stroke-width="1"/>
-<text y="1034" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="541.3">Design Systems</tspan></text>
+<text y="1034" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="541.3">Design Systems</tspan></text>
 <text y="1054" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="541.3">#F2911B  ·  $accent-des-sys</tspan></text>
 </g>
 <g id="swatch-front-end">
 <rect x="764.0" y="888" width="206.7" height="120" rx="12" fill="#B9BF04" stroke="#2A2A2A" stroke-width="1"/>
-<text y="1034" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="764.0">Front-end</tspan></text>
+<text y="1034" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="764.0">Front-end</tspan></text>
 <text y="1054" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="764.0">#B9BF04  ·  $accent-front-end</tspan></text>
 </g>
 <g id="swatch-branding">
 <rect x="986.7" y="888" width="206.7" height="120" rx="12" fill="#6F7DFF" stroke="#2A2A2A" stroke-width="1"/>
-<text y="1034" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="986.7">Branding</tspan></text>
+<text y="1034" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="986.7">Branding</tspan></text>
 <text y="1054" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="986.7">#6F7DFF  ·  $skill-branding</tspan></text>
 </g>
 </g>
 <text y="1108" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">THUMBNAIL GRADIENTS  ·  120.55°  ·  START → END</tspan></text>
 <g id="thumbnail-gradients">
 <g id="gradient-yellow"><rect x="96.0" y="1128" width="251.2" height="104" rx="12" fill="url(#g-yellow)"/>
-<text y="1256" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Yellow</tspan></text>
+<text y="1256" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Yellow</tspan></text>
 <text y="1276" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#E8B45A → #C77A18</tspan></text>
 </g>
 <g id="gradient-taupe"><rect x="363.2" y="1128" width="251.2" height="104" rx="12" fill="url(#g-taupe)"/>
-<text y="1256" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Taupe</tspan></text>
+<text y="1256" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Taupe</tspan></text>
 <text y="1276" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="363.2">#CCAEA3 → #795B53</tspan></text>
 </g>
 <g id="gradient-navy"><rect x="630.4" y="1128" width="251.2" height="104" rx="12" fill="url(#g-navy)"/>
-<text y="1256" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Navy</tspan></text>
+<text y="1256" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Navy</tspan></text>
 <text y="1276" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="630.4">#315E78 → #143952</tspan></text>
 </g>
 <g id="gradient-purple"><rect x="897.6" y="1128" width="251.2" height="104" rx="12" fill="url(#g-purple)"/>
-<text y="1256" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Purple</tspan></text>
+<text y="1256" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Purple</tspan></text>
 <text y="1276" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="897.6">#B3A0D4 → #60478F</tspan></text>
 </g>
 <g id="gradient-rose"><rect x="1164.8" y="1128" width="251.2" height="104" rx="12" fill="url(#g-rose)"/>
-<text y="1256" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Rose</tspan></text>
+<text y="1256" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Rose</tspan></text>
 <text y="1276" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1164.8">#DEB0B2 → #A96872</tspan></text>
 </g>
 <g id="gradient-green"><rect x="96.0" y="1296" width="251.2" height="104" rx="12" fill="url(#g-green)"/>
-<text y="1424" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Green</tspan></text>
+<text y="1424" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Green</tspan></text>
 <text y="1444" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#4D5544 → #20261D</tspan></text>
 </g>
 <g id="gradient-pink"><rect x="363.2" y="1296" width="251.2" height="104" rx="12" fill="url(#g-pink)"/>
-<text y="1424" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Pink</tspan></text>
+<text y="1424" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Pink</tspan></text>
 <text y="1444" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="363.2">#D79DB8 → #914C72</tspan></text>
 </g>
 <g id="gradient-blue"><rect x="630.4" y="1296" width="251.2" height="104" rx="12" fill="url(#g-blue)"/>
-<text y="1424" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Blue</tspan></text>
+<text y="1424" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Blue</tspan></text>
 <text y="1444" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="630.4">#84A1AE → #345C70</tspan></text>
 </g>
 <g id="gradient-orange"><rect x="897.6" y="1296" width="251.2" height="104" rx="12" fill="url(#g-orange)"/>
-<text y="1424" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Orange</tspan></text>
+<text y="1424" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Orange</tspan></text>
 <text y="1444" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="897.6">#DD986E → #A94D25</tspan></text>
 </g>
 <g id="gradient-sandstone"><rect x="1164.8" y="1296" width="251.2" height="104" rx="12" fill="url(#g-sandstone)"/>
-<text y="1424" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Sandstone</tspan></text>
+<text y="1424" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Sandstone</tspan></text>
 <text y="1444" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1164.8">#BFB4B0 → #70605C</tspan></text>
 </g>
 <g id="gradient-charcoal"><rect x="96.0" y="1464" width="251.2" height="104" rx="12" fill="url(#g-charcoal)"/>
-<text y="1592" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Charcoal</tspan></text>
+<text y="1592" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="96.0">Charcoal</tspan></text>
 <text y="1612" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96.0">#383838 → #141414</tspan></text>
 </g>
 <g id="gradient-pebble"><rect x="363.2" y="1464" width="251.2" height="104" rx="12" fill="url(#g-pebble)"/>
-<text y="1592" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Pebble</tspan></text>
+<text y="1592" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="363.2">Pebble</tspan></text>
 <text y="1612" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="363.2">#B4B2B1 → #9E9994</tspan></text>
 </g>
 <g id="gradient-salmon"><rect x="630.4" y="1464" width="251.2" height="104" rx="12" fill="url(#g-salmon)"/>
-<text y="1592" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Salmon</tspan></text>
+<text y="1592" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="630.4">Salmon</tspan></text>
 <text y="1612" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="630.4">#C6605D → #782629</tspan></text>
 </g>
 <g id="gradient-plum"><rect x="897.6" y="1464" width="251.2" height="104" rx="12" fill="url(#g-plum)"/>
-<text y="1592" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Plum</tspan></text>
+<text y="1592" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="897.6">Plum</tspan></text>
 <text y="1612" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="897.6">#BB88BF → #6A2F6F</tspan></text>
 </g>
 <g id="gradient-dark-teal"><rect x="1164.8" y="1464" width="251.2" height="104" rx="12" fill="url(#g-dark-teal)"/>
-<text y="1592" fill="#F2EBE3" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Dark Teal</tspan></text>
+<text y="1592" fill="#F4E9E0" font-family="NeoForma Sans" font-size="16" font-weight="400"><tspan x="1164.8">Dark Teal</tspan></text>
 <text y="1612" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1164.8">#224848 → #010505</tspan></text>
 </g>
 </g>
 </g>
 <g id="section-typography">
 <text y="1728" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">02</tspan></text>
-<text y="1728" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">TYPOGRAPHY</tspan></text>
+<text y="1728" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">TYPOGRAPHY</tspan></text>
 <rect x="96" y="1740" width="1320" height="1" fill="#55504D"/>
 <g id="typefaces">
 <g id="typeface-neoforma-sans"><rect x="96.0" y="1784" width="318.0" height="200" rx="12" fill="#121212" stroke="#2A2A2A"/>
 <text y="1880" fill="#F4E9E0" font-family="NeoForma Sans" font-size="72" font-weight="400"><tspan x="120.0">Aa</tspan></text>
-<text y="1932" fill="#F2EBE3" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="120.0">NeoForma Sans</tspan></text>
+<text y="1932" fill="#F4E9E0" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="120.0">NeoForma Sans</tspan></text>
 <text y="1956" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="120.0">Display sans · headings, pills</tspan></text>
 </g>
 <g id="typeface-neoforma-serif"><rect x="430.0" y="1784" width="318.0" height="200" rx="12" fill="#121212" stroke="#2A2A2A"/>
 <text y="1880" fill="#F4E9E0" font-family="NeoForma Serif" font-size="72" font-weight="400" font-style="italic"><tspan x="454.0">Aa</tspan></text>
-<text y="1932" fill="#F2EBE3" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="454.0">NeoForma Serif</tspan></text>
+<text y="1932" fill="#F4E9E0" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="454.0">NeoForma Serif</tspan></text>
 <text y="1956" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="454.0">Display serif · titles, italic emphasis</tspan></text>
 </g>
 <g id="typeface-zt-nature"><rect x="764.0" y="1784" width="318.0" height="200" rx="12" fill="#121212" stroke="#2A2A2A"/>
 <text y="1880" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="72" font-weight="400"><tspan x="788.0">Aa</tspan></text>
-<text y="1932" fill="#F2EBE3" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="788.0">ZT Nature</tspan></text>
+<text y="1932" fill="#F4E9E0" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="788.0">ZT Nature</tspan></text>
 <text y="1956" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="788.0">Body copy · paragraphs, inputs</tspan></text>
 </g>
 <g id="typeface-roboto-flex"><rect x="1098.0" y="1784" width="318.0" height="200" rx="12" fill="#121212" stroke="#2A2A2A"/>
 <text y="1880" fill="#F4E9E0" font-family="Roboto Flex" font-size="72" font-weight="900" font-style="italic"><tspan x="1122.0">Aa</tspan></text>
-<text y="1932" fill="#F2EBE3" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="1122.0">Roboto Flex</tspan></text>
+<text y="1932" fill="#F4E9E0" font-family="NeoForma Sans" font-size="18" font-weight="400"><tspan x="1122.0">Roboto Flex</tspan></text>
 <text y="1956" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="1122.0">UI · labels, overlines, buttons</tspan></text>
 </g>
 </g>
 <g id="type-scale">
 <g id="type-h1-display">
-<text y="2046" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H1 / DISPLAY</tspan></text>
+<text y="2046" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H1 / DISPLAY</tspan></text>
 <text y="2066" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Sans Italic · 164 / 110%</tspan></text>
-<text y="2188" fill="#F2EBE3" font-family="NeoForma Sans" font-size="164" font-weight="400" font-style="italic"><tspan x="456">Intrigued</tspan></text>
+<text y="2188" fill="#F4E9E0" font-family="NeoForma Sans" font-size="164" font-weight="400" font-style="italic"><tspan x="456">Intrigued</tspan></text>
 <rect x="96" y="2236" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-h2">
-<text y="2278" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H2</tspan></text>
+<text y="2278" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H2</tspan></text>
 <text y="2298" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Sans · 64 / 140% · &lt;i&gt; NeoForma Serif Italic</tspan></text>
-<text y="2346" fill="#F2EBE3" font-size="64" font-weight="400"><tspan x="456" font-family="NeoForma Sans">Let’s </tspan><tspan font-family="NeoForma Serif" font-style="italic">talk</tspan><tspan font-family="NeoForma Sans">.</tspan></text>
+<text y="2346" fill="#F4E9E0" font-size="64" font-weight="400"><tspan x="456" font-family="NeoForma Sans">Let’s </tspan><tspan font-family="NeoForma Serif" font-style="italic">talk</tspan><tspan font-family="NeoForma Sans">.</tspan></text>
 <rect x="96" y="2376" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-title">
-<text y="2418" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">TITLE · H1/SERIF LG</tspan></text>
+<text y="2418" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">TITLE · H1/SERIF LG</tspan></text>
 <text y="2438" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Serif · 52 / 140%</tspan></text>
-<text y="2478" fill="#F2EBE3" font-family="NeoForma Serif" font-size="52" font-weight="400"><tspan x="456">Selected case studies</tspan></text>
+<text y="2478" fill="#F4E9E0" font-family="NeoForma Serif" font-size="52" font-weight="400"><tspan x="456">Selected case studies</tspan></text>
 <rect x="96" y="2504" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-lead">
-<text y="2546" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">LEAD · H4/SANS LG</tspan></text>
+<text y="2546" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">LEAD · H4/SANS LG</tspan></text>
 <text y="2566" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Sans · 20 / 180%</tspan></text>
-<text y="2562" fill="#F2EBE3" font-family="NeoForma Sans" font-size="20" font-weight="400"><tspan x="456">Turning complex products into calm, usable systems.</tspan></text>
+<text y="2562" fill="#F4E9E0" font-family="NeoForma Sans" font-size="20" font-weight="400"><tspan x="456">Turning complex products into calm, usable systems.</tspan></text>
 <rect x="96" y="2588" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-subhead">
-<text y="2630" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">SUBHEAD</tspan></text>
+<text y="2630" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">SUBHEAD</tspan></text>
 <text y="2650" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Sans · 20 / 160% · +4%</tspan></text>
-<text y="2646" fill="#F2EBE3" font-family="NeoForma Sans" font-size="20" font-weight="400" letter-spacing="0.8"><tspan x="456">Product design, design systems and front-end</tspan></text>
+<text y="2646" fill="#F4E9E0" font-family="NeoForma Sans" font-size="20" font-weight="400" letter-spacing="0.8"><tspan x="456">Product design, design systems and front-end</tspan></text>
 <rect x="96" y="2672" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-h4">
-<text y="2714" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H4</tspan></text>
+<text y="2714" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H4</tspan></text>
 <text y="2734" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">NeoForma Sans · 20 / 100% · +0.8</tspan></text>
-<text y="2730" fill="#F2EBE3" font-family="NeoForma Sans" font-size="20" font-weight="400" letter-spacing="0.8"><tspan x="456">Fiskars — Design system</tspan></text>
+<text y="2730" fill="#F4E9E0" font-family="NeoForma Sans" font-size="20" font-weight="400" letter-spacing="0.8"><tspan x="456">Fiskars — Design system</tspan></text>
 <rect x="96" y="2756" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-paragraph">
-<text y="2798" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">PARAGRAPH</tspan></text>
+<text y="2798" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">PARAGRAPH</tspan></text>
 <text y="2818" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">ZT Nature · 18</tspan></text>
-<text y="2814" fill="#F2EBE3" font-family="ZT Nature Variable" font-size="18" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
+<text y="2814" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="18" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
 <rect x="96" y="2840" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-body">
-<text y="2882" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">BODY · PARAGRAPH</tspan></text>
+<text y="2882" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">BODY · PARAGRAPH</tspan></text>
 <text y="2902" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">ZT Nature · 16 / 180%</tspan></text>
-<text y="2894" fill="#F2EBE3" font-family="ZT Nature Variable" font-size="16" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
+<text y="2894" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="16" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
 <rect x="96" y="2920" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-body-sm">
-<text y="2962" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">BODY SM · PARAGRAPH SMALL</tspan></text>
+<text y="2962" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">BODY SM · PARAGRAPH SMALL</tspan></text>
 <text y="2982" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">ZT Nature · 14 / 180%</tspan></text>
-<text y="2972" fill="#F2EBE3" font-family="ZT Nature Variable" font-size="14" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
+<text y="2972" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="14" font-weight="400"><tspan x="456">My solution is simple: understand people first, then design for them.</tspan></text>
 <rect x="96" y="2998" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-h3">
-<text y="3040" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H3 · LABEL</tspan></text>
+<text y="3040" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">H3 · LABEL</tspan></text>
 <text y="3060" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">Roboto Flex Black · 14 · caps · +1</tspan></text>
-<text y="3050" fill="#F2EBE3" font-family="Roboto Flex" font-size="14" font-weight="900" letter-spacing="1"><tspan x="456">RECENT WORK</tspan></text>
+<text y="3050" fill="#F4E9E0" font-family="Roboto Flex" font-size="14" font-weight="900" letter-spacing="1"><tspan x="456">RECENT WORK</tspan></text>
 <rect x="96" y="3076" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 <g id="type-overline-sm">
-<text y="3118" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">OVERLINE / SM</tspan></text>
+<text y="3118" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">OVERLINE / SM</tspan></text>
 <text y="3138" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">Roboto Flex Black Italic · 12 / 180% · caps · +8%</tspan></text>
-<text y="3128" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="456">CASE STUDY</tspan></text>
+<text y="3128" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="456">CASE STUDY</tspan></text>
 <rect x="96" y="3154" width="1320" height="1" fill="#2A2A2A"/>
 </g>
 </g>
 </g>
 <g id="section-components">
 <text y="3278" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">03</tspan></text>
-<text y="3278" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">COMPONENTS</tspan></text>
+<text y="3278" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="136">COMPONENTS</tspan></text>
 <rect x="96" y="3290" width="1320" height="1" fill="#55504D"/>
 <text y="3334" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">SKILL PILL · DEFAULT</tspan></text>
 <g id="skill-pills-default">
@@ -332,7 +312,7 @@
 <text y="3562.2" fill="#0A0A0A" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.24"><tspan x="120">SEND MESSAGE</tspan></text>
 </g>
 <text y="3602" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="96">Default</tspan></text>
-<g id="button-hover" opacity="1"><rect x="552" y="3538" width="147" height="40" rx="4" fill="#F2EBE3"/>
+<g id="button-hover" opacity="1"><rect x="552" y="3538" width="147" height="40" rx="4" fill="#F9F3EE"/>
 <text y="3562.2" fill="#0A0A0A" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.24"><tspan x="576">SEND MESSAGE</tspan></text>
 </g>
 <text y="3602" fill="#9C9796" font-family="ZT Nature Variable" font-size="12" font-weight="400"><tspan x="552">Hover</tspan></text>
@@ -343,18 +323,18 @@
 </g>
 <text y="3642" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">TEXT FIELD  (1PX FLINT, 12 RADIUS, 12 / 16 PADDING, ZT NATURE 18 · FOCUS: 3PX TEAL RING, 2 OFFSET)</tspan></text>
 <g id="text-field">
-<text y="3676" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="96">NAME</tspan></text>
+<text y="3676" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="96">NAME</tspan></text>
 <rect x="96.5" y="3688.5" width="369" height="52" rx="11.5" stroke="#55504D"/>
-<text y="3721" fill="#F2EBE3" font-family="ZT Nature Variable" font-size="18" font-weight="400"><tspan x="113">Jason Lucas</tspan></text>
-<text y="3676" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="506">EMAIL · HOVER</tspan></text>
-<rect x="506.5" y="3688.5" width="369" height="52" rx="11.5" stroke="#F2EBE3"/>
-<text y="3676" fill="#F2EBE3" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="916">MESSAGE · FOCUS</tspan></text>
+<text y="3721" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="18" font-weight="400"><tspan x="113">Jason Lucas</tspan></text>
+<text y="3676" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="506">EMAIL · HOVER</tspan></text>
+<rect x="506.5" y="3688.5" width="369" height="52" rx="11.5" stroke="#F4E9E0"/>
+<text y="3676" fill="#F4E9E0" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic"><tspan x="916">MESSAGE · FOCUS</tspan></text>
 <rect x="916.5" y="3688.5" width="369" height="52" rx="11.5" stroke="#55504D"/>
 <rect x="912.5" y="3684.5" width="377" height="60" rx="15.5" stroke="#0BADBF" stroke-width="3"/>
 </g>
 <text y="3774" fill="#9C9796" font-family="Roboto Flex" font-size="12" font-weight="900" font-style="italic" letter-spacing="0.96"><tspan x="96">LINK</tspan></text>
 <g id="link">
-<text y="3802" fill="#BBBDB7" font-family="ZT Nature Variable" font-size="14" font-weight="400"><tspan x="96">You can </tspan></text>
+<text y="3802" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="14" font-weight="400"><tspan x="96">You can </tspan></text>
 <text y="3802" fill="#F4E9E0" font-family="ZT Nature Variable" font-size="14" font-weight="400"><tspan x="149.4">download my CV</tspan></text>
 <rect x="149.4" y="3803.8" width="107.9" height="1" fill="#F4E9E0"/>
 </g>

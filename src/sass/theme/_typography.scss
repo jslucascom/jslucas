@@ -122,6 +122,7 @@ h6,
 	@include font-display-sans;
 	font-style: italic;
 	line-height: 1.4;
+	text-wrap: balance; // no orphans: lines evened out, so never a single word left on the last (pretty misses long last words)
 
 	i {
 		@include font-display-serif;
@@ -144,14 +145,14 @@ h1,
 
 h2,
 .h2 {
-	font-size: vw(64);
+	font-size: vw(48);
 	font-style: normal;
 }
 
 h3,
 .h3 {
 	@include font-sans;
-	font-size: vw(14);
+	font-size: vw(32);
 	letter-spacing: vw(1);
 	font-weight: 900;
 	text-transform: uppercase;
@@ -159,7 +160,7 @@ h3,
 
 h4,
 .h4 {
-	font-size: vw(20);
+	font-size: vw(24);
 	font-style: normal;
 	line-height: 1;
 	letter-spacing: vw(.8);
@@ -167,17 +168,27 @@ h4,
 
 h5,
 .h5 {
-	font-size: vw(18);
+	font-size: vw(20);
 }
 
 p,
 .p {
-	font-size: vw(18);
+	font-size: vw(16);
 	text-wrap: pretty; // never leaves a single word on the last line
 }
 
 // Text styles shared by both templates (the case studies use them throughout). Scale with the page via vw(),
 // as everything else; on phones vw() is about a real px (--px, _global.scss)
+// Headings styled by class rather than tag (and the pager's "Previous project"): no orphans either
+.title,
+.lead,
+.subhead,
+.overline,
+.cs-pager__dir,
+.cs-pager__name {
+	text-wrap: balance;
+}
+
 // Figma "H1/Serif LG"
 .title {
 	@include font-display-serif;
@@ -237,7 +248,7 @@ p,
 	line-height: 1.8;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: $cs-ivory;
+	color: $linen;
 
 	&__italic {
 		font-style: italic;
@@ -247,7 +258,7 @@ p,
 		padding-bottom: 8px;
 		margin-bottom: 8px;
 		border-bottom: 0.5px solid $dark-grey;
-		color: $ivory;
+		color: $linen;
 	}
 }
 

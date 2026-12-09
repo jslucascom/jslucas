@@ -10,7 +10,7 @@ import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
 function initShotParallax() {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-	document.querySelectorAll(".cs-shot").forEach((shot) => {
+	document.querySelectorAll(".cs-shot:not(.cs-shot--static)").forEach((shot) => {
 		const media = shot.querySelector(":scope > img, :scope > video");
 		if (!media) return;
 		const half = () => (media.offsetHeight - shot.offsetHeight) / 2; // the overflow either side of centre

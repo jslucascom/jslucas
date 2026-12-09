@@ -3,7 +3,9 @@ from xml.sax.saxutils import escape as e
 
 W = 1512
 X0 = 96
-INK, LINEN, IVORY, PEBBLE, FLINT, GREY, GRAPHITE, CARBON = "#0A0A0A", "#F4E9E0", "#F2EBE3", "#9C9796", "#55504D", "#BBBDB7", "#2A2A2A", "#121212"
+INK, LINEN, PEBBLE, FLINT, GRAPHITE, CARBON = "#0A0A0A", "#F4E9E0", "#9C9796", "#55504D", "#2A2A2A", "#121212"
+IVORY = GREY = LINEN  # Ivory, CS Ivory and Grey were retired for Linen
+LINEN_LIGHT = "#F9F3EE"
 out = []
 defs = []
 y = 0
@@ -47,9 +49,8 @@ end()
 # Colours
 section("Colour", 1)
 neutrals = [("Ink Black", "$off-black", "#0A0A0A"), ("Carbon", "$carbon", "#121212"), ("Off Black 1", "$off-black-1", "#111111"),
-            ("Graphite", "$graphite", "#2A2A2A"), ("Dark", "$dark", "#1C1B25"), ("Flint", "$dark-grey", "#55504D"),
-            ("Pebble", "$pebble", "#9C9796"), ("Grey", "$grey", "#BBBDB7"), ("Linen", "$linen", "#F4E9E0"),
-            ("Ivory", "$ivory", "#F2EBE3"), ("CS Ivory", "$cs-ivory", "#F7F4ED")]
+            ("Graphite", "$graphite", "#2A2A2A"), ("Flint", "$dark-grey", "#55504D"),
+            ("Pebble", "$pebble", "#9C9796"), ("Linen", "$linen", "#F4E9E0")]
 accents = [("User Experience", "$accent-ux-ui", "#DE5487"), ("User Interface", "$skill-user-interface", "#0BADBF"),
            ("Design Systems", "$accent-des-sys", "#F2911B"), ("Front-end", "$accent-front-end", "#B9BF04"),
            ("Branding", "$skill-branding", "#6F7DFF")]
@@ -179,7 +180,7 @@ overline(X0, y, "Button · on dark  (40 tall, 24 sides, 4 radius)")
 overline(X0 + 456, y, "States")
 y += 20
 out.append('<g id="buttons">')
-for i, (lab, fill, op) in enumerate([("Default", LINEN, 1), ("Hover", IVORY, 1), ("Disabled", LINEN, .45)]):
+for i, (lab, fill, op) in enumerate([("Default", LINEN, 1), ("Hover", LINEN_LIGHT, 1), ("Disabled", LINEN, .45)]):
     bx = X0 + i * 176 if i else X0
     if i:
         bx = X0 + 456 + (i - 1) * 176

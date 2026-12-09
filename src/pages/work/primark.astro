@@ -1,0 +1,335 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/primark/${file}`;
+
+const overview = [
+	{ label: "Role", text: "Product Designer" },
+	{ label: "Scope", text: "Mobile commerce, UX/UI and brand adaptation" },
+	{ label: "Tools", text: "Figma, Stark" },
+	{
+		label: "Skills",
+		skills: [
+			{ label: "Product Design", tag: "ux" },
+			{ label: "Interaction Design", tag: "ui" },
+		],
+	},
+];
+
+const story = [
+	{
+		n: "01.",
+		label: "Context",
+		title: "Taking a store-first retailer online",
+		body: "Primark had built its success around physical stores, but moving into digital retail presented a new opportunity. Whilst at Brave Bison, I developed a mobile app proposal exploring how Primark could extend its relationship with customers beyond the high street, without undermining the stores at the heart of its business.",
+	},
+	{
+		n: "02.",
+		label: "Tension",
+		title: "A vast range, a personal experience",
+		body: "Primark’s extensive product range encourages discovery, but finding something again can be difficult. The challenge was to translate that browsing experience into a digital journey that feels personal, encourages customers to return and keeps physical stores relevant.",
+	},
+	{
+		n: "03.",
+		label: "Solution",
+		title: "Designed for customers to come back",
+		body: "I designed the experience from wireframes to high-fidelity screens, prioritising accessibility, product discovery and repeat engagement. A personalised home screen, persistent favourites and a direct path from saved items to checkout help customers pick up where they left off, rather than start their journey again.",
+	},
+];
+
+const journey = [
+	{
+		title: "Entry",
+		copy: "Email and social sign-in reduce barriers to registration, helping customers reach a personalised home screen quickly and begin exploring products relevant to them.",
+	},
+	{
+		title: "Discovery and purchase",
+		copy: "Customers can browse, discover and save products without committing to a purchase. Favourites, product details and checkout connect casual browsing with a more direct purchasing journey.",
+	},
+	{
+		title: "Physical retail",
+		copy: "Store finder and click and collect connect the digital experience with Primark’s physical presence, positioning the app as an extension of the high street rather than its replacement.",
+	},
+];
+
+const decisions = [
+	{
+		title: "Designing for return visits",
+		body: "Favourites sit within the primary navigation and on product cards, allowing customers to build a personal collection as they browse and return to it later.",
+	},
+	{
+		title: "From browsing to buying",
+		body: "Saved products can move directly into the shopping bag, removing unnecessary steps between discovering an item and deciding to purchase it.",
+	},
+	{
+		title: "Making a big brand personal",
+		body: "A personalised welcome and editorial content give the home screen a purpose beyond product listings, creating a more familiar experience for returning customers.",
+	},
+	{
+		title: "Accessibility as a design constraint",
+		body: "I used WCAG 2.1 AA to guide the adaptation of Primark’s visual identity, checking designs with Stark and addressing accessibility issues throughout the design process.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "When brand guidelines meet accessibility",
+		body: [
+			"Primark’s guidelines were developed primarily for print and in-store marketing, where different visual constraints apply. I adapted them for mobile, using Stark to identify accessibility issues whilst retaining the brand’s personality. As this was a proposal, I also needed to communicate a complete, credible shopping experience before the client committed to development.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "A more accessible digital identity",
+		body: [
+			"I delivered a complete mobile shopping app proposal, spanning registration, product discovery, favourites and checkout. Adapting Primark’s brand for digital use improved its accessibility assessment score from 57% to 96% against WCAG 2.1 AA.",
+			"The proposal received positive feedback from Primark, with further development of search and filtering identified as the next opportunity to improve the shopping experience.",
+		],
+	},
+];
+
+const pager: PagerItem[] = [
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Fiskars Group",
+		href: `${base}work/fiskars/`,
+		thumb: `${base}images/portfolio/fiskars/fiskars-thumbnail.png`,
+		thumbBg: "green",
+		tags: ["ux", "ds"],
+	},
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Learn & Win Token System",
+		href: `${base}work/learn-win/`,
+		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.png`,
+		thumbBg: "salmon",
+		tags: ["ux", "ds", "fe"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="Primark | Case study | Jason Lucas"
+	description="Reimagining the Primark experience beyond the high street. A case study by Jason Lucas."
+>
+	<div class="cs-page dark">
+		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("primark-hero-gradient.svg")})`} aria-hidden="true"></div>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("primark-mobile-app-homepage-phone.png")}
+				alt="Primark app home screen on an angled phone, with a personalised greeting, search, category tabs and product cards"
+				width="760"
+				height="1000"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("primark-mobile-app-landing-phone.png")}
+				alt="Primark app sign-in screen on an angled phone, with Facebook, Google, Apple and email options"
+				width="616"
+				height="900"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-4 cs-inset-start">
+							<h1 id="cs-title" class="title">Primark</h1>
+							<p class="lead">
+								Reimagining the Primark experience beyond the high street.
+							</p>
+							<p class="body body--sm">
+								I designed a mobile shopping app proposal for Primark, connecting its physical retail
+								experience with a personalised digital journey, whilst adapting its print-led brand
+								guidelines to improve accessibility assessment scores from 57% to 96%.
+							</p>
+						</div>
+
+						<div class="col-lg-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`skill-dot skill-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("primark-mobile-app-reimagining-the-primark-experience.png")}
+						alt="Primark app screens fanned out: sign-in, home, product details and checkout"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Context, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											<p class="body body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("primark-mobile-app-more-accessible-digital-identity.png")}
+						alt="Grid of Primark app screens in the adapted, accessible visual identity"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-journey">
+					<h2 id="cs-journey" class="overline cs-panel__head">
+						<span class="cs-accent">04.</span>
+						<span class="overline__italic">Defining the customer journey</span>
+					</h2>
+
+					<div class="cs-system">
+						<div class="cs-system__tiers">
+							{
+								journey.map((part) => (
+									<div class="cs-tier__copy">
+										<h3 class="overline overline--rule overline__italic">{part.title}</h3>
+										<p class="body body--sm">{part.copy}</p>
+									</div>
+								))
+							}
+						</div>
+						<img
+							class="cs-system__img"
+							src={img("primark-mobile-app-wireframes-grid-entry-discovery-purchase.png")}
+							alt="Wireframes of the customer journey: welcome, registration, log in, home, account, cart, favourites, checkout and product details"
+							width="1127"
+							height="1000"
+							loading="lazy"
+						/>
+					</div>
+				</section>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<div class="row cs-row">
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("primark-mobile-app-store-first-retailer-online.png")}
+								alt="Primark app sign-in screen on a phone over a blue-toned fashion photograph"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("primark-mobile-app-from-browsing-to-buying.png")}
+								alt="Illuminated Primark lettering on a glass shopfront at night"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+				</div>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<CaseStudyPager items={pager} />
+	</div>
+</CaseStudyLayout>

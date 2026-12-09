@@ -117,7 +117,7 @@ body {
 		&.active {
 			position: relative;
 			pointer-events: visible;
-			background-color: $ivory;
+			background-color: $linen;
 			opacity: 1;
 		}
 	}
@@ -183,7 +183,7 @@ body {
 			position: absolute;
 			inset: 0;
 			border-radius: 50%;
-			border: max(1.6px, #{vw(2.4)}) solid $ivory;
+			border: max(1.6px, #{vw(2.4)}) solid $linen;
 			pointer-events: none;
 			mask-image: $inv-band;
 		}
@@ -196,7 +196,7 @@ body {
 			left: 50%;
 			transform: translateX(-50%);
 			aspect-ratio: 2000 / 600;
-			background-color: $ivory;
+			background-color: $linen;
 			mask-image: url('/jslucas/images/logo/jslucas-logo-dark-oval-flat-no-border.svg'), $inv-band;
 			mask-size: 100% 100%;
 			mask-repeat: no-repeat;
@@ -206,12 +206,12 @@ body {
 	}
 
 	// The case studies' back link and "Let's connect" label (navbar.astro): $off-black outside the .dark band,
-	// $ivory inside it, like the logo, so they still read over the ivory pager at the foot of the page
+	// $linen inside it, like the logo, so they still read over the ivory pager at the foot of the page
 	.header-back[data-invert],
 	.connect__label[data-invert] {
 		background-image: linear-gradient(to bottom,
-				$off-black var(--inv-a, 0px), $ivory var(--inv-a, 0px),
-				$ivory var(--inv-b, 0px), $off-black var(--inv-b, 0px));
+				$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
+				$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;

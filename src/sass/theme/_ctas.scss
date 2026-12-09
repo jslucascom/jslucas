@@ -15,7 +15,7 @@ $btn-active-amount: 15%; // darker
 $btn-bg: $btn-color;
 $btn-bg-hover: color.adjust($btn-color, $lightness: $btn-hover-amount);
 $btn-bg-active: color.adjust($btn-color, $lightness: -$btn-active-amount);
-$btn-text: $ivory;
+$btn-text: $linen;
 $btn-radius: vw(4); // every CTA is a rounded rectangle, never a pill
 $btn-ring: $btn-focus-color;
 $btn-ring-width: 3px;

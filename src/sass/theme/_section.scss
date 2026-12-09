@@ -11,11 +11,11 @@ section {
 	padding-top: calc(var(--bs-gutter-x) * 0.5);
 	padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 
-	// Dark mode. Text inherits $ivory; pill borders are $dark-grey. The fixed header reverses over
+	// Dark mode. Text inherits $linen; pill borders are $dark-grey. The fixed header reverses over
 	// these sections too (header-invert.js).
 	&.dark {
 		background-color: $off-black;
-		color: $ivory;
+		color: $linen;
 		--pill-border: #{$dark-grey};
 	}
 
@@ -28,7 +28,7 @@ section {
 		overflow-x: clip; // the zooming #laptop overflows it sideways
 
 		background-color: $off-black;
-		color: $ivory;
+		color: $linen;
 
 		// Figma 1862:8998. Logo + nav / heading / scroll cue, spread top to bottom.
 		// Fixed, not sticky. WebKit (Safari, every iPhone browser, the Mac app) re-places a stuck box on the main
@@ -112,7 +112,7 @@ section {
 		}
 
 		.hero__big {
-			font-size: vw(112);
+			font-size: vw(120);
 			font-style: normal; // upright: "Intrigued"
 
 			&--italic {
@@ -138,7 +138,7 @@ section {
 			@include font-display-sans;
 			font-size: 14px;
 			line-height: 1;
-			color: $ivory;
+			color: $linen;
 			text-decoration: none;
 
 			b {
@@ -664,11 +664,11 @@ section {
 			font-size: max(11px, #{vw(12)});
 			font-weight: 1000;
 			letter-spacing: .02em;
-			background: $ivory;
+			background: $linen;
 			color: $off-black;
 
 			&:hover:not(:disabled) {
-				background: $cs-ivory;
+				background: $linen-light;
 			}
 		}
 
@@ -701,7 +701,7 @@ section {
 
 			// Linen against Pebble, as Figma: no rule until hovered or focused
 			.link {
-				color: $ivory;
+				color: $linen;
 				text-decoration: none;
 
 				&:hover,
@@ -741,7 +741,7 @@ section {
 				line-height: 1;
 				letter-spacing: .02em;
 				text-transform: uppercase;
-				color: $ivory;
+				color: $linen;
 			}
 
 			input,
@@ -970,10 +970,16 @@ section {
 				background-color: $off-black-3;
 				background-image: var(--thumb-bg, none); // gradient from .thumb-bg--{name}
 
+				// Dead centre. 1600×1205 frames, at the size Figma drew the hand photos (588 tall on the old 537.6 card)
 				img {
 					position: absolute;
+					top: 50%;
+					left: 50%;
+					width: auto;
+					height: vw(588 * 436.8 / 537.6);
+					aspect-ratio: 1600 / 1205; // sized before the lazy image loads
 					max-width: none;
-					object-fit: cover;
+					translate: -50% -50%;
 				}
 			}
 

@@ -1,5 +1,6 @@
 ---
 import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
 
 const base = import.meta.env.BASE_URL;
 const img = (file: string) => `${base}images/portfolio/learn-win/${file}`;
@@ -24,38 +25,38 @@ const story = [
 		n: "02.",
 		label: "The challenge",
 		title: "Learning that had to fit between customers",
-		body: "Colleagues learn on their phones in short bursts, between customers or on breaks. Earlier campaigns started strongly, then lost people week on week: awkward registration, unclear progress, and no clear home for the next module. The platform had to be quick to enter and worth their time.",
+		body: "Retail colleagues learn on their phones in short bursts, between customers or on breaks. Earlier campaigns lost participants week on week through awkward registration, unclear progress and no obvious place to find the next module. The experience needed to make starting and returning to learning straightforward.",
 	},
 	{
 		n: "03.",
 		label: "The tension",
-		title: "One home, several brands",
-		body: "Each brand manager needed their brand shown accurately, while colleagues needed to feel they were in one place. A single look would flatten the brands. Separate builds would repeat the work for every campaign, with brand identities still being finalised as the system took shape.",
+		title: "One platform, four identities",
+		body: "Brand managers needed their identities represented accurately, while colleagues needed a familiar experience across campaigns. A single visual identity would flatten the brands; separate builds would duplicate work. The system also needed to accommodate brand guidelines that were still being finalised.",
 	},
 	{
 		n: "04.",
 		label: "The solution",
-		title: "A tokenised system with brands as modes",
-		body: "I led the UX from sitemap and user flows to wireframes and high-fidelity screens, and built the design system on atomic design. Brand colour and imagery live in one set of Figma variables, so a campaign switches brand by changing a mode, not by redrawing screens.",
+		title: "Design once, adapt by brand",
+		body: "I led the product design from sitemap and user flows to high-fidelity screens, separating the core experience from its brand expression. Shared components keep navigation and interactions consistent, while brand modes and image swaps adapt each campaign without duplicating screens or rebuilding the underlying system.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Brands as modes, not as files",
-		body: "All brands live in one Figma file as modes of a single variable collection. Switching a screen from one brand to another is a dropdown on the top-level frame, so there are no separate brand libraries to keep in step.",
+		title: "Brands as modes, not files",
+		body: "I housed all brands in one Figma variable collection. Switching the top-level frame mode changes the brand, removing the need to maintain separate libraries or redraw campaign screens.",
 	},
 	{
-		title: "A flat colour scale before semantic tokens",
-		body: "Each brand gets one primary scale, from 100 to 700, built in OKLCH so the steps feel even. I held back a semantic layer until light and dark modes were a real requirement, so names don't break when a colour is reused.",
+		title: "Colour scales before semantic tokens",
+		body: "I built each brand’s 100–700 colour scale in OKLCH for perceptually even steps, deferring semantic tokens until light and dark modes became a requirement. This kept the system adaptable.",
 	},
 	{
-		title: "Brand imagery by instance swap",
-		body: "Variables can't switch components, so each card exposes an instance swap property for its brand's image bank. Imagery changes per brand without detaching anything.",
+		title: "Brand imagery without detaching",
+		body: "Each card exposes an instance swap for its brand’s image bank. This works around the limits of variables while preserving component links and reducing maintenance.",
 	},
 	{
 		title: "Automation over manual entry",
-		body: "Tokens go into Figma by import, never by hand. I export the live collection first, capture its current mode IDs, inject each brand's values and re-import, which keeps colours consistent and removes typing errors.",
+		body: "I export the live Figma collection, capture its mode IDs, inject brand values and re-import. This reduces manual entry and keeps colour updates consistent across campaigns.",
 	},
 ];
 
@@ -63,43 +64,43 @@ const outcome = [
 	{
 		n: "06.",
 		label: "Roadblocks",
-		title: "Designing the system before the brands existed",
+		title: "Designing through uncertainty",
 		body: [
-			"Brand identities were still being approved while the system was being built, and the campaign content was out of our hands. I kept colour tokens as a simple scale per brand, so a late identity meant swapping values rather than renaming or rebuilding. Since we couldn't control the content, I shaped how it was presented: short, scannable modules instead of walls of text.",
+			"Brand identities were still being approved, and campaign content was outside our control. I kept colour tokens as simple scales, so late changes meant replacing values rather than rebuilding components. I also shaped the content presentation around short, scannable modules, making learning easier to fit around the working day.",
 		],
 	},
 	{
 		n: "07.",
 		label: "The result",
-		title: "Two campaigns, one system",
+		title: "Less friction. More learning.",
 		body: [
-			"I delivered the sitemap, user flows and modular framework, then wireframes and high-fidelity designs for registration, dashboard, campaign module and quiz. Two campaign hubs, with five modules each and a shared quiz interface, were then designed on the same components.",
-			"The build team got a tokenised system rather than one-off screens. Adding a campaign now means choosing a brand mode and dropping in content.",
+			"Registration abandonment fell by 31%, while campaign completion increased from 59% to 78%. I delivered two campaign hubs, each with five modules and a shared quiz interface, using the same component architecture.",
+			"The engineering team received a reusable, tokenised system rather than one-off screens. New campaigns can be introduced by choosing a brand mode and adding content, reducing the need for duplicated design work.",
 		],
 	},
 ];
 
 // Placeholder link until that case study exists.
-const pager = [
-	{
-		dir: "Next",
-		lead: "Ne",
-		mid: "xt pro",
-		name: "Fiskars Group",
-		href: `${base}work/fiskars/`,
-		thumb: `${base}images/portfolio/fiskars/fiskars-thumbnail.webp`,
-		thumbBg: "green",
-		tags: ["ux", "ds"],
-	},
+const pager: PagerItem[] = [
 	{
 		dir: "Previous",
 		lead: "Pre",
 		mid: "vious pro",
 		name: "Primark",
-		href: `${base}#portfolio`,
-		thumb: `${base}images/portfolio/primark/primark-thumbnail.webp`,
+		href: `${base}work/primark/`,
+		thumb: `${base}images/portfolio/primark/primark-thumbnail.png`,
 		thumbBg: "blue",
 		tags: ["ux", "ds", "fe"],
+	},
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "86Talent",
+		href: `${base}work/86talent/`,
+		thumb: `${base}images/portfolio/86talent/86talent-thumbnail.png`,
+		thumbBg: "yellow",
+		tags: ["ux", "ui", "ds", "fe", "branding"],
 	},
 ];
 ---
@@ -110,7 +111,7 @@ const pager = [
 >
 	<div class="cs-page dark">
 		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
-		<div class="cs-hero cs-hero--glow" aria-hidden="true"></div>
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("learn-win-hero-gradient.svg")})`} aria-hidden="true"></div>
 
 		<div class="cs-phones">
 			<img
@@ -141,9 +142,9 @@ const pager = [
 								One learning platform, four appliance brands, each keeping its own voice.
 							</p>
 							<p class="body body--sm">
-								I led the UX and UI design of Learn &amp; Win, a mobile-first learning platform for
-								retail colleagues, and built it on a tokenised, multi-brand design system so each
-								campaign takes on its brand without being rebuilt.
+								I led the product design of Learn &amp; Win, a mobile-first learning platform for retail
+								colleagues, underpinned by a tokenised design system that allows new campaigns to adopt
+								their brand without rebuilding the experience.
 							</p>
 						</div>
 
@@ -192,12 +193,12 @@ const pager = [
 					</h2>
 
 					<div class="cs-panel__intro">
-						<h3 class="subhead">One platform to replace a patchwork of campaign sites</h3>
+						<h3 class="subhead">From fragmented campaigns to one platform</h3>
 						<p class="body body--sm">
 							A major European appliance group trains retail colleagues through weekly learning
-							campaigns, each ending in a short quiz and a prize draw. Every campaign had been built
-							as its own site. The group wanted one always-on platform that could host learning for
-							all four of its brands, across independent and national retailers.
+							campaigns, each ending in a quiz and prize draw. Previously, every campaign needed its own
+							site. The group wanted one always-on platform for all four brands, reducing duplicated
+							effort while supporting learning across independent and national retailers.
 						</p>
 					</div>
 
@@ -320,34 +321,7 @@ const pager = [
 			</div>
 		</main>
 
-		<nav class="cs-pager light" aria-label="More projects">
-			<div class="container">
-				<ul class="cs-pager__list">
-					{
-						pager.map((p) => (
-							<li class={`cs-pager__item cs-pager__item--${p.dir.toLowerCase()}`}>
-								<a class="cs-pager__link" href={p.href}>
-									<span class="cs-pager__dir">
-										<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
-									</span>
-									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`} data-cursor="View">
-										<img src={p.thumb} alt="" loading="lazy" />
-									</span>
-									<span class="cs-pager__meta">
-										<span class="cs-pager__name">{p.name}</span>
-										<span class="cs-pager__tags">
-											{p.tags.map((t) => (
-												<span class={`skill-dot skill-dot--${t}`} />
-											))}
-										</span>
-									</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</div>
-		</nav>
+		<CaseStudyPager items={pager} />
 	</div>
 
 	<!-- Reduced motion: the prototype video holds on its poster frame instead of looping -->

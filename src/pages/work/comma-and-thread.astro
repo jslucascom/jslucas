@@ -1,0 +1,314 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/comma-and-thread/${file}`;
+
+const overview = [
+	{
+		label: "Role",
+		text: "Freelance Designer",
+	},
+	{
+		label: "Scope",
+		text: "Branding, UX/UI, website development, art direction",
+	},
+	{
+		label: "Tools",
+		text: "Figma, Squarespace, CSS, PowerPoint, Canva",
+	},
+	{
+		label: "Skills",
+		skills: [
+			{
+				label: "Branding",
+				tag: "branding",
+			},
+		],
+	},
+];
+
+const context = {
+	title: "A space for meaningful change",
+	body: "Comma & Thread is an independent coaching and facilitation practice founded by former Copy Director Louise Quenzer, helping individuals, leaders and teams navigate change through reflection, connection and meaningful conversation. Working directly with Louise, I developed the visual identity from the ground up, translating her clearly articulated vision into a cohesive brand experience.",
+};
+
+const story = [
+	{
+		n: "02.",
+		label: "The challenge",
+		title: "Making the intangible tangible",
+		body: "The challenge was to communicate the emotional and interpersonal qualities of coaching through a distinctive visual language, whilst establishing professional credibility across both corporate and individual audiences. The identity needed to reflect five core values: presence, compassion, connection, integrity and creativity.",
+	},
+	{
+		n: "03.",
+		label: "The tension",
+		title: "Professional, not corporate",
+		body: "The brand needed to balance the strategic nature of professional coaching with its more personal, reflective qualities. Rather than relying on conventional corporate photography or familiar wellness aesthetics, I explored a more expressive, illustration-led approach that felt authentic to the practice.",
+	},
+	{
+		n: "04.",
+		label: "The solution",
+		title: "Giving a clear vision a visual voice",
+		body: "Through collaborative creative exploration, I established a visual identity encompassing typography, colour, logo composition, organic forms, illustration and recurring graphical motifs. The identity was brought to life through a customised Squarespace website, workshop presentation templates and social media assets, creating a consistent experience across digital and professional touchpoints.",
+	},
+];
+
+const decisions = [
+	{
+		title: "A common thread",
+		body: "A recurring thread motif represents human connection and the non-linear nature of personal growth. Its modular composition extends across layouts, formats and consecutive social media slides.",
+	},
+	{
+		title: "An expressive visual language",
+		body: "Matisse-inspired cutouts, organic forms and hand-drawn textures balance structure with spontaneity. Sourced illustrations were carefully adapted to complement the wider identity.",
+	},
+	{
+		title: "Colour with purpose",
+		body: "A palette of earthy, rich and jewel tones introduced warmth and emotional depth. Defined colour pairings established consistency whilst allowing flexibility across different applications and content types.",
+	},
+	{
+		title: "Typography with character",
+		body: "Expressive serif typography and a distinctive circular brandmark established an editorial aesthetic, balancing personality with professional credibility.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "Balancing ambition with budget",
+		body: [
+			"Working within the financial constraints of an independent business, I chose to leverage Squarespace’s existing architecture rather than invest in unnecessary bespoke development. By moving directly into high-fidelity design and extending the platform through custom CSS, I prioritised creative exploration and visual refinement whilst keeping development costs proportionate.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "A cohesive identity with room to grow",
+		body: [
+			"Comma & Thread launched with an original visual identity and a customised website, supported by branded workshop materials and reusable social media templates.",
+			"The branding and website were warmly received by the founder, establishing a distinctive visual presence that reflects both the professional and personal qualities of her practice.",
+		],
+	},
+];
+
+const pager: PagerItem[] = [
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Pfizer",
+		href: `${base}work/pfizer/`,
+		thumb: `${base}images/portfolio/pfizer/pfizer-thumbnail.png`,
+		thumbBg: "plum",
+		tags: ["ux", "ui", "ds", "branding"],
+	},
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Fiskars Group",
+		href: `${base}work/fiskars/`,
+		thumb: `${base}images/portfolio/fiskars/fiskars-thumbnail.png`,
+		thumbBg: "green",
+		tags: ["ux", "ds"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="Comma & Thread | Case study | Jason Lucas"
+	description="Finding meaning in the pause. A case study by Jason Lucas."
+>
+	<div class="cs-page dark">
+		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("comma-and-thread-hero-gradient.svg")})`} aria-hidden="true"></div>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("comma-and-thread-mobile-core-values-presence-compassion-connection.png")}
+				alt="Comma & Thread core values on an angled phone: presence, compassion and connection, with hand-drawn illustrations"
+				width="760"
+				height="1000"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("comma-and-thread-mobile-coaching-and-facilitation-homepage.png")}
+				alt="Comma & Thread homepage on an angled phone, with the circular brandmark, thread motif and a 'Let's talk' button"
+				width="616"
+				height="900"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-6 col-xl-4 cs-inset-start">
+							<h1 id="cs-title" class="title">Comma<br />&amp; Thread</h1>
+							<p class="lead">{"Finding meaning in the pause."}</p>
+							<p class="body body--sm">{"A considered visual identity and digital platform for an independent coaching practice."}</p>
+						</div>
+
+						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`skill-dot skill-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--static">
+					<img
+						src={img("comma-and-thread-visual-identity-and-digital-platform-coaching-practice.png")}
+						alt="Comma & Thread identity tiles: the brandmark on green, an illustrated figure, a thread motif and a 'We can do hard things' quote"
+						width="2640"
+						height="1280"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel" aria-labelledby="cs-context">
+					<h2 id="cs-context" class="overline cs-panel__head">
+						<span class="cs-accent">01.</span>
+						<span class="overline__italic">Context</span>
+					</h2>
+
+					<div class="cs-panel__intro">
+						<h3 class="subhead">{context.title}</h3>
+						<p class="body body--sm">{context.body}</p>
+					</div>
+				</section>
+
+				<section class="cs-cards" aria-label="Challenge, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											<p class="body body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--sandstone">
+					<img
+						src={img("comma-and-thread-space-for-meaningful-change.png")}
+						alt="Comma & Thread website on a phone and a long desktop page, laid flat"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<div class="row cs-row">
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("comma-and-thread-pause-connect-continue.png")}
+								alt="Comma & Thread business card reading 'Pause. Connect. Continue.' on a green surface"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square cs-shot--sandstone">
+							<img
+								src={img("comma-and-thread-expressive-visual-language-with-a-visual-voice.png")}
+								alt="Comma & Thread mobile pages in a grid: story, pricing, coaching and values, in green, blue, orange and plum"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+				</div>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<CaseStudyPager items={pager} />
+	</div>
+</CaseStudyLayout>

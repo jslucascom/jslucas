@@ -38,9 +38,10 @@ const PHONE_POSE = { endWidth: .71, endTop: .372, fullTop: .307 };
 const OPEN_SCALE = 5; // SPIN.scale's open value; banded viewports scale it to PHONE_POSE.endWidth (measureOpen)
 
 // Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_RAISE up, as a fraction of
-// viewport height; REST_SHIFT right, as a fraction of viewport width. Shadow sits separately (.laptop-shadow).
-const REST_RAISE = 0.1;
-const REST_SHIFT = 0;
+// viewport height; REST_SHIFT right, as a fraction of viewport width (so -0.03 is 3vw left). Desktop only: phones
+// centre it in restSlot(). Shadow sits separately (.laptop-shadow).
+const REST_RAISE = 0.12; // 0.1 + 2vh (Jason, 2026-12-09)
+const REST_SHIFT = -0.03;
 
 // Below this aspect the camera widens, so the laptop scales with viewport width instead of height.
 const FIT = { fov: 45, aspect: 16 / 10 };
@@ -479,7 +480,7 @@ function centreRestPose() {
 		// REST_RAISE as desktop's viewing angle, not as a share of this view: the same share of a phone's much
 		// taller fov sits above the eye line
 		const raise = REST_RAISE * 2 * Math.tan(THREE.MathUtils.degToRad(FIT.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-		target.set(REST_SHIFT * 2, raise, s.depth).unproject(camera);
+		target.set((slot ? 0 : REST_SHIFT) * 2, raise, s.depth).unproject(camera);
 		p.set((s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, s.depth).unproject(camera);
 		SPIN.x[0] += target.x - p.x;
 		SPIN.y[0] += target.y - p.y;

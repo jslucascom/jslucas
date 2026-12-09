@@ -40,7 +40,7 @@ html.has-custom-cursor {
 	width: 6px;
 	height: 6px;
 	margin: -3px 0 0 -3px;
-	background: $ivory;
+	background: $linen;
 	mix-blend-mode: difference;
 	z-index: 100000;
 }
@@ -52,7 +52,7 @@ html.has-custom-cursor {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border: 1px solid rgba($ivory, .5);
+	border: 1px solid rgba($linen, .5);
 	mix-blend-mode: difference;
 	z-index: 99999;
 	transition:
@@ -67,7 +67,7 @@ html.has-custom-cursor {
 	// (svg-filter.astro) on whatever sits behind it. A faint dark edge keeps it visible on light sections.
 	&.is-link,
 	&.is-active {
-		border-color: $ivory;
+		border-color: $linen;
 		mix-blend-mode: normal;
 		box-shadow: 0 0 0 .5px rgba($off-black, .15);
 	}
@@ -112,7 +112,7 @@ html.has-custom-cursor {
 	line-height: 1;
 	letter-spacing: .02em;
 	text-transform: uppercase;
-	color: $ivory;
+	color: $linen;
 	opacity: 0;
 	transition: opacity .2s;
 

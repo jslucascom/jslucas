@@ -95,6 +95,12 @@
 		li:nth-child(2) { transform: translateY(calc(-200% - 24px)) scale(.9); transition-delay: 0s; }
 	}
 
+	// The WhatsApp and Email pills have no label masking of their own (header-invert.js), so they carry a solid
+	// Ink Black fill: legible over the case studies' ivory pager as well as the dark sections
+	&__menu .connect__pill {
+		background-color: $off-black;
+	}
+
 	&.is-open &__menu {
 		pointer-events: auto;
 

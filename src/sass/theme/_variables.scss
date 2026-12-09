@@ -18,7 +18,6 @@ $skill-colours: (
 	branding: $skill-branding,
 );
 
-$dark:				#1C1B25;
 $off-black: 		#0A0A0A;
 $off-black-3: 		#333333;
 $dark-grey: 		#55504D;
@@ -27,9 +26,8 @@ $carbon:			#121212;
 $graphite:			#2A2A2A;
 $flint:				$dark-grey;
 $linen:				#F4E9E0;
+$linen-light:		#F9F3EE; // Linen 45% towards white: hover on Linen buttons
 $screen:			$linen;
-$ivory:				#F2EBE3;
-$cs-ivory: #F7F4ED; // Figma "Jsl Ivory": the case studies' text, and the header's links
 $pebble:			#9C9796; // case-study pill borders
 
 // Skill categories: the dots on the skill hill's pills (muted so the pile stays in the background)

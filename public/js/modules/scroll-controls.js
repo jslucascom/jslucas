@@ -524,10 +524,12 @@ function initIntroAccents(splitReady) {
 	splitReady.then(() => {
 		tl = gsap.timeline({ paused: true });
 		if (badge) tl.to(badge, { ...BADGE_SHOWN, ...INTRO_ACCENTS.badge }, 0);
-		lines.forEach((el, i) => {
-			const ticker = getSplitTween(el);
-			if (ticker) tl.add(ticker.paused(false), INTRO_ACCENTS.tickerAt + i * INTRO_ACCENTS.lineGap);
-		});
+		// Ticker paused for now (Jason, 2026-12-09): the lines stay still and the underline follows the badge.
+		// Uncomment to bring it back.
+		// lines.forEach((el, i) => {
+		// 	const ticker = getSplitTween(el);
+		// 	if (ticker) tl.add(ticker.paused(false), INTRO_ACCENTS.tickerAt + i * INTRO_ACCENTS.lineGap);
+		// });
 		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline });
 		apply();
 	});

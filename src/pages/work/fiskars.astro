@@ -1,5 +1,6 @@
 ---
 import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
 
 const base = import.meta.env.BASE_URL;
 const img = (file: string) => `${base}images/portfolio/fiskars/${file}`;
@@ -7,8 +8,8 @@ const img = (file: string) => `${base}images/portfolio/fiskars/${file}`;
 
 const overview = [
 	{ label: "Role", text: "Lead Design Systems Designer" },
-	{ label: "Scope", text: "Three-tier, fully tokenised design system" },
-	{ label: "Tools", lines: ["Figma, Adobe Creative Suite,", "Agile Workflow, Atomic Design, Jira"] },
+	{ label: "Scope", text: "Multi-brand design system architecture" },
+	{ label: "Tools", text: "Figma, Adobe Creative Cloud, Jira" },
 	{
 		label: "Skills",
 		skills: [
@@ -22,54 +23,54 @@ const story = [
 	{
 		n: "01.",
 		label: "Context",
-		title: "Fourteen brands that had grown up separately",
-		body: "Fiskars Group owns 14 global brands, from Fiskars to Gerber Gear. Each brand had built its own components over time, so the same button, card and form field existed in slightly different versions across the group. Developers rebuilt them site by site, and a fix in one place never reached the others.",
+		title: "8 brands that had grown up separately",
+		body: "Across Fiskars Group, 8 global brands had developed their own digital components independently. Buttons, cards and form fields existed in slightly different versions, creating unnecessary duplication across design and development. Maintaining separate libraries meant that improvements were isolated, inconsistencies accumulated and the same problems were solved repeatedly.",
 	},
 	{
 		n: "02.",
 		label: "Tension",
-		title: "Consistency without cohesion",
-		body: "The group needed one way of building. The brands needed to stay distinct. A single shared library would flatten Gerber into Fiskars; separate libraries meant every fix was made fourteen times.",
+		title: "Consistency without conformity",
+		body: "The group needed a consistent way of designing and building, but its brands needed to remain distinct. A single visual language would compromise their identities; separate systems would perpetuate duplicated effort.",
 	},
 	{
 		n: "03.",
 		label: "Solution",
 		title: "Define a single source of truth",
-		body: "I led the Core UI Library, defining its token structure and its atoms, molecules and organisms, then led the Fiskars and Gerber Gear brand libraries built on top of it. I led the team setting the rules for what belonged in core versus a brand library, and worked with developers so the tokens in Figma matched the ones in code.",
+		body: "I led the design of Core, establishing its token architecture and component hierarchy before extending it into the Fiskars and Gerber Gear brand libraries. I defined the boundaries between shared functionality and brand expression, working with designers and developers to align Figma components with their counterparts in code and establish a consistent approach to delivery.",
 	},
 ];
 
 const tiers = [
 	{
 		title: "Tier one: Foundation",
-		copy: "A “blank” framework that visually contrasts the brand libraries. Core atoms, molecules, and organisms are defined within a structure that is solid, yet able to be expanded upon.",
+		copy: "A brand-neutral foundation defining shared tokens, components and interaction patterns. Built to accommodate different visual identities without inheriting the assumptions or styling of any individual brand.",
 	},
 	{
-		title: "Tier two: Brand components",
-		copy: "Each brand’s respective styles, assets, atoms, molecules, and organisms are designed in these libraries. Tokenisation enables toggling between brands.",
+		title: "Tier two: Brand component libraries",
+		copy: "Each brand applies its own visual identity to the shared foundation. Tokenisation enables brand switching without duplicating the underlying component architecture.",
 	},
 	{
 		title: "Tier three: Brand UI",
-		copy: "Brand templates and pages are constructed using pre-existing components. Any foundational changes should be made at core, and published to each step.",
+		copy: "Published components are assembled into brand-specific templates and pages. Foundational improvements are made at Core and distributed through the system, keeping libraries aligned.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "A blank core framework; more than a wireframe",
-		body: "The core library provides a neutral system framework for brands to build upon. If we instead styled it with Fiskars branding, every other brand would inherit Fiskars’s assumptions, and unnecessary effort would be spent undoing them.",
+		title: "A foundation without a brand",
+		body: "I deliberately kept Core visually neutral. Starting with an existing brand would have introduced assumptions that every other brand would need to undo, creating unnecessary design and development work.",
 	},
 	{
 		title: "Three tiers, not two",
-		body: "Brand components and brand pages live in separate libraries. Pages can only use published components, so nobody can quietly fork a button inside a template.",
+		body: "Separating brand components from page templates creates a clear boundary between system maintenance and product design, preventing local changes from fragmenting the shared library.",
 	},
 	{
 		title: "Brand switching, powered by tokens",
-		body: "Every brand decision is a token mapped back to core. Switching a design from Fiskars to Gerber becomes a token swap, not a redraw.",
+		body: "Brand-specific values are mapped to shared tokens, allowing designs to move between Fiskars and Gerber through token changes rather than rebuilding individual components.",
 	},
 	{
-		title: "Changes only flow down",
-		body: "Foundational fixes happen at core and are published down; local patches aren’t allowed. One fix reaches all brands, and libraries can’t drift apart.",
+		title: "Changes flow from Core",
+		body: "Foundational improvements are made centrally and published downstream. A single fix benefits every connected brand, reducing duplicated maintenance and preventing libraries from drifting apart.",
 	},
 ];
 
@@ -77,42 +78,42 @@ const outcome = [
 	{
 		n: "06.",
 		label: "Roadblocks",
-		title: "Getting designers to stop detaching components",
+		title: "Encouraging adoption, not enforcing it",
 		body: [
-			"Early on, brand designers detached core components whenever they needed a small change, which quietly broke the chain of updates. Rather than lock things down, I added the variants they kept reaching for into core, and set a simple rule: if you need to detach, raise it, and we decide together whether it belongs in the system.",
+			"Designers initially detached Core components to accommodate local requirements, breaking the chain of updates. Rather than restrict their freedom, I treated these workarounds as feedback, introducing the variants they needed into Core. I established a collaborative contribution process, encouraging designers to improve the shared system rather than work around it.",
 		],
 	},
 	{
 		n: "07.",
 		label: "The result",
-		title: "Fourteen brands on one structure",
+		title: "8 brands. One shared foundation.",
 		body: [
-			"All 14 brand libraries now sit on the same core. A fix to a core component reaches every brand through two publishes, and a design moves from Fiskars to Gerber by switching tokens rather than redrawing.",
-			"The bigger change was behavioural. Brand designers started new pages from existing templates instead of blank files, and conversations with developers moved from “why doesn’t this match?” to “which variant is this?”",
+			"Core was designed to support 8 brands, with Fiskars and Gerber Gear libraries directly led by me. Developer handover time fell by 29%, and foundational improvements can be distributed across connected libraries.",
+			"The bigger change was behavioural. Designers began working from shared templates rather than blank files, and conversations with developers moved from resolving visual inconsistencies to discussing component behaviour and functionality.",
 		],
 	},
 ];
 
 // Placeholder links until those case studies exist.
-const pager = [
+const pager: PagerItem[] = [
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Comma & Thread",
+		href: `${base}work/comma-and-thread/`,
+		thumb: `${base}images/portfolio/comma-and-thread/comma-and-thread-thumbnail.png`,
+		thumbBg: "sandstone",
+		tags: ["ux", "ui", "ds", "fe", "branding"],
+	},
 	{
 		dir: "Next",
 		lead: "Ne",
 		mid: "xt pro",
 		name: "Primark",
-		href: `${base}#portfolio`,
-		thumb: `${base}images/portfolio/primark/primark-thumbnail.webp`,
+		href: `${base}work/primark/`,
+		thumb: `${base}images/portfolio/primark/primark-thumbnail.png`,
 		thumbBg: "blue",
-		tags: ["ux", "ds", "fe"],
-	},
-	{
-		dir: "Previous",
-		lead: "Pre",
-		mid: "vious pro",
-		name: "Learn & Win Token System",
-		href: `${base}work/learn-win/`,
-		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.webp`,
-		thumbBg: "salmon",
 		tags: ["ux", "ds", "fe"],
 	},
 ];
@@ -120,27 +121,27 @@ const pager = [
 
 <CaseStudyLayout
 	title="Fiskars Group | Case study | Jason Lucas"
-	description="One design system, scalable across 14 global brands, versatile to each unique voice. A case study by Jason Lucas."
+	description="8 global brands. One design system. No loss of identity. A case study by Jason Lucas."
 >
 	<div class="cs-page dark">
 		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
-		<div class="cs-hero cs-hero--glow cs-hero--glow-orange" aria-hidden="true"></div>
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("fiskars-hero-gradient.svg")})`} aria-hidden="true"></div>
 
 		<div class="cs-phones">
 			<img
 				class="cs-phones__left"
-				src={img("fiskars-mobile-product-listing-axes.webp")}
+				src={img("fiskars-mobile-product-listing-axes.png")}
 				alt="Fiskars mobile product listing page for axes and forest tools, with filter and sort controls"
-				width="378"
-				height="496"
+				width="760"
+				height="1000"
 				loading="eager"
 			/>
 			<img
 				class="cs-phones__right"
-				src={img("fiskars-mobile-homepage-sale-banner.webp")}
+				src={img("fiskars-mobile-homepage-sale-banner.png")}
 				alt="Fiskars mobile homepage with a search bar and a 25% off promotional banner"
-				width="306"
-				height="450"
+				width="616"
+				height="900"
 				loading="eager"
 			/>
 		</div>
@@ -152,12 +153,12 @@ const pager = [
 						<div class="col-lg-4 cs-inset-start">
 							<h1 id="cs-title" class="title">Fiskars</h1>
 							<p class="lead">
-								One design system, scalable across 14 global brands, versatile to each unique voice.
+								8 global brands. One design system. No loss of identity.
 							</p>
 							<p class="body body--sm">
-								I led the design of a three-tier, tokenised design system that lets Fiskars Group’s
-								14 global brands share one structure, while Fiskars still looks like Fiskars and
-								Gerber still looks like Gerber.
+								I led the design of Core, a three-tier, tokenised design system built to unify Fiskars
+								Group’s 8 global brands, reducing duplicated work whilst giving each brand the freedom
+								to retain its own identity.
 							</p>
 						</div>
 
@@ -196,10 +197,10 @@ const pager = [
 
 				<figure class="cs-shot cs-shot--wide">
 					<img
-						src={img("fiskars-website-homepage-category-screens.webp")}
+						src={img("fiskars-website-homepage-category-screens.png")}
 						alt="Fiskars homepage and a product category page on angled desktop screens"
-						width="1320"
-						height="640"
+						width="1600"
+						height="1200"
 						loading="lazy"
 					/>
 				</figure>
@@ -236,10 +237,10 @@ const pager = [
 					<div class="col-md-6">
 						<figure class="cs-shot cs-shot--square">
 							<img
-								src={img("fiskars-mobile-screens-mockup.webp")}
+								src={img("fiskars-mobile-screens-mockup.png")}
 								alt="Fiskars mobile designs on angled phone screens"
-								width="640"
-								height="640"
+								width="1600"
+								height="1200"
 								loading="lazy"
 							/>
 						</figure>
@@ -247,10 +248,10 @@ const pager = [
 					<div class="col-md-6">
 						<figure class="cs-shot cs-shot--square">
 							<img
-								src={img("fiskars-website-desktop-monitor-mockup.webp")}
+								src={img("fiskars-website-desktop-monitor-mockup.png")}
 								alt="Fiskars desktop website on a monitor, showing a special edition banner and an Inspiration and tips section"
-								width="640"
-								height="640"
+								width="1600"
+								height="1600"
 								loading="lazy"
 							/>
 						</figure>
@@ -300,10 +301,10 @@ const pager = [
 							<div class="cs-ds__layer cs-ds__layer--core">
 							<img
 								class="cs-ds__img cs-ds__img--core"
-								src={img("fiskars-design-system-core-theme-components.webp")}
+								src={img("fiskars-design-system-core-theme-components.png")}
 								alt="Core theme component sheet: buttons, radios, toggles, a product listing page and a product card"
-								width="1320"
-								height="724"
+								width="1600"
+								height="878"
 								loading="eager"
 								decoding="async"
 							/>
@@ -311,10 +312,10 @@ const pager = [
 							<div class="cs-ds__layer cs-ds__layer--fiskars">
 							<img
 								class="cs-ds__img cs-ds__img--fiskars"
-								src={img("fiskars-design-system-fiskars-theme-components.webp")}
+								src={img("fiskars-design-system-fiskars-theme-components.png")}
 								alt="Fiskars theme component sheet: the same components restyled in Fiskars orange"
-								width="1320"
-								height="724"
+								width="1600"
+								height="878"
 								loading="eager"
 								decoding="async"
 							/>
@@ -341,12 +342,12 @@ const pager = [
 					</div>
 				</section>
 
-				<figure class="cs-shot cs-shot--wide">
+				<figure class="cs-shot cs-shot--wide cs-shot--taupe">
 					<img
-						src={img("fiskars-web-pages-desktop-collage.webp")}
+						src={img("fiskars-web-pages-desktop-collage.png")}
 						alt="Collage of Fiskars web pages on tilted screens"
-						width="1320"
-						height="640"
+						width="1600"
+						height="1200"
 						loading="lazy"
 					/>
 				</figure>
@@ -376,33 +377,20 @@ const pager = [
 			</div>
 		</main>
 
-		<nav class="cs-pager light" aria-label="More projects">
-			<div class="container">
-				<ul class="cs-pager__list">
-					{
-						pager.map((p) => (
-							<li class={`cs-pager__item cs-pager__item--${p.dir.toLowerCase()}`}>
-								<a class="cs-pager__link" href={p.href}>
-									<span class="cs-pager__dir">
-										<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
-									</span>
-									<span class={`cs-pager__thumb thumb-bg--${p.thumbBg}`} data-cursor="View">
-										<img src={p.thumb} alt="" loading="lazy" />
-									</span>
-									<span class="cs-pager__meta">
-										<span class="cs-pager__name">{p.name}</span>
-										<span class="cs-pager__tags">
-											{p.tags.map((t) => (
-												<span class={`skill-dot skill-dot--${t}`} />
-											))}
-										</span>
-									</span>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</div>
-		</nav>
+		<CaseStudyPager items={pager} />
 	</div>
+
+	<!-- A click anywhere on the track flips the brand, so it works as one switch rather than two buttons. The radios
+	     stay underneath for the keyboard and the CSS (:has(#brand-fiskars:checked)) -->
+	<script is:inline>
+		document.querySelectorAll(".cs-switch__track").forEach((track) => {
+			track.addEventListener("click", (e) => {
+				e.preventDefault();
+				const off = [...track.closest(".cs-switch").querySelectorAll('input[name="brand"]')].find((r) => !r.checked);
+				if (!off) return;
+				off.checked = true;
+				off.dispatchEvent(new Event("change", { bubbles: true }));
+			});
+		});
+	</script>
 </CaseStudyLayout>

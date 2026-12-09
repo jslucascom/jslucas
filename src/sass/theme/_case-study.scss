@@ -7,7 +7,7 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 
 .case-study {
 	background-color: $off-black;
-	color: $ivory;
+	color: $linen;
 
 
 	main.cs-main {
@@ -86,6 +86,11 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 
 	.contact-box {
 		padding-bottom: 0; // the homepage's room under the form is for the hill
+	}
+
+	// No hill to make room for, so no need to fill the screen: just the section's own padding around the form
+	&.section-contact--no-hill {
+		min-height: 0;
 	}
 }
 
@@ -235,7 +240,7 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	.title {
-		color: $cs-ivory;
+		color: $linen;
 	}
 
 	.lead,
@@ -259,7 +264,7 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	&__row {
-		color: $cs-ivory;
+		color: $linen;
 	}
 
 	&__value {
@@ -315,10 +320,27 @@ $cs-hero-height: max(100svh, 800px);
 		will-change: transform;
 	}
 
-	// Figma "Gradient / Dark Teal", the thumbnail gradient at the shots' own angle
-	&--dark-teal {
-		$stops: map-get($thumb-gradients, dark-teal);
-		background: linear-gradient(132deg, nth($stops, 1) 0%, nth($stops, 2) 100%);
+	// Figma's thumbnail gradients (Gradient / Blue, / Dark Teal…) at the shots' own angle: .cs-shot--blue etc.
+	@each $name, $stops in $thumb-gradients {
+		&--#{$name} {
+			background: linear-gradient(132deg, nth($stops, 1) 0%, nth($stops, 2) 100%);
+		}
+	}
+
+	// A flat image shown as it is: no backdrop, no parallax (case-study.js skips it), its own height
+	&--static {
+		aspect-ratio: auto;
+		background: none;
+
+		img {
+			top: 0;
+			height: auto;
+			will-change: auto;
+		}
+
+		&.cs-shot--wide {
+			aspect-ratio: auto;
+		}
 	}
 
 	&--wide {
@@ -483,6 +505,7 @@ $cs-hero-height: max(100svh, 800px);
 	&__track {
 		position: relative;
 		display: flex;
+		cursor: pointer; // one switch: a click anywhere flips it (fiskars.astro)
 		padding: 8px;
 		border-radius: 100px;
 		background-image: linear-gradient(155deg, #B4B2B1 0%, #9E9994 100%);
@@ -496,7 +519,7 @@ $cs-hero-height: max(100svh, 800px);
 			width: 120px;
 			height: 36px;
 			border-radius: 64px;
-			background-color: $cs-ivory;
+			background-color: $linen;
 			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(103, 110, 118, 0.1);
 		}
 	}
@@ -593,41 +616,20 @@ $cs-hero-height: max(100svh, 800px);
 	margin-top: 16px;
 }
 
-// PAGER
+// PAGER (case-study-pager.astro, Figma 1558:32410)
+// Bootstrap lays it out (row / col-md-6, d-flex utilities); these set the type, the 414-wide card and the thumbnail.
 .cs-pager {
 	padding-block: 64px;
-	background-color: $ivory;
+	background-color: $linen;
 	color: $off-black;
 
-	&__list {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 40px;
-		justify-content: center;
-
-		@include media-breakpoint-up(md) {
-			grid-template-columns: repeat(2, minmax(0, 414px));
-		}
-	}
-
-	&__link {
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-		height: 100%;
-	}
-
-	&__item--previous &__dir {
-		@include media-breakpoint-up(md) {
-			text-align: right;
-		}
-	}
-
+	// Figma "H3/Serif LG", "Pre" / "Ne" in sans and "ject" in italic. 32 above the card
 	&__dir {
 		@include font-display-serif;
-		margin-bottom: 8px;
+		margin-bottom: 32px;
 		font-size: vw(32);
-		line-height: 1.4;
+		line-height: 1.6;
+		text-align: center;
 
 		.sans {
 			@include font-display-sans;
@@ -638,11 +640,14 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
+	&__card {
+		max-width: 414px;
+	}
+
 	&__thumb {
-		display: block;
 		aspect-ratio: 414 / 310;
 		overflow: hidden;
-		border-radius: 6px;
+		border-radius: 8px;
 		background-color: $off-black-3;
 		background-image: var(--thumb-bg, none);
 
@@ -654,23 +659,12 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
-	&__meta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 16px;
-	}
-
+	// Figma "H4/Sans LG"
 	&__name {
-		@include font-display-serif;
+		@include font-display-sans;
 		font-size: vw(24);
 		line-height: 1.6;
-		color: $dark-grey;
-	}
-
-	&__tags {
-		display: flex;
-		gap: 8px;
+		color: $off-black;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -818,4 +812,42 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	50% {
 		transform: translateY(calc(var(--parallax, 0px) - 10px)) rotate(var(--float-tilt, -1deg));
 	}
+}
+
+// PLACEHOLDER
+// Stands in for an image that isn't exported yet. Sized by its container, or by an inline aspect-ratio.
+.cs-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	padding: 1.5rem;
+	border: 1px dashed rgba($white, 0.25);
+	border-radius: $cs-radius;
+	background: rgba($white, 0.04);
+	text-align: center;
+
+	&__label {
+		font-size: 0.875rem;
+		letter-spacing: 0.04em;
+		color: rgba($white, 0.55);
+	}
+
+	.cs-phones > & {
+		position: absolute;
+		height: auto;
+		padding: 1rem;
+		background: $off-black;
+	}
+
+	.cs-system > & {
+		height: auto;
+	}
+}
+
+// HERO GRADIENT
+// Each page's own glow, exported from Figma at 1512×520, the band's own ratio (34.4vw). Set per page as
+// --hero-gradient. Takes the place of the CSS sunrise but keeps its glow-in reveal.
+.cs-hero--gradient::after {
+	background: var(--hero-gradient) center top / 100% 100% no-repeat, $off-black;
 }

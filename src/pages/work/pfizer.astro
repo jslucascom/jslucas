@@ -1,0 +1,328 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/pfizer/${file}`;
+
+const overview = [
+	{
+		label: "Role",
+		text: "Senior Digital Designer",
+	},
+	{
+		label: "Scope",
+		text: "UX/UI, visual identity and component libraries",
+	},
+	{
+		label: "Skills",
+		skills: [
+			{
+				label: "UI Design",
+				tag: "ui",
+			},
+			{
+				label: "Branding",
+				tag: "branding",
+			},
+			{
+				label: "Design Systems",
+				tag: "ds",
+			},
+		],
+	},
+];
+
+const context = {
+	title: "Designing for people affected by cancer",
+	body: "At Greenlight Digital, we worked with Pfizer to create Cancer and Me, a new oncology hub for patients and their families. The platform was intended to make educational content and resources accessible during a particularly difficult time.",
+};
+
+const story = [
+	{
+		n: "02.",
+		label: "The challenge",
+		title: "Making complex information approachable",
+		body: "Medical information needed to be presented with objective clarity, without overwhelming readers. Working with researchers, copywriters and medical specialists, we considered how the experience could support patients and their families.",
+	},
+	{
+		n: "03.",
+		label: "The tension",
+		title: "Hope without diminishing reality",
+		body: "The central challenge was to communicate hope without downplaying the difficult realities of cancer. The visual identity needed to balance clinical credibility with warmth, compassion and sensitivity.",
+	},
+	{
+		n: "04.",
+		label: "The solution",
+		title: "A warmer approach to healthcare",
+		body: "Working alongside a UX specialist and fellow senior designer, I developed interface designs, prototypes and a component library for the new platform, refining the experience through regular client communication and stakeholder presentations.",
+	},
+];
+
+const decisions = [
+	{
+		title: "Colour with compassion",
+		body: "Cool blues and clean whites established a clinical foundation, balanced by warmer magenta and pink tones. Cancer awareness ribbons informed the wider palette.",
+	},
+	{
+		title: "Softening the clinical aesthetic",
+		body: "Rounded corners, organic shapes, gradients and subtle glows on hover introduced warmth and softness, avoiding an overly clinical visual experience.",
+	},
+	{
+		title: "Photography that conveys hope",
+		body: "Carefully selected photography balanced optimism with sensitivity. The homepage focused on women completing a run for cancer, emphasising solidarity and hope.",
+	},
+	{
+		title: "Clarity through collaboration",
+		body: "Working closely with medical specialists and copywriters, we refined the presentation of educational content and diagrams, balancing visual clarity with clinical accuracy.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "Navigating medical and legal review",
+		body: [
+			"I joined the project after the client needed additional design support. Daily communication and bi-weekly presentations helped align concepts, prototypes and completed journeys with stakeholder needs, whilst legal review introduced delays.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "A considered experience, not a live launch",
+		body: [
+			"The client responded positively to the design collaboration and the work produced. The project was discontinued before launch due to internal client circumstances.",
+			"The resulting designs demonstrate a compassionate approach to healthcare information, supported by a reusable component library. No live performance metrics are available.",
+		],
+	},
+];
+
+const pager: PagerItem[] = [
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "86Talent",
+		href: `${base}work/86talent/`,
+		thumb: `${base}images/portfolio/86talent/86talent-thumbnail.png`,
+		thumbBg: "yellow",
+		tags: ["ux", "ui", "ds", "fe", "branding"],
+	},
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Comma & Thread",
+		href: `${base}work/comma-and-thread/`,
+		thumb: `${base}images/portfolio/comma-and-thread/comma-and-thread-thumbnail.png`,
+		thumbBg: "sandstone",
+		tags: ["ux", "ui", "ds", "fe", "branding"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="Pfizer | Case study | Jason Lucas"
+	description="Inform with clarity. Communicate with compassion. A case study by Jason Lucas."
+>
+	<div class="cs-page dark">
+		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("pfizer-hero-gradient.svg")})`} aria-hidden="true"></div>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("pfizer-cancer-and-me-oncology-hub-mobile-breast-cancer.png")}
+				alt="Cancer and Me breast cancer page on an angled phone, with its section menu open"
+				width="760"
+				height="1000"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("pfizer-cancer-and-me-oncology-hub-mobile-metastatic-melanoma-story.png")}
+				alt="Cancer and Me patient story on a phone: a metastatic melanoma story guided by hope"
+				width="616"
+				height="900"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-6 col-xl-4 cs-inset-start">
+							<h1 id="cs-title" class="title">{"Pfizer"}</h1>
+							<p class="lead">{"Inform with clarity. Communicate with compassion."}</p>
+							<p class="body body--sm">{"An oncology platform supporting those living with and affected by cancer."}</p>
+						</div>
+
+						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`skill-dot skill-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("pfizer-cancer-and-me-oncology-hub-inform-with-clarity-ommunicate-with-compassion.png")}
+						alt="Cancer and Me desktop pages: types of cancer, a cancer glossary, a support group finder map and popular news"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel" aria-labelledby="cs-context">
+					<h2 id="cs-context" class="overline cs-panel__head">
+						<span class="cs-accent">01.</span>
+						<span class="overline__italic">Context</span>
+					</h2>
+
+					<div class="cs-panel__intro">
+						<h3 class="subhead">{context.title}</h3>
+						<p class="body body--sm">{context.body}</p>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("pfizer-cancer-and-me-oncology-hub-designing-for-people-affected-by-cancer.png")}
+						alt="Cancer and Me mobile screens: understanding cancer, a guided 'we're here to help' menu and related news"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Challenge, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											<p class="body body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<div class="row cs-row">
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("pfizer-cancer-and-me-oncology-hub-a-warmer-approach-to-healthcare.png")}
+								alt="Cancer and Me 'Real stories' carousel with a patient quote on a purple curved background"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square cs-shot--blue">
+							<img
+								src={img("pfizer-cancer-and-me-oncology-hub-making-complex-information-approachable.png")}
+								alt="Cancer and Me form controls in default, hover, focus and disabled states: checkboxes, radios, toggles and submit buttons"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+				</div>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("pfizer-cancer-and-me-oncology-hub-design-system.png")}
+						alt="Cancer and Me design system sheets in perspective: colour palettes, typography, cards and tiles"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<CaseStudyPager items={pager} />
+	</div>
+</CaseStudyLayout>

@@ -1,0 +1,49 @@
+---
+// "More projects" at the foot of each case study (Figma 1558:32410): previous on the left, next on the right, each a
+// centred heading over a 414-wide thumbnail with the project's name and skill dots under it. Layout is Bootstrap's
+// grid and utilities: two 5-column cols side by side in the middle, Figma's 567-wide cols at 1512, a half each on
+// tablets, stacked on phones. .cs-pager__* (_case-study.scss) only sets the type, the thumbnail and its hover.
+export interface PagerItem {
+	dir: "Previous" | "Next";
+	lead: string; // set in sans: "Pre", "Ne"
+	mid: string; // the serif run up to the italic "ject": "vious pro", "xt pro"
+	name: string;
+	href: string;
+	thumb: string;
+	thumbBg: string;
+	tags: string[];
+}
+
+const { items } = Astro.props as { items: PagerItem[] };
+---
+
+<nav class="cs-pager light" aria-label="More projects">
+	<div class="container">
+		<ul class="row gy-5 justify-content-center list-unstyled mb-0">
+			{
+				items.map((p) => (
+					<li class="col-md-6 col-lg-5 d-flex justify-content-center">
+						<a class="cs-pager__link d-flex flex-column align-items-center w-100" href={p.href}>
+							<span class="cs-pager__dir">
+								<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
+							</span>
+							<span class="cs-pager__card d-flex flex-column gap-3 w-100">
+								<span class={`cs-pager__thumb d-block w-100 thumb-bg--${p.thumbBg}`} data-cursor="View">
+									<img src={p.thumb} alt="" loading="lazy" />
+								</span>
+								<span class="d-flex align-items-center justify-content-between gap-3">
+									<span class="cs-pager__name">{p.name}</span>
+									<span class="d-flex gap-2">
+										{p.tags.map((t) => (
+											<span class={`skill-dot skill-dot--${t}`} />
+										))}
+									</span>
+								</span>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</nav>

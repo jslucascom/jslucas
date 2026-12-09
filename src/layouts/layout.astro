@@ -75,7 +75,7 @@ const {
 				justify-content: flex-end;
 				padding: 5vw;
 				background: #0a0a0a;
-				color: #f2ebe3;
+				color: #f4e9e0;
 			}
 			/* Pulsing ring (after codepen.io/Laniakea_SuperCluster/pen/NyExoM, after Oleg Frolov): an ivory disc with a
 			   preloader-black disc over it. The outer swells and glows, then the inner grows past it and swallows the ring.
@@ -98,7 +98,7 @@ const {
 			}
 			.preloader__ring::before {
 				inset: 0;
-				background: #f2ebe3;
+				background: #f4e9e0;
 				animation-name: preloader-outer;
 			}
 			.preloader__ring::after {
@@ -107,13 +107,13 @@ const {
 				animation-name: preloader-inner;
 			}
 			@keyframes preloader-outer {
-				0%, 100% { transform: scale(.7333); box-shadow: 0 0 0 #f2ebe3; }
-				45% { transform: scale(1); box-shadow: 0 0 10px #f2ebe3, 0 0 12px #f2ebe3; }
-				90% { transform: scale(1); box-shadow: 0 0 0 #f2ebe3; }
+				0%, 100% { transform: scale(.7333); box-shadow: 0 0 0 #f4e9e0; }
+				45% { transform: scale(1); box-shadow: 0 0 10px #f4e9e0, 0 0 12px #f4e9e0; }
+				90% { transform: scale(1); box-shadow: 0 0 0 #f4e9e0; }
 			}
 			@keyframes preloader-inner {
 				0%, 100% { transform: scale(1.0455); box-shadow: inset 0 0 0 #0a0a0a; }
-				45% { transform: scale(1); box-shadow: inset 0 0 4px #f2ebe3, inset 0 0 8px #f2ebe3; }
+				45% { transform: scale(1); box-shadow: inset 0 0 4px #f4e9e0, inset 0 0 8px #f4e9e0; }
 				99% { transform: scale(1.6364); box-shadow: inset 0 0 0 #0a0a0a; }
 			}
 			@media (prefers-reduced-motion: reduce) {

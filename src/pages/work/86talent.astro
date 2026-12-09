@@ -1,0 +1,323 @@
+---
+import CaseStudyLayout from "../../layouts/case-study-layout.astro";
+import CaseStudyPager, { type PagerItem } from "../../components/case-study-pager.astro";
+
+const base = import.meta.env.BASE_URL;
+const img = (file: string) => `${base}images/portfolio/86talent/${file}`;
+
+const overview = [
+	{
+		label: "Role",
+		text: "Product Designer and Developer",
+	},
+	{
+		label: "Scope",
+		text: "UX/UI, branding, front-end development and CMS",
+	},
+	{
+		label: "Tools",
+		text: "Figma, WordPress, Understrap, Bootstrap, Sass, ACF, WP All Import, GSAP, Swiper",
+	},
+	{
+		label: "Skills",
+		skills: [
+			{
+				label: "Product Design",
+				tag: "ux",
+			},
+			{
+				label: "Branding",
+				tag: "branding",
+			},
+			{
+				label: "Front-end Development",
+				tag: "fe",
+			},
+		],
+	},
+];
+
+const context = {
+	title: "Understanding the agency behind the talent",
+	body: "86Talent is a multi-award-winning boutique talent management agency. A five-hour discovery session with the CEO established the agency’s commercial objectives, creative direction and operational needs, informing the information architecture and functionality of the redesign.",
+};
+
+const story = [
+	{
+		n: "02.",
+		label: "The challenge",
+		title: "Untangling an overcomplicated platform",
+		body: "The existing WordPress website was bloated, difficult to navigate and cumbersome to maintain. With over 40 content creators on its roster, the agency needed a simpler way to update talent information without editing individual pages by hand.",
+	},
+	{
+		n: "03.",
+		label: "The tension",
+		title: "Creative expression without unnecessary complexity",
+		body: "The platform needed to reflect the personality of its talent whilst making discovery straightforward for prospective brands. The agency had a clear creative direction but no formal digital brand guidelines or established accessibility checks.",
+	},
+	{
+		n: "04.",
+		label: "The solution",
+		title: "A platform built around both audiences",
+		body: "I redesigned and developed the platform from the ground up, combining an interactive talent roster with a modular homepage and structured content management. As the sole designer and developer, I maintained ownership from discovery to deployment.",
+	},
+];
+
+const decisions = [
+	{
+		title: "Making talent discovery effortless",
+		body: "A bespoke roster filter lets brands explore creators by niche, name and Instagram audience size, with dynamic sorting and filtering that avoids page reloads.",
+	},
+	{
+		title: "From 40+ profiles to one spreadsheet",
+		body: "Advanced Custom Fields and WP All Import enable the team to update talent profiles in bulk from a single spreadsheet, rather than maintaining dozens of individual pages.",
+	},
+	{
+		title: "Giving the brand digital direction",
+		body: "I evolved the existing creative direction into a cohesive digital identity, establishing accessible colour combinations, typography and reusable interface components.",
+	},
+	{
+		title: "A little more personality",
+		body: "Animated typography, audience counters, editorial carousels and continuous logo marquees bring movement to the modular homepage, showcasing the agency’s talent, achievements, partnerships and values.",
+	},
+];
+
+const outcome = [
+	{
+		n: "06.",
+		label: "Roadblocks",
+		title: "Less bloat. More control.",
+		body: [
+			"Rather than extending the existing bloated WordPress installation, I rebuilt the platform using Understrap, a lightweight theme starter. Carefully selected plugins, structured content and bespoke functionality stripped the platform back to what the agency actually needed.",
+		],
+	},
+	{
+		n: "07.",
+		label: "The result",
+		title: "A simpler platform with measurable results",
+		body: [
+			"The redesign achieved a 37% increase in conversion and a Lighthouse accessibility score of 97/100, balancing commercial performance with a more accessible digital experience.",
+			"The agency can now manage over 40 talent profiles through a single spreadsheet, supported by a streamlined WordPress platform designed for independent content management.",
+		],
+	},
+];
+
+const pager: PagerItem[] = [
+	{
+		dir: "Previous",
+		lead: "Pre",
+		mid: "vious pro",
+		name: "Learn & Win Token System",
+		href: `${base}work/learn-win/`,
+		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.png`,
+		thumbBg: "salmon",
+		tags: ["ux", "ds", "fe"],
+	},
+	{
+		dir: "Next",
+		lead: "Ne",
+		mid: "xt pro",
+		name: "Pfizer",
+		href: `${base}work/pfizer/`,
+		thumb: `${base}images/portfolio/pfizer/pfizer-thumbnail.png`,
+		thumbBg: "plum",
+		tags: ["ux", "ui", "ds", "branding"],
+	},
+];
+---
+
+<CaseStudyLayout
+	title="86Talent | Case study | Jason Lucas"
+	description="Putting exceptional talent in the spotlight. A case study by Jason Lucas."
+>
+	<div class="cs-page dark">
+		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("86talent-hero-gradient.svg")})`} aria-hidden="true"></div>
+
+		<div class="cs-phones">
+			<img
+				class="cs-phones__left"
+				src={img("86talent-phone-latest-news-finalist-for-three-uk-agency-awards.png")}
+				alt="86Talent latest news on an angled phone, announcing the agency as a finalist for three UK Agency Awards"
+				width="760"
+				height="1000"
+				loading="eager"
+			/>
+			<img
+				class="cs-phones__right"
+				src={img("86talent-phone-get-to-know-our-talented-creators.png")}
+				alt="86Talent homepage on an angled phone, introducing the roster with a creator profile and audience counts"
+				width="616"
+				height="900"
+				loading="eager"
+			/>
+		</div>
+
+		<main id="main" class="cs-main container">
+			<div class="cs-stack">
+				<section class="cs-overview" aria-labelledby="cs-title">
+					<div class="row cs-row align-items-lg-end gy-5">
+						<div class="col-lg-6 col-xl-4 cs-inset-start">
+							<h1 id="cs-title" class="title">{"86Talent"}</h1>
+							<p class="lead">{"Putting exceptional talent in the spotlight."}</p>
+							<p class="body body--sm">{"A bespoke digital platform for an independent, female-led talent management agency. I redesigned and developed the experience from discovery to deployment, balancing creative identity, talent discovery and independent content management."}</p>
+						</div>
+
+						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
+							<dl class="cs-facts">
+								{
+									overview.map((row) => (
+										<div class="cs-facts__row">
+											<dt class="overline">{row.label}</dt>
+											<dd class="cs-facts__value">
+												{row.text}
+												{row.skills && (
+													<ul class="cs-skills">
+														{row.skills.map((s) => (
+															<li class="cs-skill">
+																<span class={`skill-dot skill-dot--${s.tag}`} aria-hidden="true" />
+																{s.label}
+															</li>
+														))}
+													</ul>
+												)}
+											</dd>
+										</div>
+									))
+								}
+							</dl>
+						</div>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--yellow">
+					<img
+						src={img("86talent-putting-exceptional-talent-in-the-spotlight.png")}
+						alt="86Talent roster page and homepage on angled tablet and desktop screens"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel" aria-labelledby="cs-context">
+					<h2 id="cs-context" class="overline cs-panel__head">
+						<span class="cs-accent">01.</span>
+						<span class="overline__italic">Context</span>
+					</h2>
+
+					<div class="cs-panel__intro">
+						<h3 class="subhead">{context.title}</h3>
+						<p class="body body--sm">{context.body}</p>
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--yellow">
+					<img
+						src={img("86talent-understanding-the-agency--behind-the-talent.png")}
+						alt="86Talent mobile screens in perspective: creator profiles, campaign enquiry form, news and services"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-cards" aria-label="Challenge, tension and solution">
+					<div class="row cs-row">
+						{
+							story.map((item, i) => (
+								<div class={`col-lg-4 cs-stagger-${i}`}>
+									<article class="cs-card">
+										{i < story.length - 1 && (
+											<svg class="cs-card__arrow" viewBox="0 0 40 160" width="40" height="160" fill="none" aria-hidden="true">
+												<circle cx="1.5" cy="80" r="1.5" fill="#55504D" />
+												<path d="M1.5 80H12a8 8 0 0 1 8 8v64a8 8 0 0 0 8 8h8" stroke="#55504D" stroke-width=".8" />
+												<path d="M34 155l5 5-5 5" stroke="#55504D" stroke-width=".8" />
+											</svg>
+										)}
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											<p class="body body--sm">{item.body}</p>
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<div class="row cs-row">
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("86talent-from-40-profiles-to-one-spreadsheet.png")}
+								alt="86Talent website on a desktop monitor against a yellow background"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+					<div class="col-md-6">
+						<figure class="cs-shot cs-shot--square">
+							<img
+								src={img("86talent-making-talent-discovery-effortless.png")}
+								alt="86Talent founder laughing with guests at an agency event"
+								width="1600"
+								height="1600"
+								loading="lazy"
+							/>
+						</figure>
+					</div>
+				</div>
+
+				<section class="cs-panel" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">05.</span>
+						<span class="overline__italic">Key decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--sm">{d.body}</p>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--sm">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<CaseStudyPager items={pager} />
+	</div>
+</CaseStudyLayout>

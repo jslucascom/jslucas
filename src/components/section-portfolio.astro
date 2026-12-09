@@ -5,9 +5,8 @@ export interface Props {
 const { CustomClass = "section section-portfolio sticky-container dark" } =
 	Astro.props;
 
-// Figma #portfolio (471:367). Image placement is Figma's: each card shows the middle 403×538 of a
-// 714×538 frame, and the hand photo sits in that frame at width w, height h, its centre dx px off the
-// frame's centre and cy px from its top, turned rot degrees.
+// Figma #portfolio (471:367). Every thumbnail is the same 1600×1205 frame, its phone in the middle,
+// so each is centred in its card (_section.scss .gallery-card__media img).
 // tags: the skill dots shown on the card; the "Browse by skill" pills filter on the same list.
 type Tag = "ux" | "ui" | "ds" | "fe" | "branding";
 const cards: {
@@ -16,18 +15,18 @@ const cards: {
 	img: string;
 	bg: string;
 	tags: Tag[];
-	place: { w: number; h: number; dx: number; cy: number; rot?: number };
 }[] = [
-	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-card.webp", bg: "green", tags: ["ux", "ui", "ds", "fe"], place: { w: 864, h: 576, dx: -32.39, cy: 298.16, rot: 10 } },
-	{ title: "Primark", href: "#", img: "primark/primark-card.webp", bg: "blue", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 27.84, cy: 292.8 } },
-	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon", tags: ["ux", "ui", "ds", "branding"], place: { w: 780.8, h: 588, dx: -44, cy: 316.68 } },
-	{ title: "86Talent", href: "#", img: "86talent/86talent-card.webp", bg: "yellow", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0, cy: 303.36, rot: -4 } },
-	{ title: "Pfizer", href: "#", img: "pfizer/pfizer-card.webp", bg: "plum", tags: ["ux", "ui", "ds", "branding"], place: { w: 956.16, h: 637.44, dx: -60.48, cy: 334.08 } },
-	{ title: "Comma & Thread", href: "#", img: "comma-thread/comma-thread-card.webp", bg: "sandstone", tags: ["ux", "ui", "ds", "fe", "branding"], place: { w: 864, h: 576, dx: 0.24, cy: 288 } },
-	{ title: "Sainsbury's Energy", href: "#", img: "sainsburys-energy/sainsburys-energy-card.webp", bg: "orange", tags: ["ux", "ui", "fe"], place: { w: 864, h: 576, dx: -7.68, cy: 288 } },
-	{ title: "Currys", href: "#", img: "currys/currys-card.webp", bg: "purple", tags: ["ux", "ui", "fe", "branding"], place: { w: 864, h: 576, dx: 31.68, cy: 281.28 } },
-	{ title: "East London Pride", href: "#", img: "east-london-pride/east-london-pride-card.webp", bg: "rose", tags: ["ds", "branding"], place: { w: 892.8, h: 595.2, dx: 0, cy: 274.56 } },
-	{ title: "Pop Waves", href: "#", img: "pop-waves/pop-waves-card.webp", bg: "pink", tags: ["ds", "branding"], place: { w: 979.2, h: 652.8, dx: 96, cy: 334.08 } },
+	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-thumbnail.png", bg: "green", tags: ["ux", "ui", "ds", "fe"] },
+	{ title: "Primark", href: "/jslucas/work/primark/", img: "primark/primark-thumbnail.png", bg: "blue", tags: ["ux", "ui", "ds", "fe", "branding"] },
+	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon", tags: ["ux", "ui", "ds", "branding"] },
+	{ title: "86Talent", href: "/jslucas/work/86talent/", img: "86talent/86talent-thumbnail.png", bg: "yellow", tags: ["ux", "ui", "ds", "fe", "branding"] },
+	{ title: "Pfizer", href: "/jslucas/work/pfizer/", img: "pfizer/pfizer-thumbnail.png", bg: "plum", tags: ["ux", "ui", "ds", "branding"] },
+	{ title: "Comma & Thread", href: "/jslucas/work/comma-and-thread/", img: "comma-and-thread/comma-and-thread-thumbnail.png", bg: "sandstone", tags: ["ux", "ui", "ds", "fe", "branding"] },
+	// Hidden until their case studies are ready
+	// { title: "Sainsbury's Energy", href: "#", img: "sainsburys-energy/sainsburys-energy-thumbnail.png", bg: "orange", tags: ["ux", "ui", "fe"] },
+	// { title: "Currys", href: "#", img: "currys/currys-thumbnail.png", bg: "purple", tags: ["ux", "ui", "fe", "branding"] },
+	// { title: "East London Pride", href: "#", img: "east-london-pride/east-london-pride-thumbnail.png", bg: "rose", tags: ["ds", "branding"] },
+	// { title: "Pop Waves", href: "#", img: "pop-waves/pop-waves-thumbnail.png", bg: "pink", tags: ["ds", "branding"] },
 ];
 
 // Radio ids double as the card classes tag-filter.js matches on
@@ -41,9 +40,6 @@ const skills: { id: string; label: string; tag?: Tag }[] = [
 ];
 
 const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interface", ds: "Design systems", fe: "Front-end development", branding: "Branding" };
-const vw = (px: number) => `calc(${px} * var(--px))`; // as the Sass vw(): follows --px, so phones scale too
-// The placements were measured on the old 537.6-tall card; the card is now 436.8 tall, so the photos scale with it
-const S = 436.8 / 537.6;
 ---
 
 <section
@@ -78,13 +74,6 @@ const S = 436.8 / 537.6;
 								src={`/jslucas/images/portfolio/${card.img}`}
 								alt=""
 								loading="lazy"
-								style={{
-									width: vw(card.place.w * S),
-									height: vw(card.place.h * S),
-									left: `calc(50% + ${vw((card.place.dx - card.place.w / 2) * S)})`,
-									top: vw((card.place.cy - card.place.h / 2) * S),
-									rotate: card.place.rot ? `${card.place.rot}deg` : undefined,
-								}}
 							/>
 						</div>
 						<div class="gallery-card__meta">
