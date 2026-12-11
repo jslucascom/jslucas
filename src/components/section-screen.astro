@@ -6,55 +6,46 @@ export interface Props {
 }
 const { CustomClass = "section section-screen" } = Astro.props;
 
-// Figma #intro (583:1179) "usps"
-const skills = [
-	{ title: "User Experience", text: "I make user-informed decisions that solve real problems and deliver better outcomes." },
-	{ title: "User Interface", text: "I craft polished, accessible interfaces that balance usability with visual quality." },
-	{ title: "Design Systems", text: "I build robust, scalable design systems that help teams move faster and stay consistent." },
-	{ title: "Front-end Development", text: "I write production-ready front-end code that turns designs into polished, functional products." },
-];
 ---
 
 <div class="sticky-screen-container" id="intro">
 	<section class={CustomClass} id="screen" data-section="screen">
 		<Navbar />
-		<!-- 150vh of content in the 100vh sticky #screen: the title centred in the first 100vh, the tagline and
-		     skills in the 50vh below. Scrolled up by the page after the hero lands (scroll-controls.js, initIntroScroll). -->
+		<!-- 150vh of content in the 100vh sticky #screen: the title centred in the first 100vh, the tagline in the
+		     50vh below. Scrolled up by the page after the hero lands (scroll-controls.js, initIntroScroll). -->
 		<div class="intro-scroll">
 		<div class="container-fluid intro-heading">
-			<!-- Serif/sans swaps within words: default h1 face is NeoForma Sans, .serif switches to NeoForma Serif -->
-			<h1 class="h1 intro-title" id="h1">
+			<!-- Figma #intro (583:1179): IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. "Hire a" in an
+			     orange ring over "Product", an orange stroke under "Codes!" -->
+			<h1 class="h1-jumbo intro-title" id="h1" aria-label="Hire a Product Designer Who Codes!">
 				<span class="intro-title__badge">
-					<img src="/jslucas/images/intro-badge.svg" alt="" width="360" height="190" />
-					<span class="font-display">Hire a</span>
+					<!-- Figma 2139:18572, a brush stroke: thick (8) at its right-hand end, thinning as it goes round
+					     anticlockwise. Inline so it can draw in from that end: the mask's stroke follows the brush's
+					     centre line, and scroll-controls.js (initIntroAccents) runs its dash from 1 (hidden) to 0 -->
+					<svg class="intro-title__ring" viewBox="0 0 267 119" width="267" height="119" aria-hidden="true">
+						<defs>
+							<mask id="intro-ring-draw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="287" height="139">
+								<path class="intro-title__ring-draw" d="M262.49 56.42C259.51 46.98 253.10 38.98 245.55 32.73C211.95 7.12 167.45 1.74 126.24 3.80C101.30 5.60 76.43 10.52 52.97 19.28C31.02 28.09 2.25 41.45 2.70 68.57C6.03 95.49 36.39 104.68 59.35 110.34C83.80 115.73 109.10 117.16 134.05 115.52C168.86 112.56 204.71 101.61 230.31 76.98C237.16 69.98 242.80 61.38 244.65 51.65" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" />
+							</mask>
+						</defs>
+						<path mask="url(#intro-ring-draw)" fill="#F2911B" d="M258.677 57.6334C258.995 58.6456 259.701 59.4884 260.644 59.9755C261.586 60.4627 262.687 60.5543 263.702 60.231C264.717 59.9077 265.563 59.1962 266.05 58.2538C266.537 57.3114 266.626 56.2153 266.3 55.2058C262.979 44.8481 255.988 36.2922 248.029 29.7497C212.68 3.15991 167.907 -1.71514 126.014 0.459045C100.739 2.39305 75.6887 7.46326 51.8946 16.446C29.8009 25.6094 -0.254208 38.7728 0.00143632 68.7599C4.15598 98.42 35.6947 106.887 58.8235 112.676C83.5966 118.025 109.044 119.342 134.197 117.59C169.423 114.418 205.44 103.33 231.472 78.1146C238.435 70.933 244.237 62.0644 246.119 51.9337C246.192 51.5443 246.107 51.1412 245.883 50.8133C245.659 50.4855 245.315 50.2597 244.926 50.1855C244.537 50.1112 244.134 50.1946 243.805 50.4171C243.476 50.6395 243.249 50.9828 243.173 51.3716C241.362 60.7015 235.881 69.0181 229.147 75.8443C203.98 99.8931 168.289 110.704 133.908 113.455C109.159 114.974 84.0082 113.444 59.8752 108.012C37.0887 102.476 7.90281 92.559 5.40508 68.382C4.75808 44.1332 32.2318 30.5712 54.0375 22.107C77.1733 13.5867 101.852 8.79871 126.466 7.1329C166.996 5.19739 211.215 11.0753 243.073 35.7078C250.206 41.6722 256.033 49.1116 258.677 57.6334Z" />
+					</svg>
+					<span split-text letters-slide-up class="font-display">Hire a</span>
 				</span>
-				<span split-text ticker-line class="intro-title__line">
-					<span class="serif">Pro</span>du<span class="serif">ct Des</span>ign<span class="serif">er</span>
-				</span>
+				<span split-text ticker-line class="intro-title__line">Product Designer</span>
 				<span split-text ticker-line class="intro-title__line intro-title__line--italic">
-					<span class="serif">W</span>ho Co<span class="serif">des!</span>
-					<!-- Phones (Figma 1983:10281): a slimmer stroke, under "Codes!" as on desktop -->
-					<picture>
-						<source media="(max-width: 1023.98px)" srcset="/jslucas/images/intro-underline-mobile.svg" />
-						<img class="intro-title__underline" src="/jslucas/images/intro-underline.svg" alt="" width="475" height="21" />
-					</picture>
+					Who Codes!
+					<img class="intro-title__underline" src="/jslucas/images/intro-underline-orange.svg" alt="" width="419" height="18" />
 				</span>
 			</h1>
 		</div>
-		<!-- Revealed as it scrolls into view (scroll-controls.js, initUspReveal) -->
+		<!-- Revealed as it scrolls into view (scroll-controls.js, initUspReveal). The skill cards that used to follow
+		     are their own dark band now (section-usps.astro) -->
 		<div class="container-fluid intro-tagline" id="usp">
 			<div class="intro-tagline__copy">
 				<p split-text lines-skew-up class="intro-tagline__lead">Thoughtful product decisions, from idea to release.</p>
 				<p split-text lines-skew-up class="intro-tagline__sub">London-based Senior Product Designer</p>
 			</div>
-			<ul class="intro-skills">
-				{skills.map((skill, i) => (
-					<li class="intro-skill" style={`--i: ${i}`}>
-						<h2 class="intro-skill__title">{skill.title}</h2>
-						<p class="intro-skill__text">{skill.text}</p>
-					</li>
-				))}
-			</ul>
 		</div>
 		</div>
 		<!-- <SvgSpinningText /> -->

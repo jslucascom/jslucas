@@ -1,6 +1,6 @@
 /* FOOTER */
 // Figma "Footer Section" (1733:6336), 1512 wide: vw() px map one to one. 32 / 48 padding, the wordmark
-// (1416 × 240) 32 above the links row.
+// (1416 × 240) 24 above the links row, in "Tag": General Sans Medium 14 / 1.
 // Revealed rather than scrolled in: pinned to the viewport's foot, under #main (z 240), whose bottom edge
 // lifts off it over the last screen. Sticky, not fixed, so it keeps its place in the flow and the page's height.
 // z 0: over the page's plain blocks, so its links stay clickable; #hero (z 1, _section.scss) still covers it.
@@ -12,13 +12,14 @@
 	overflow: clip; // the parallax starts the mark and text low (scroll-controls.js): they mustn't stretch the page
 	display: flex;
 	flex-direction: column;
-	gap: vw(32);
+	gap: vw(24);
 	padding: vw(32) vw(48);
 	background: linear-gradient(180deg, #9E8F7F 0%, #6D6D6E 100%);
 	color: $linen;
 
 	@include font-body;
 	font-size: vw(14);
+	font-weight: 500;
 	line-height: 1;
 
 	// Grain over the gradient, under the mark and links: public/images/grain.png, a 256 tile of black and white

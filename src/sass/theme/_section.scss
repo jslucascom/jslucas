@@ -30,7 +30,8 @@ section {
 		background-color: $off-black;
 		color: $linen;
 
-		// Figma 1862:8998. Logo + nav / heading / scroll cue, spread top to bottom.
+		// Figma 1862:8998 (hero / intrigued-to-invested / v1): logo + nav along the top, the heading and scroll cue
+		// filling the middle, name + role along the foot. 40 all round, 40 between rows.
 		// Fixed, not sticky. WebKit (Safari, every iPhone browser, the Mac app) re-places a stuck box on the main
 		// thread, which the live laptop keeps busy every frame, so it landed a frame late, a few px off each time:
 		// the whole stage quaked against the scroll. A fixed box doesn't move with the scroll at all. #hero (300vh)
@@ -42,108 +43,139 @@ section {
 			left: 0;
 			width: 100%;
 			height: 100vh;
-			padding: vw(88);
-			align-items: center;
-			justify-content: space-between;
+			padding: vw(40);
+			gap: vw(40);
+			align-items: stretch;
+			justify-content: flex-start;
+			background-color: $off-black;
 		}
 
 		body.hero-active & .hero {
 			visibility: hidden;
 		}
 
+		// Text rows sit under #laptop (z 1), which sweeps over them as it spins and zooms. #laptop takes no pointer events
+		.hero__top,
+		.hero__main,
+		.hero__bottom {
+			position: relative;
+			z-index: 0;
+		}
+
+		// Three equal columns: the logo in the first, the nav across the other two
 		.hero__top {
+			display: grid;
+			grid-template-columns: 1fr 2fr;
+			align-items: start;
+			min-height: vw(72); // the logo's 96 × 72 frame
+			width: 100%;
+			@include font-display-sans;
+			font-size: vw(12);
+			line-height: 1.6;
+		}
+
+		// Figma "Paragraph/XS", along the foot (72 tall, as the logo's row): name in bold Linen at the left, the
+		// role in Pebble at the right
+		.hero__id {
 			display: flex;
-			align-items: center;
+			align-items: flex-end;
 			justify-content: space-between;
 			width: 100%;
-			position: relative;
-			z-index: 0; // under #laptop (z 1), which sweeps over it as it spins and zooms. #laptop takes no pointer events
+			height: vw(72);
+			margin: 0;
+			@include font-display-sans;
+			font-size: vw(12);
+			line-height: 1.6;
+			color: $pebble;
+		}
 
-			&:has(.connect.is-open) {
-				z-index: 2; // an open "Let's connect" menu stays on top
+		.hero__name {
+			font-weight: 700;
+			color: $linen;
+		}
+
+		.hero__role {
+			font-weight: 400;
+		}
+
+		// Figma "navbar": "Work" in the first of two equal columns, "Values" in the second, "Contact" at the right edge
+		.hero__nav {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.hero__link {
+			font-weight: 700;
+			color: $linen;
+			text-decoration: none;
+			transition: opacity .2s;
+
+			&:hover {
+				opacity: .7;
+			}
+
+			// Figma 1862:8998: Work starts the first 477 column, Values the second, Contact ends it
+			&--mid,
+			&--end {
+				grid-row: 1;
+				grid-column: 2;
+			}
+
+			&--mid {
+				justify-self: start; // only as wide as the word, so it doesn't sit under Contact
+			}
+
+			&--end {
+				justify-self: end;
 			}
 		}
 
-		.hero__logo {
-			width: max(40px, #{vw(64)});
-			height: auto;
-		}
-
-		.hero__heading {
+		.hero__main {
+			flex: 1 0 0;
 			display: flex;
 			flex-direction: column;
-			gap: vw(40);
-			margin: 5vh 0 0;
-			color: $linen;
-			font-size: inherit;
-			font-weight: 400;
-			line-height: 1;
+			align-items: center;
+			justify-content: space-between;
+			min-height: 0;
 		}
 
-		.hero__line {
-			display: flex;
-			align-items: baseline;
-			white-space: pre; // Figma sets two spaces between words
+		// IvyPresto Display Thin 96 / 1.2, with "intrigued" and "invested?" in Bold Italic. White, per the frame
+		.hero__heading {
+			align-self: stretch;
+			margin: 0;
+			@include font-display-serif;
+			font-size: vw(96);
+			font-weight: 100;
+			line-height: 1.2;
+			color: #fff;
+			text-wrap: initial;
+
+			// SemiBold Italic on desktop (Bold on phones, _mobile.scss)
+			em {
+				font-style: italic;
+				font-weight: 600;
+			}
 		}
 
-		.hero__br {
+		.hero__br--m,
+		.hero__laptop-slot {
 			display: none; // phones only (_mobile.scss)
 		}
 
-		// NeoForma Sans / Serif, mixed within a word
-		.hero__s {
-			@include font-display-sans;
-		}
-
-		.hero__f {
-			@include font-display-serif;
-		}
-
-		// Top line spans the bottom line's width, one phrase at each end. All italic.
-		.hero__line--top {
-			justify-content: space-between;
-			font-style: italic;
-			font-size: vw(48);
-			letter-spacing: .02em;
-		}
-
-		.hero__line--bottom {
-			letter-spacing: .02em;
-		}
-
-		.hero__big {
-			font-size: vw(120);
-			font-style: normal; // upright: "Intrigued"
-
-			&--italic {
-				font-style: italic;
-			}
-		}
-
-		.hero__to {
-			@include font-display-sans;
-			font-size: vw(56);
-			font-style: normal;
-			margin: 0 vw(44) 0 vw(72);
-		}
-
+		// Figma "Tag": General Sans Medium 14 / 1, chevrons 16 below
 		.hero__scroll {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			justify-content: space-between;
-			height: 64px;
-			position: relative;
-			z-index: 0; // under #laptop, like .hero__top
+			gap: vw(16);
 			@include font-display-sans;
-			font-size: 14px;
+			font-size: vw(14);
+			font-weight: 500;
 			line-height: 1;
 			color: $linen;
 			text-decoration: none;
-
-			b {
-				font-weight: 700;
-			}
+			// Figma's block is just the label: the chevrons (16 + 24) hang into the gap under it
+			margin-bottom: vw(-40);
 
 			&:hover .hero__chevrons {
 				transform: translateY(4px);
@@ -152,6 +184,20 @@ section {
 
 		.hero__chevrons {
 			transition: transform .3s ease;
+		}
+
+		// A link to #intro, through the hero reveal (scroll-controls.js initSimpleSolutionScroll)
+		.hero__logo-link {
+			display: block;
+			justify-self: start;
+			width: fit-content;
+		}
+
+		// Figma "Logo Light", 96 × 72
+		.hero__logo {
+			display: block;
+			width: max(56px, #{vw(96)});
+			height: auto;
 		}
 
 		#laptop {
@@ -211,27 +257,28 @@ section {
 			will-change: transform;
 		}
 
-		// The title centred in the first 100vh: its box is 416 tall (80 padding for the badge + two 160 lines
-		// + 16 gap), centred as if it had 80 below too, so it starts 248 above the middle.
+		// The title centred in the first 100vh: its box is 432 tall (80 padding for the badge + two 160 lines
+		// + 16 gap), centred as if it had 80 below too, so it starts 256 above the middle.
 		// Where only a landscape band of #screen shows on the laptop (phones), centred in that band instead
 		// (--screen-band-rest: what's cut off above it), so it ends up under the logo.
 		.intro-heading {
-			padding-top: calc(50vh - var(--screen-band-rest, 0px) - #{vw(248)});
+			padding-top: calc(50vh - var(--screen-band-rest, 0px) - #{vw(256)});
 		}
 
+		// Figma "H1 Jumbo/Desktop": IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. Each line's box
+		// is 1em, so positions inside measure from the letters' em box
 		.intro-title {
 			position: relative;
 			display: flex;
 			flex-direction: column;
-			gap: vw(16);
+			gap: 0;
 			width: vw(1260);
 			max-width: 100%;
 			margin: 0;
 			padding-top: vw(80);
-			font-size: vw(160);
-			line-height: 1;
-			letter-spacing: vw(-3.2);
-			font-style: normal;
+			font-size: vw(180);
+			line-height: 1.2;
+			letter-spacing: 0;
 			text-align: center;
 			color: $off-black;
 		}
@@ -239,58 +286,65 @@ section {
 		.intro-title__line {
 			position: relative; // paints over the badge
 			display: block;
-			height: 1em; // mixed serif/sans metrics would otherwise grow the line box past 160
+			height: 1em;
 
 			&--italic {
 				font-style: italic;
 			}
 		}
 
-		// 360×190 badge rotated -4°, centred where Figma's rotated bounds sit (51.66, -52.87 at 372×215).
-		// There from the start, so the title reads "Hire a Product Designer Who Codes!" on the laptop too
+		// Figma 2139:18570: "Hire a" (SFC Steal Deal 72) in an orange brush ring. The badge is 267×118, its top-left
+		// corner 92 in and 21.6 down the title's box (Figma's 170, -58.4 from its 1416-wide title, less the 78 each
+		// side the site's 1260 is narrower, plus the 80 padding-top), turned -4° about that corner, as Figma does
 		.intro-title__badge {
 			position: absolute;
-			top: vw(-40.54);
-			left: vw(57.84);
-			width: vw(360);
-			height: vw(190);
+			top: vw(21.625);
+			left: vw(92);
+			width: vw(267);
+			height: vw(118);
 			transform: rotate(-4deg);
-
-			img {
-				position: absolute;
-				inset: 0;
-				width: 100%;
-				height: 100%;
-			}
-
-			.font-display {
-				position: absolute;
-				inset: 5.56% 0 0;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-size: vw(93.176);
-				line-height: vw(95.294);
-				letter-spacing: vw(1.8635);
-				color: #140F0F;
-			}
+			transform-origin: 0 0;
 		}
 
-		// Vector at (598, 139) 467×14 in the line; the SVG's own box adds its stroke overhang round that
+		// The ring's 260×112 ellipse sits 2.89, 3.82 into the badge; its export carries half the 8 stroke each side
+		.intro-title__ring {
+			position: absolute;
+			top: vw(3.82 - 4);
+			left: vw(2.89 - 4);
+			width: vw(267);
+			height: vw(119);
+			overflow: visible;
+		}
+
+		// Text box 142 wide at 54.87, 26.92, centred: its middle is 125.87 across the 267
+		.intro-title__badge .font-display {
+			position: absolute;
+			top: vw(26.92);
+			left: 0;
+			right: vw(267 - 2 * 125.87);
+			display: block; // not flex: its split letters would be flex items, losing the space in "Hire a"
+			text-align: center;
+			font-size: vw(72);
+			font-weight: 400;
+			line-height: 1;
+			white-space: nowrap;
+			color: $off-black;
+		}
+
 		.intro-title__underline {
 			position: absolute;
-			top: vw(135.26);
-			left: vw(593);
-			width: vw(475.414);
-			height: vw(20.742);
+			top: vw(163.6);
+			left: vw(595);
+			width: vw(418.573);
+			height: vw(17.891);
 			max-width: none; // wiped in from the left once the laptop zoom ends (scroll-controls.js, initIntroAccents)
 		}
 
-		// Straight under the title: tagline, then 32 above the four skill cards
+		// 40 under the title (Figma 1946:9600): the H4 lead, then the role 8 under it, both Ink Black
 		.intro-tagline {
 			gap: vw(32);
 			width: 100%;
-			padding-top: vw(64); // clears the underline under "Who Codes!"
+			padding-top: vw(40);
 			padding-inline: vw(48);
 			text-align: center;
 			color: $off-black;
@@ -304,71 +358,24 @@ section {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
+			gap: vw(8);
 		}
 
+		// Figma "H5/Desktop": General Sans Semibold 20 / 1.6
 		.intro-tagline__lead {
 			@include font-display-sans;
 			max-width: vw(720);
-			font-size: vw(24);
-			font-weight: 700;
+			font-size: vw(20);
+			font-weight: 600;
 			line-height: 1.6;
 		}
 
+		// Figma "Paragraph/SM": General Sans 14 / 1.6
 		.intro-tagline__sub {
 			@include font-body;
 			font-size: vw(14);
-			line-height: 1.8;
-			color: $dark-grey;
-		}
-
-		.intro-skills {
-			display: flex;
-			gap: vw(32);
-			width: 100%;
-			margin: 0;
-			padding: 0;
-			list-style: none;
-			text-align: left;
-		}
-
-		// Faded up in turn as #usp gains .is-revealed (scrolled into view), and back out without the stagger
-		.intro-skill {
-			flex: 1 0 0;
-			display: flex;
-			flex-direction: column;
-			gap: vw(8);
-			padding: vw(16) vw(24);
-			border: .5px solid $pebble;
-			border-radius: vw(8);
-			opacity: 0;
-			transform: translateY(vw(16));
-			transition: opacity .3s, transform .3s;
-		}
-
-		.intro-tagline.is-revealed .intro-skill {
-			opacity: 1;
-			transform: none;
-			transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1);
-			transition-delay: calc(.3s + var(--i) * .08s);
-		}
-
-		.intro-skill__title {
-			@include font-display-sans;
-			margin: 0;
-			font-size: vw(18);
-			font-weight: 700;
-			font-style: normal;
-			line-height: vw(24); // Figma clips the 1.6 line to a 24px box
-			letter-spacing: 0;
-			text-transform: none;
-			color: $off-black;
-		}
-
-		.intro-skill__text {
-			@include font-body;
-			font-size: vw(12);
 			line-height: 1.6;
-			color: $dark-grey;
+			color: $off-black;
 		}
 
 		// Figma's gradient, faded in over the flat --screen-color once the hero hands over (the laptop
@@ -378,7 +385,7 @@ section {
 			position: absolute;
 			inset: 0;
 			z-index: -1;
-			background: linear-gradient(180deg, #D0C0AF 0%, #DFCBB5 26.18%, #EDDCCB 100%);
+			background: $linen; // Figma #intro: flat Jsl Linen (was a sand gradient)
 			opacity: 0;
 			transition: opacity .6s;
 			pointer-events: none;
@@ -390,17 +397,18 @@ section {
 	}
 
 	// Figma #about (467:206), 1512 wide: vw() px map one to one
+	// Figma #about (467:206): 88 above, 48 sides; the intro, then the cards 88 under it
 	&#values {
-		gap: vw(64);
-		padding: vw(144) vw(48);
+		gap: vw(88);
+		padding: vw(88) vw(48) 0;
 		overflow: hidden; // the Jsl mark bleeds off the left edge
 
-		// 1008 frame at (-236, -58); the mark's ring sits inset 21% / 10% inside it
+		// Figma "Logo Light" (1971:10679): 800 × 580 at (-132, 70)
 		.values-logo {
 			position: absolute;
-			top: vw(153.44);
-			left: vw(-135.2);
-			width: vw(806.4);
+			top: vw(70);
+			left: vw(-132);
+			width: vw(800);
 			height: auto;
 			max-width: none;
 			pointer-events: none;
@@ -421,34 +429,30 @@ section {
 			margin-left: vw(726);
 		}
 
-		// Sans and serif both at 44
+		// Figma "H2/Desktop": IvyPresto Display 48 / 1.2
 		.values-title {
-			@include font-display-sans;
+			@include font-display-serif;
 			margin: 0;
-			font-size: vw(44);
+			font-size: vw(48);
 			font-style: normal;
-			font-weight: 400;
-			line-height: 1.4;
+			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
+			line-height: 1.2;
 			letter-spacing: 0;
 			text-transform: none;
 			color: $linen;
-
-			.serif {
-				font-size: 1em;
-			}
 		}
 
+		// Figma "Paragraph/SM": General Sans 14 / 1.6, Pebble, 12 between paragraphs
 		.values-intro__text {
 			@include font-body;
-			width: vw(307);
 			font-size: vw(14);
-			line-height: 1.8;
+			line-height: 1.6;
 			text-align: left; // as Figma, not justified
 			color: $pebble;
 
 			p {
 				margin: 0 0 vw(12);
-				font-size: inherit; // global p is 18px
+				font-size: inherit; // global p is 16
 				line-height: inherit;
 
 				&:last-child {
@@ -484,83 +488,46 @@ section {
 			inset: 0;
 			display: flex;
 			flex-direction: column;
-			padding: vw(32) vw(20) vw(20);
-			border-radius: vw(18);
+			border-radius: vw(8);
 		}
 
-		// Idle (Figma 1971:10439): a faint 10px frame, the icon large and the number + "Values" under it, all
-		// at half strength
+		// Idle (Figma 1971:10439): a faint 10px frame round the number and "Values", in Graphite
 		.value-card__idle {
 			align-items: center;
 			justify-content: center;
-			gap: vw(64);
+			padding: vw(24) vw(24) vw(40);
 			border: vw(10) solid rgba($dark-grey, .05);
-		}
-
-		.value-card__idle-icon {
-			width: vw(148);
-			height: vw(72);
-			opacity: .5;
-		}
-
-		.value-card__idle-copy {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			opacity: .5;
+			text-align: center;
+			color: $dark-grey;
 
 			p {
 				margin: 0;
 			}
 		}
 
-		// "01 / 03": 40 and 24, bold italic serif
+		// General Sans Medium Italic 64 / 1.4
 		.value-card__idle-number {
-			@include font-display-serif;
-			font-size: vw(24);
+			@include font-display-sans;
+			font-size: vw(64);
 			font-style: italic;
-			font-weight: 700;
+			font-weight: 500;
 			line-height: 1.4;
-			color: $dark-grey;
-
-			b {
-				font-size: vw(40);
-				color: $pebble;
-			}
 		}
 
+		// General Sans Semibold 16 / 1.8
 		.value-card__idle-label {
-			@include font-sans;
+			@include font-display-sans;
 			font-size: vw(16);
-			font-style: italic;
-			font-weight: 700;
+			font-weight: 600;
 			line-height: 1.8;
 			letter-spacing: .02em;
-			text-transform: uppercase;
-			color: $pebble;
 		}
 
-		// "01 / 03" in the active card's foot
-		.value-card__count {
-			@include font-sans;
-			font-size: vw(10);
-			font-style: italic;
-			line-height: 1.8;
-			letter-spacing: .08em;
-			color: $dark-grey;
-
-			b {
-				font-size: vw(12);
-				font-weight: 600;
-				color: $linen;
-			}
-		}
-
-		// Active (Figma 1971:10504): 80% Carbon over a 5px backdrop blur, icon and title at the top, copy and number at the foot
+		// Active (Figma 1971:10689): 80% Carbon over a 5px backdrop blur. Title and copy at the top, the number at the foot
 		.value-card__active {
-			gap: vw(16);
+			justify-content: space-between;
+			padding: vw(40) vw(24) vw(20);
 			background-color: rgba($carbon, .8);
-			border: 1px solid $dark-grey;
 			-webkit-backdrop-filter: blur(5px);
 			backdrop-filter: blur(5px); // the idle card shows through, softened
 			will-change: transform;
@@ -569,74 +536,63 @@ section {
 		.value-card__top {
 			display: flex;
 			flex-direction: column;
-			gap: vw(20);
+			gap: vw(24);
 		}
 
-		.value-card__icon-box {
-			display: flex;
-			align-items: center;
-			height: vw(40);
-		}
-
-		.value-card__icon {
-			width: vw(74);
-			height: auto;
-		}
-
+		// IvyPresto Display Italic 32 / 1.2
 		.value-card__title {
-			@include font-display-sans;
+			@include font-display-serif;
 			display: flex;
 			flex-direction: column;
 			margin: 0;
 			font-size: vw(32);
 			font-style: normal;
-			font-weight: 400;
-			line-height: 1.4;
+			font-weight: 100; // Figma "H3/Desktop": IvyPresto Thin 32 / 1.2
+			line-height: 1.2;
 			letter-spacing: 0;
 			text-transform: none;
 			color: $linen;
 		}
 
-		.value-card__line--serif {
-			@include font-display-serif;
-			font-style: italic;
-			letter-spacing: -.03em;
-		}
-
-		.value-card__bottom {
-			flex: 1 0 0;
-			display: flex;
-			flex-direction: column;
-			justify-content: flex-end;
-			gap: vw(16);
-		}
-
+		// Figma "Paragraph/SM", Linen
 		.value-card__text {
 			@include font-body;
 			margin: 0;
 			font-size: vw(14);
-			line-height: 1.8;
-			color: $pebble;
+			line-height: 1.6;
+			color: $linen;
 		}
 
-		// "VALUES ........ 01 / 03" on a Graphite rule
+		// "VALUES ........ 01 / 03" on a Graphite rule, 12 above the words. Figma "Overline/SM"
 		.value-card__number {
 			display: flex;
 			align-items: baseline;
 			justify-content: space-between;
-			padding-top: vw(8);
-			border-top: .5px solid $graphite;
+			padding-top: vw(12);
+			border-top: 1px solid $graphite;
 		}
 
-		.value-card__label {
+		// Both Figma "Overline/SM" (General Sans Bold Italic caps 12 / 1.8, +8%): "Values", and "01 / 03" with the
+		// total in Flint
+		.value-card__label,
+		.value-card__count {
 			@include font-sans;
 			font-size: vw(12);
-			font-weight: 700;
 			font-style: italic;
+			font-weight: 700;
 			line-height: 1.8;
 			letter-spacing: .08em;
 			text-transform: uppercase;
 			color: $linen;
+		}
+
+		.value-card__count {
+			color: $dark-grey;
+
+			b {
+				font-weight: inherit;
+				color: $linen;
+			}
 		}
 	}
 
@@ -644,7 +600,7 @@ section {
 		min-height: 100vh;
 		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
 		justify-content: center; // the column centred on the screen, the hill heaped behind its foot
-		background-color: $carbon; // Figma: Carbon, a step up from the Ink Black sections around it
+		background-color: $off-black; // Figma contact-section: Ink Black
 		overflow: clip; // the pile's bounds; pills never spill into the footer
 
 		.contact-box {
@@ -657,13 +613,16 @@ section {
 			padding-bottom: vw(120);
 		}
 
-		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides for the italic, 4 radius)
+		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides, 4 radius), in "Nav": General Sans Semibold 12
 		.btn {
 			min-height: 40px;
 			padding: 0 30px 0 24px;
-			font-size: max(11px, #{vw(12)});
-			font-weight: 1000;
-			letter-spacing: .02em;
+			@include font-display-sans;
+			font-size: max(12px, #{vw(12)});
+			font-style: normal;
+			font-weight: 600;
+			letter-spacing: 0;
+			text-transform: none;
 			background: $linen;
 			color: $off-black;
 
@@ -681,22 +640,23 @@ section {
 			pointer-events: auto;
 		}
 
-		// "Hi, I'm Jason.": NeoForma Sans 44 at 140%, its serif pieces in .serif (_typography.scss)
+		// "Hi, I'm Jason.": Figma "H2/Desktop", IvyPresto Display 48 / 1.2
 		.contact__title {
-			@include font-display-sans;
+			@include font-display-serif;
 			margin: 0;
-			font-size: vw(44);
+			font-size: vw(48);
 			font-style: normal;
-			font-weight: 400;
-			line-height: 1.4;
+			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
+			line-height: 1.2;
 			color: $linen;
 		}
 
+		// Figma "Paragraph/SM", 8 under the title
 		.contact__intro {
-			margin: 0;
+			margin: vw(8) 0 0;
 			@include font-body;
 			font-size: max(14px, #{vw(14)});
-			line-height: 1.8;
+			line-height: 1.6;
 			color: $pebble;
 
 			// Linen against Pebble, as Figma: no rule until hovered or focused
@@ -733,14 +693,12 @@ section {
 				gap: 11px;
 			}
 
+			// Figma "Nav": General Sans Semibold 12 / 1, Linen
 			&__label {
-				@include font-sans;
+				@include font-display-sans;
 				font-size: max(12px, #{vw(12)});
-				font-weight: 1000;
-				font-style: italic;
+				font-weight: 600;
 				line-height: 1;
-				letter-spacing: .02em;
-				text-transform: uppercase;
 				color: $linen;
 			}
 
@@ -750,7 +708,7 @@ section {
 				padding: 0 16px;
 				border: 1px solid var(--pill-border, #{$dark-grey});
 				border-radius: 8px;
-				background-color: $carbon; // as the section, so it reads unfilled (Figma) but hides pills behind it
+				background-color: $off-black; // as the section, so it reads unfilled (Figma) but hides pills behind it
 				color: inherit;
 				font: inherit;
 				font-size: max(16px, #{vw(18)}); // 16px floor stops iOS zooming in on focus
@@ -808,6 +766,48 @@ section {
 		}
 	}
 
+	// Figma "usps" (2137:18242): four cards in a row, 24 apart, 48 round. Each a Graphite hairline, 8 round, 24 in:
+	// "H5/Desktop" title in Linen over "Paragraph/XS" in Pebble
+	&#usps {
+		display: block;
+		padding: vw(48);
+
+		.usps__list {
+			display: flex;
+			gap: vw(24);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.usp {
+			flex: 1 0 0;
+			display: flex;
+			flex-direction: column;
+			gap: vw(8);
+			padding: vw(24);
+			border: 1px solid $graphite;
+			border-radius: vw(8);
+		}
+
+		.usp__title {
+			@include font-display-sans;
+			margin: 0;
+			font-size: vw(20);
+			font-weight: 600;
+			line-height: 1.6;
+			color: $linen;
+		}
+
+		.usp__text {
+			@include font-body;
+			margin: 0;
+			font-size: vw(12);
+			line-height: 1.6;
+			color: $pebble;
+		}
+	}
+
 	// Figma #portfolio (471:367), 1512 wide, so vw() px map one to one.
 	&#portfolio {
 		--card-gap: #{vw(32)};
@@ -816,7 +816,7 @@ section {
 		.horizontal-scroll {
 			display: flex;
 			flex-direction: column;
-			gap: vw(36); // filters to cards
+			gap: vw(40); // heading to cards (Figma 471:367)
 			// Sideways only, for the card track. Clipping vertically too cropped the title: its box is trimmed to cap
 			// height (text-box), and its letters-slide-up masks reach above that, more so in Safari
 			overflow-x: clip;
@@ -834,21 +834,21 @@ section {
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(32); // title to filters
+			gap: vw(24); // title to filters
 			color: $linen;
 		}
 
-		// "Browse work" serif, "by skill." sans, as Figma
+		// Figma "H2/Desktop": IvyPresto Display 48 / 1.2, Linen
 		.portfolio-title {
-			@include font-display-sans;
+			@include font-display-serif;
 			margin: 0;
-			font-size: vw(44);
+			font-size: vw(48);
 			font-style: normal;
-			font-weight: 400;
-			line-height: 1.4;
+			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
+			line-height: 1.2;
 			text-transform: none;
 			// Box trimmed to cap height and baseline, so the gaps above and below measure from the letters, not
-			// the 1.4 line's half-leading. Line height stays 1.4 inside, for the letters-slide-up masks
+			// the line's half-leading. Line height stays 1.2 inside, for the letters-slide-up masks
 			text-box: trim-both cap alphabetic;
 
 			@supports not (text-box: trim-both cap alphabetic) {
@@ -890,6 +890,7 @@ section {
 			border: .5px solid $graphite;
 			border-radius: 50px;
 			font-size: vw(14);
+			font-weight: 500; // Figma "Tag": General Sans Medium 14 / 1
 			line-height: 1;
 			color: $pebble;
 			transition: color .3s, border-color .3s;
@@ -945,7 +946,7 @@ section {
 			will-change: transform;
 			transform-origin: top;
 			touch-action: pan-y; // sideways swipes across the cards are scroll-controls.js's (initSidewaysScroll)
-			min-height: vw(466.24); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
+			min-height: vw(534); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
 		}
 
 		.gallery-card {
@@ -953,7 +954,7 @@ section {
 			flex: 0 0 auto;
 			flex-direction: column;
 			gap: vw(16);
-			width: vw(327.6); // Figma's thumbnail (471:391): 327.6 × 466.24, 32 apart
+			width: vw(360); // Figma's thumbnail (2044:13066): 360 × 480, then the name 16 under it; 32 apart
 			color: $linen;
 			text-decoration: none;
 
@@ -964,9 +965,9 @@ section {
 			// Middle of Figma's 714×538 frame. The img's inline styles place it (section-portfolio.astro)
 			&__media {
 				position: relative;
-				height: vw(436.8);
+				height: vw(480);
 				overflow: hidden;
-				border-radius: vw(4.095);
+				border-radius: vw(8);
 				background-color: $off-black-3;
 				background-image: var(--thumb-bg, none); // gradient from .thumb-bg--{name}
 
@@ -976,7 +977,7 @@ section {
 					top: 50%;
 					left: 50%;
 					width: auto;
-					height: vw(588 * 436.8 / 537.6);
+					height: vw(588 * 480 / 537.6);
 					aspect-ratio: 1600 / 1205; // sized before the lazy image loads
 					max-width: none;
 					translate: -50% -50%;
@@ -998,30 +999,30 @@ section {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				height: vw(13.44);
 			}
 
+			// Figma "H4/Desktop": General Sans Regular 24 / 1.6
 			&__title {
 				@include font-display-sans;
 				margin: 0;
-				font-size: vw(15.12);
+				font-size: vw(24);
 				font-style: normal;
-				font-weight: 700;
-				line-height: 1;
+				font-weight: 400;
+				line-height: 1.6;
 				letter-spacing: 0;
 				white-space: nowrap;
 			}
 
 			&__tags {
 				display: flex;
-				gap: vw(5.04);
+				gap: vw(8);
 				margin: 0;
 				padding: 0;
 				list-style: none;
 
 				li {
-					width: vw(13.44);
-					height: vw(13.44);
+					width: vw(16);
+					height: vw(16);
 					border-radius: 50%;
 				}
 			}

@@ -21,7 +21,7 @@ html {
 	--px: calc(100vw / 1512);
 
 	@media (max-width: $mobile-max) {
-		--px: clamp(.9px, calc(100vw / 390), 1.2px);
+		--px: clamp(.9px, calc(100vw / 390), 1.6px);
 	}
 }
 
@@ -215,6 +215,20 @@ body {
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
+	}
+}
+
+// Case studies: the header sits straight on <body> (no #screen stacking context in the way), so it can blend with
+// whatever scrolls under it, screenshots included, not just the .dark bands header-invert.js tracks. Everything in
+// it is Linen, and difference turns that dark over light content
+body.case-study .header {
+	mix-blend-mode: difference;
+
+	#brand-mark,
+	#brand-mark .site-logo__light,
+	[data-invert] {
+		--inv-a: 0px !important;
+		--inv-b: 100% !important;
 	}
 }
 

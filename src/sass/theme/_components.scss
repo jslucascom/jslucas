@@ -31,7 +31,7 @@ body.hero-active .svg-ellipse {
 // at --dock-unstuck-top (document px, set by scroll-controls.js) so it scrolls away with the page.
 // Px rather than vw(): 10px nav type can't shrink any further on smaller screens.
 #dock {
-	@include font-sans;
+	@include font-display-sans;
 	position: fixed;
 	bottom: 32px;
 	left: 50%;
@@ -81,12 +81,9 @@ body.hero-active .svg-ellipse {
 .dock-link__text {
 	display: block;
 	flex: 1; // full width, so text-align centres it
-	font-size: 12px;
-	font-weight: 1000;
-	font-style: italic;
+	font-size: 12px; // Figma "Nav": General Sans Semibold 12 / 1
+	font-weight: 600;
 	line-height: 1;
-	letter-spacing: .24px;
-	text-transform: uppercase;
 	opacity: .8; // inactive labels, as Figma
 	transition: opacity .3s;
 

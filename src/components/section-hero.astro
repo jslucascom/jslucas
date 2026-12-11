@@ -1,6 +1,5 @@
 ---
 import JSLaptop3D from "./js-laptop-3d.astro";
-import ConnectButton from "./connect-button.astro";
 
 export interface Props {
 	customClass?: string;
@@ -11,39 +10,45 @@ const { customClass = "section section-hero sticky-container" } = Astro.props;
 
 <section class={`${customClass}`} id="hero">
 	<div class="sticky-inner hero">
+		<!-- Figma 1862:8998 (desktop) and 1983:10877 (phones). Desktop: the logo, then the nav, along the top; the heading
+		     and scroll cue between; name and role along the foot. The laptop (#laptop) sits over the middle.
+		     Phones: logo and nav, then the laptop (placed on .hero__laptop-slot, laptop-3d.js restSlot) over the scroll
+		     cue, then the heading, then name and role (_mobile.scss) -->
 		<div class="hero__top">
-			<img class="hero__logo" src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="Jslucas" width="64" height="64" />
-			<nav class="hero__nav header-actions" id="hero-nav" aria-label="Primary">
-				<a class="header-link" href="#portfolio">View my work</a>
-				<ConnectButton id="hero-connect" />
+			<a class="hero__logo-link" href="#intro" aria-label="Jslucas, to the intro">
+				<img class="hero__logo" src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="" width="96" height="70" />
+			</a>
+			<nav class="hero__nav" id="hero-nav" aria-label="Primary">
+				<a class="hero__link" href="#portfolio">Work</a>
+				<a class="hero__link hero__link--mid" href="#values" data-scroll="skip">Values</a>
+				<a class="hero__link hero__link--end" href="#contact" data-scroll="skip">Contact</a>
 			</nav>
 		</div>
 
-		<!-- Figma 1862:8998 (desktop), 1983:10877 (phones): each word mixes NeoForma Sans (hero__s) and Serif (hero__f).
-		     Phones split two words differently ("in|trigued", "In|vested?"): hero__swap flips a piece to the other face
-		     there, and hero__lower lowercases it. hero__br breaks the phone layout after "your". The {" "} spaces only
-		     show on phones (desktop lines are flex) -->
-		<h1 class="hero__heading" aria-label="Ready to take your users from Intrigued to Invested?">
-			<span class="hero__line hero__line--top">
-				<span><span class="hero__s">Rea</span><span class="hero__f">dy  to</span><span class="hero__s">  take</span></span>{" "}
-				<span><span class="hero__f">your<br class="hero__br" />  us</span><span class="hero__s">ers  from</span></span>
-			</span>{" "}
-			<span class="hero__line hero__line--bottom">
-				<span class="hero__big"><span class="hero__s hero__lower">In</span><span class="hero__s hero__swap">tri</span><span class="hero__f">gued</span></span>{" "}
-				<span class="hero__to">to</span>{" "}
-				<span class="hero__big hero__big--italic"><span class="hero__f hero__swap">In</span><span class="hero__f">ve</span><span class="hero__s hero__swap">sted</span><span class="hero__f">?</span></span>
-			</span>
-		</h1>
+		<div class="hero__main">
+			<!-- Two lines on desktop, three on phones: each <br> shows on one only (_mobile.scss) -->
+			<p class="hero__heading">
+				Ready to take your <br class="hero__br hero__br--m" />users <br class="hero__br hero__br--d" />
+				from <em>intrigued</em> <br class="hero__br hero__br--m" />to <em>invested?</em>
+			</p>
+
+			<div class="hero__laptop-slot" aria-hidden="true"></div>
+
+			<a href="#intro" class="hero__scroll" id="simple-solution">
+				<span class="hero__scroll-label">My solution is simple ™</span>
+				<svg class="hero__chevrons" width="11" height="24" viewBox="0 0 10.7071 24.0607" fill="none" aria-hidden="true">
+					<path opacity="0.6" d="M0.353553 0.353553L5.35355 5.35355L10.3536 0.353553" stroke="currentColor" />
+					<path opacity="0.8" d="M0.353553 9.35355L5.35355 14.3536L10.3536 9.35355" stroke="currentColor" />
+					<path d="M0.353553 18.3536L5.35355 23.3536L10.3536 18.3536" stroke="currentColor" />
+				</svg>
+			</a>
+		</div>
+
+		<p class="hero__bottom hero__id">
+			<b class="hero__name">Jason Steven Lucas</b>
+			<span class="hero__role">London-based Senior Product Designer</span>
+		</p>
 
 		<JSLaptop3D />
-
-		<a href="#intro" class="hero__scroll" id="simple-solution">
-			<span class="hero__scroll-label">My solution is simple <b>™</b></span>
-			<svg class="hero__chevrons" width="11" height="24" viewBox="0 0 10.7071 24.0607" fill="none" aria-hidden="true">
-				<path opacity="0.6" d="M0.353553 0.353553L5.35355 5.35355L10.3536 0.353553" stroke="currentColor" />
-				<path opacity="0.8" d="M0.353553 9.35355L5.35355 14.3536L10.3536 9.35355" stroke="currentColor" />
-				<path d="M0.353553 18.3536L5.35355 23.3536L10.3536 18.3536" stroke="currentColor" />
-			</svg>
-		</a>
 	</div>
 </section>

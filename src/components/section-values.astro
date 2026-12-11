@@ -6,11 +6,12 @@ const { CustomClass = "section section-values dark" } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
 // Figma #about (467:206): "Love code" intro over the metal Jsl mark, then three value cards.
-// Each heading is two lines; the serif line is set italic, as Figma.
+// Card titles are two lines of IvyPresto Display italic. The first card's copy is Figma's (1971:10689); the
+// other two aren't drawn there yet, so keep their earlier copy.
 const values = [
-	{ icon: "value-icon-1.svg", lines: [{ text: "Precision &", serif: true }, { text: "care by design" }], text: "The smallest details can make the biggest difference. Every design decision should be intentional, balancing visual craft with functionality to create experiences that feel effortless." },
-	{ icon: "value-icon-2.svg", lines: [{ text: "The broad strokes" }, { text: "make the painting", serif: true }], text: "My focus is on understanding the bigger picture before getting lost in the details, ensuring every design decision contributes to a meaningful user experience and a wider commercial objective." },
-	{ icon: "value-icon-3.svg", lines: [{ text: "Collaboration", serif: true }, { text: "built on honesty" }], text: "I value open conversations, constructive challenges and shared ownership. The strongest outcomes come from working together with honesty, mutual respect and a willingness to question assumptions." },
+	{ lines: ["Precision &", "care by design."], text: "I’ve always been a visual learner and a careful observer. For me, to observe is to learn. My eye for detail, combined with a technical developer background, gives me a distinct perspective. I don't just design for how it looks, I design for how it builds." },
+	{ lines: ["The broad strokes", "make the painting."], text: "My focus is on understanding the bigger picture before getting lost in the details, ensuring every design decision contributes to a meaningful user experience and a wider commercial objective." },
+	{ lines: ["Collaboration", "built on honesty."], text: "I value open conversations, constructive challenges and shared ownership. The strongest outcomes come from working together with honesty, mutual respect and a willingness to question assumptions." },
 ];
 ---
 
@@ -28,16 +29,16 @@ const values = [
 	<!-- Text scrubs in, character by character, as it passes through the viewport (initTextRevealInline) -->
 	<div class="values-intro" data-text-reveal>
 		<div class="values-intro__copy">
-			<h2 split-text chars-scroll-reveal class="values-title"><span class="serif">Lo</span>ve co<span class="serif">de,</span><br />Lo<span class="serif">ve d</span>es<span class="serif">ign.</span></h2>
+			<h2 split-text chars-scroll-reveal class="values-title">Love code,<br />Love design.</h2>
 			<div class="values-intro__text">
 				<p split-text chars-scroll-reveal>I've built a 12-year career on bridging the gap between design and development, and friends, <i>I’ve seen it all*.</i></p>
-				<p split-text chars-scroll-reveal><i>My work spans the full product lifecycle, from concept to code. It means I can spot technical risks early and make design decisions rooted in logic rather than assumptions. I deliver products that are faster to ship, technically grounded and, most importantly, better for the end user.</i></p>
+				<p split-text chars-scroll-reveal>My work spans the full product lifecycle, from concept to code. It means I can spot technical risks early and make design decisions rooted in logic rather than assumptions. I deliver products that are faster to ship, technically grounded and, most importantly, better for the end user.</p>
 				<p split-text chars-scroll-reveal><i>* Heavy use of hyperbole. I’m only one man.</i></p>
 			</div>
 		</div>
 	</div>
 
-	<!-- Figma 467:206 (idle) / 1971:10489 (active). Each card is an outlined idle placeholder with the filled
+	<!-- Figma 1971:10439 (idle) / 1971:10689 (active). Each card is an outlined idle placeholder with the filled
 	     card laid over it. The filled cards rise into place, in turn, once #values is 50vh in (initValueCards). -->
 	<ol class="values-cards">
 		{values.map((value, i) => {
@@ -46,28 +47,20 @@ const values = [
 			return (
 				<li class="value-card">
 					<div class="value-card__idle" aria-hidden="true">
-						<img class="value-card__idle-icon" src={`${base}images/values/${value.icon}`} alt="" width="148" height="72" loading="lazy" />
-						<div class="value-card__idle-copy">
-							<p class="value-card__idle-number"><b>{n}</b> / {total}</p>
-							<p class="value-card__idle-label">Values</p>
-						</div>
+						<p class="value-card__idle-number">{n}</p>
+						<p class="value-card__idle-label">Values</p>
 					</div>
 
 					<div class="value-card__active">
 						<div class="value-card__top">
-							<div class="value-card__icon-box">
-								<img class="value-card__icon" src={`${base}images/values/${value.icon}`} alt="" width="74" height="37" loading="lazy" />
-							</div>
 							<h3 class="value-card__title">
-								{value.lines.map((line) => <span class:list={["value-card__line", { "value-card__line--serif": line.serif }]}>{line.text}</span>)}
+								{value.lines.map((line) => <span class="value-card__line">{line}</span>)}
 							</h3>
-						</div>
-						<div class="value-card__bottom">
 							<p class="value-card__text">{value.text}</p>
-							<div class="value-card__number" aria-hidden="true">
-								<span class="value-card__label">Values</span>
-								<span class="value-card__count"><b>{n}</b> / {total}</span>
-							</div>
+						</div>
+						<div class="value-card__number" aria-hidden="true">
+							<span class="value-card__label">Values</span>
+							<span class="value-card__count"><b>{n}</b> / {total}</span>
 						</div>
 					</div>
 				</li>

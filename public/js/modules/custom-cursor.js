@@ -1,51 +1,58 @@
 /**
- * Custom cursor, after https://codepen.io/LeonLinBuild/pen/raMQYrL. A dot that tracks the pointer
- * tightly and a ring that lerps after it on GSAP's ticker. Over a [data-cursor] element (or a
- * .gallery-card) the ring grows into a bubble showing that label ("View" by default), and a larger one
- * over the 3D laptop (html.laptop-hover, set by laptop-3d.js). Over any other link or control it grows
- * a little. All three carry the glass lens.
- * Styles live in _custom-cursor.scss. Mouse users only. Touch keeps the native cursor.
+ * The "View" bubble, after https://codepen.io/LeonLinBuild/pen/raMQYrL. The native cursor stays everywhere
+ * else; over a [data-cursor] element (or a .gallery-card) a glass-lens bubble grows from 0 under the pointer,
+ * showing that label ("View" by default), and a larger one over the 3D laptop (html.laptop-hover, set by
+ * laptop-3d.js). Over any other link or control, a small one with no label and a dot on the pointer inside it
+ * (text fields keep the native cursor). None of it in the dev comment mode (integrations/comments) or over its UI. It lerps after the pointer on GSAP's ticker and shrinks back to 0 on the way out.
+ * Styles live in _custom-cursor.scss. Mouse users only.
  */
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
-const RING_LERP = 0.35; // share of the gap the ring closes per 60fps frame (scaled to the real frame time)
+const RING_LERP = 0.35; // share of the gap the bubble closes per 60fps frame (scaled to the real frame time)
 const LABEL_TARGETS = "[data-cursor], .gallery-card";
-const FIELDS = "input:not([type='submit']):not([type='button']):not([type='radio']):not([type='checkbox']), textarea, select";
 const LINK_TARGETS = "a[href], button, label, summary, select, [role='button'], [role='link'], input[type='submit'], input[type='button']";
+const FIELDS = "input:not([type='submit']):not([type='button']):not([type='radio']):not([type='checkbox']), textarea, select";
+const COMMENTS_UI = ".cm-ui, .cm-layer, .cm-panel, .cm-pin, .cm-box"; // the dev comments plugin keeps its own cursors
 const DEFAULT_LABEL = "View";
 
 export function initCustomCursor() {
 	if (!window.matchMedia(FINE_POINTER).matches) return;
 
-	const dot = document.createElement("div");
-	dot.className = "cursor-dot";
+	const html = document.documentElement;
 	const ring = document.createElement("div");
 	ring.className = "cursor-ring";
 	const label = document.createElement("span");
 	label.className = "cursor-ring__label";
 	ring.append(label);
-	document.body.append(dot, ring);
-	document.documentElement.classList.add("has-custom-cursor");
+	const dot = document.createElement("div");
+	dot.className = "cursor-dot";
+	document.body.append(ring, dot);
 
-	const setDot = { x: gsap.quickSetter(dot, "x", "px"), y: gsap.quickSetter(dot, "y", "px") }; // no easing: sits under the pointer
+	const setDot = { x: gsap.quickSetter(dot, "x", "px"), y: gsap.quickSetter(dot, "y", "px") }; // no lerp: sits on the pointer
 	const setRing = { x: gsap.quickSetter(ring, "x", "px"), y: gsap.quickSetter(ring, "y", "px") };
 
 	let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
 	let ringX = mouseX, ringY = mouseY;
-	let seen = false; // stay hidden until the first move, so it doesn't sit in the middle of the page
+	let seen = false;
 
-	// Over a card or the laptop: the "View" bubble. Over another link: the small lens.
-	let overTarget = null;
-	let overField = false; // text fields and their labels never get the lens
+	let overTarget = null; // a card or other [data-cursor] element: the "View" bubble
+	let overLink = false; // any other link or control: the small bubble, no label
+	let overComments = false;
 	const update = () => {
-		const laptop = !overTarget && document.documentElement.classList.contains("laptop-hover");
-		const labelled = overTarget?.closest(LABEL_TARGETS);
-		const active = !!labelled || laptop;
+		const off = overComments || html.classList.contains("commenting"); // the comments plugin's native cursors
+		const card = !off && !!overTarget;
+		const laptop = !off && !card && html.classList.contains("laptop-hover");
+		const link = !off && !card && !laptop && overLink;
+		const active = card || laptop || link;
 		ring.classList.toggle("is-active", active);
-		ring.classList.toggle("is-large", laptop);
-		ring.classList.toggle("is-link", !active && !!overTarget?.closest(LINK_TARGETS) && !overField);
-		dot.classList.toggle("is-over-label", active);
-		label.textContent = labelled ? labelled.dataset.cursor || DEFAULT_LABEL : laptop ? DEFAULT_LABEL : "";
+		html.classList.toggle("cursor-bubble", active); // hides the native cursor while the bubble is up
+		dot.classList.toggle("is-active", link);
+		// Size and label only change on the way in, so the bubble shrinks away at the size (and lens) it had
+		if (active) {
+			ring.classList.toggle("is-large", laptop);
+			ring.classList.toggle("is-link", link);
+			label.textContent = link ? "" : card ? overTarget.dataset.cursor || DEFAULT_LABEL : DEFAULT_LABEL;
+		}
 	};
 
 	window.addEventListener("mousemove", (e) => {
@@ -55,8 +62,7 @@ export function initCustomCursor() {
 			seen = true;
 			ringX = mouseX;
 			ringY = mouseY;
-			gsap.set(dot, { x: mouseX, y: mouseY });
-			document.documentElement.classList.add("cursor-visible");
+			html.classList.add("cursor-visible");
 		}
 		setDot.x(mouseX);
 		setDot.y(mouseY);
@@ -73,12 +79,15 @@ export function initCustomCursor() {
 
 	// Delegated, so cards added or re-shown later (tag filter) need no rebinding.
 	document.addEventListener("mouseover", (e) => {
-		overTarget = e.target.closest?.(`${LABEL_TARGETS}, ${LINK_TARGETS}`) || null;
-		overField = !!e.target.closest?.(FIELDS) || !!overTarget?.matches?.("label") && !!overTarget.querySelector(FIELDS);
+		overComments = !!e.target.closest?.(COMMENTS_UI);
+		overTarget = e.target.closest?.(LABEL_TARGETS) || null;
+		const link = e.target.closest?.(LINK_TARGETS);
+		const field = !!e.target.closest?.(FIELDS) || (!!link?.matches("label") && !!link.querySelector(FIELDS));
+		overLink = !!link && !field;
 		update();
 	});
 
 	// Hide when the pointer leaves the window, show again on return.
-	document.documentElement.addEventListener("mouseleave", () => document.documentElement.classList.remove("cursor-visible"));
-	document.documentElement.addEventListener("mouseenter", () => seen && document.documentElement.classList.add("cursor-visible"));
+	html.addEventListener("mouseleave", () => html.classList.remove("cursor-visible"));
+	html.addEventListener("mouseenter", () => seen && html.classList.add("cursor-visible"));
 }

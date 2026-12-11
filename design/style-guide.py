@@ -19,7 +19,7 @@ def text(x, y, s, fam, size, fill=IVORY, weight=400, style="normal", ls=None, ca
 
 
 def overline(x, y, s, fill=PEBBLE):
-    text(x, y, s, "Roboto Flex", 12, fill, 900, "italic", "0.96", True)
+    text(x, y, s, "General Sans", 12, fill, 600, "normal", "0.96", True)
 
 
 def section(title, num):
@@ -27,7 +27,7 @@ def section(title, num):
     y += 96
     out.append(f'<g id="section-{title.lower().replace(" ", "-")}">')
     overline(X0, y, f"{num:02d}", PEBBLE)
-    text(X0 + 40, y, title, "Roboto Flex", 12, IVORY, 900, "italic", "0.96", True)
+    text(X0 + 40, y, title, "General Sans", 12, IVORY, 600, "normal", "0.96", True)
     out.append(f'<rect x="{X0}" y="{y + 12}" width="{W - 2 * X0}" height="1" fill="{FLINT}"/>')
     y += 56
 
@@ -41,9 +41,9 @@ y = 136
 out.append('<g id="header">')
 overline(X0, y, "Jslucas — Style guide")
 y += 96
-out.append(f'<text y="{y}" fill="{IVORY}" font-size="88" font-weight="400"><tspan x="{X0}" font-family="NeoForma Sans">Style </tspan><tspan font-family="NeoForma Serif" font-style="italic">guide</tspan><tspan font-family="NeoForma Sans">.</tspan></text>')
+out.append(f'<text y="{y}" fill="{IVORY}" font-size="88" font-weight="400"><tspan x="{X0}" font-family="IvyPresto Display">Style </tspan><tspan font-family="IvyPresto Display" font-style="italic" font-weight="700">guide.</tspan></text>')
 y += 48
-text(X0, y, "Colours, type and components from the live site. Sizes are at the 1512px desktop frame, where 1 vw() unit = 1px.", "ZT Nature Variable", 16, GREY)
+text(X0, y, "Colours, type and components from the live site. Sizes are at the 1512px desktop frame, where 1 vw() unit = 1px.", "General Sans", 16, GREY)
 end()
 
 # Colours
@@ -68,8 +68,8 @@ def swatches(label, items, cols=6):
         cy = y + (i // cols) * 196
         out.append(f'<g id="swatch-{name.lower().replace(" ", "-")}">')
         out.append(f'<rect x="{cx:.1f}" y="{cy}" width="{sw:.1f}" height="120" rx="12" fill="{hexv}" stroke="{GRAPHITE}" stroke-width="1"/>')
-        text(round(cx, 1), cy + 146, name, "NeoForma Sans", 16, IVORY)
-        text(round(cx, 1), cy + 166, f"{hexv}  ·  {var}", "ZT Nature Variable", 12, PEBBLE)
+        text(round(cx, 1), cy + 146, name, "General Sans", 16, IVORY)
+        text(round(cx, 1), cy + 166, f"{hexv}  ·  {var}", "General Sans", 12, PEBBLE)
         out.append("</g>")
     out.append("</g>")
     rows = (len(items) + cols - 1) // cols
@@ -93,8 +93,8 @@ for i, (n, a, b) in enumerate(grads):
     gy = y + (i // cols) * 168
     defs.append(f'<linearGradient id="g-{n}" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>')
     out.append(f'<g id="gradient-{n}"><rect x="{gx:.1f}" y="{gy}" width="{gw:.1f}" height="104" rx="12" fill="url(#g-{n})"/>')
-    text(round(gx, 1), gy + 128, n.replace("-", " ").title(), "NeoForma Sans", 16, IVORY)
-    text(round(gx, 1), gy + 148, f"{a} → {b}", "ZT Nature Variable", 12, PEBBLE)
+    text(round(gx, 1), gy + 128, n.replace("-", " ").title(), "General Sans", 16, IVORY)
+    text(round(gx, 1), gy + 148, f"{a} → {b}", "General Sans", 12, PEBBLE)
     out.append("</g>")
 out.append("</g>")
 y += 3 * 168
@@ -102,45 +102,44 @@ end()
 
 # Typography
 section("Typography", 2)
-fams = [("NeoForma Sans", "Display sans · headings, pills", "NeoForma Sans", "normal", 400),
-        ("NeoForma Serif", "Display serif · titles, italic emphasis", "NeoForma Serif", "italic", 400),
-        ("ZT Nature", "Body copy · paragraphs, inputs", "ZT Nature Variable", "normal", 400),
-        ("Roboto Flex", "UI · labels, overlines, buttons", "Roboto Flex", "italic", 900)]
-fw = (W - 2 * X0 - 3 * 16) / 4
+fams = [("IvyPresto Display", "Serif · H1 Jumbo, H1, H2, italic emphasis · Adobe Fonts", "IvyPresto Display", "normal", 400),
+        ("General Sans", "Sans · body, H4/H5, nav, tags, overlines, buttons", "General Sans", "normal", 500),
+        ("SFC Steal Deal", "Display · the “Hire a” badge only", "SFC Steal Deal", "normal", 400)]
+fw = (W - 2 * X0 - 2 * 16) / 3
 out.append('<g id="typefaces">')
 for i, (n, d, fam, st, wt) in enumerate(fams):
     fx = round(X0 + i * (fw + 16), 1)
     out.append(f'<g id="typeface-{n.lower().replace(" ", "-")}"><rect x="{fx}" y="{y}" width="{fw:.1f}" height="200" rx="12" fill="{CARBON}" stroke="{GRAPHITE}"/>')
     text(fx + 24, y + 96, "Aa", fam, 72, LINEN, wt, st)
-    text(fx + 24, y + 148, n, "NeoForma Sans", 18, IVORY)
-    text(fx + 24, y + 172, d, "ZT Nature Variable", 12, PEBBLE)
+    text(fx + 24, y + 148, n, "General Sans", 18, IVORY)
+    text(fx + 24, y + 172, d, "General Sans", 12, PEBBLE)
     out.append("</g>")
 out.append("</g>")
 y += 248
 
 styles = [
-    ("H1 / Display", "NeoForma Sans Italic · 164 / 110%", "Intrigued", "NeoForma Sans", 164, 400, "italic", None, False, 184),
-    ("H2", "NeoForma Sans · 64 / 140% · <i> NeoForma Serif Italic", None, None, 64, 400, "normal", None, False, 92),
-    ("Title · H1/Serif LG", "NeoForma Serif · 52 / 140%", "Selected case studies", "NeoForma Serif", 52, 400, "normal", None, False, 80),
-    ("Lead · H4/Sans LG", "NeoForma Sans · 20 / 180%", "Turning complex products into calm, usable systems.", "NeoForma Sans", 20, 400, "normal", None, False, 36),
-    ("Subhead", "NeoForma Sans · 20 / 160% · +4%", "Product design, design systems and front-end", "NeoForma Sans", 20, 400, "normal", "0.8", False, 36),
-    ("H4", "NeoForma Sans · 20 / 100% · +0.8", "Fiskars — Design system", "NeoForma Sans", 20, 400, "normal", "0.8", False, 36),
-    ("Paragraph", "ZT Nature · 18", "My solution is simple: understand people first, then design for them.", "ZT Nature Variable", 18, 400, "normal", None, False, 36),
-    ("Body · Paragraph", "ZT Nature · 16 / 180%", "My solution is simple: understand people first, then design for them.", "ZT Nature Variable", 16, 400, "normal", None, False, 32),
-    ("Body SM · Paragraph small", "ZT Nature · 14 / 180%", "My solution is simple: understand people first, then design for them.", "ZT Nature Variable", 14, 400, "normal", None, False, 30),
-    ("H3 · Label", "Roboto Flex Black · 14 · caps · +1", "Recent work", "Roboto Flex", 14, 900, "normal", "1", True, 30),
-    ("Overline / SM", "Roboto Flex Black Italic · 12 / 180% · caps · +8%", "Case study", "Roboto Flex", 12, 900, "italic", "0.96", True, 30),
+    ("H1 Jumbo", "IvyPresto Display · 160 / 110% · .h1-jumbo", "Product Designer", "IvyPresto Display", 160, 400, "normal", None, False, 184),
+    ("H1", "IvyPresto Display · 64 / 120% · <em> Bold Italic", None, None, 64, 400, "normal", None, False, 92),
+    ("H2", "IvyPresto Display · 48 / 120%", "Browse work by skill.", "IvyPresto Display", 48, 400, "normal", None, False, 76),
+    ("H4 · Lead", "General Sans Medium · 24 / 160%", "8 global brands. One design system.", "General Sans", 24, 500, "normal", None, False, 40),
+    ("H5", "General Sans Semibold · 20 / 160%", "Fiskars — Design system", "General Sans", 20, 600, "normal", None, False, 36),
+    ("Paragraph / MD", "General Sans · 16 / 160%", "My solution is simple: understand people first, then design for them.", "General Sans", 16, 400, "normal", None, False, 32),
+    ("Paragraph / SM", "General Sans · 14 / 160%", "My solution is simple: understand people first, then design for them.", "General Sans", 14, 400, "normal", None, False, 30),
+    ("Paragraph / XS", "General Sans · 12 / 160%", "My solution is simple: understand people first, then design for them.", "General Sans", 12, 400, "normal", None, False, 28),
+    ("Nav", "General Sans Semibold · 12 / 100%", "Let’s connect", "General Sans", 12, 600, "normal", None, False, 28),
+    ("Tag", "General Sans Medium · 14 / 100%", "Design Systems", "General Sans", 14, 500, "normal", None, False, 28),
+    ("Overline / SM", "General Sans Semibold · 12 / 180% · caps · +8%", "Case study", "General Sans", 12, 600, "normal", "0.96", True, 30),
 ]
 out.append('<g id="type-scale">')
 for name, spec, sample, fam, size, wt, st, ls, caps, h in styles:
     gid = name.split(" ·")[0].lower().replace(" / ", "-").replace(" ", "-")
     out.append(f'<g id="type-{gid}">')
     base = y + h
-    text(X0, y + 14, name, "Roboto Flex", 12, IVORY, 900, "italic", "0.96", True)
-    text(X0, y + 34, spec, "ZT Nature Variable", 12, PEBBLE)
+    text(X0, y + 14, name, "General Sans", 12, IVORY, 600, "normal", "0.96", True)
+    text(X0, y + 34, spec, "General Sans", 12, PEBBLE)
     sx = 456
     if sample is None:
-        out.append(f'<text y="{base - 10}" fill="{IVORY}" font-size="64" font-weight="400"><tspan x="{sx}" font-family="NeoForma Sans">Let’s </tspan><tspan font-family="NeoForma Serif" font-style="italic">talk</tspan><tspan font-family="NeoForma Sans">.</tspan></text>')
+        out.append(f'<text y="{base - 10}" fill="{IVORY}" font-size="64" font-weight="400"><tspan x="{sx}" font-family="IvyPresto Display" font-weight="100">from </tspan><tspan font-family="IvyPresto Display" font-style="italic" font-weight="700">intrigued</tspan><tspan font-family="IvyPresto Display" font-weight="100"> to </tspan><tspan font-family="IvyPresto Display" font-style="italic" font-weight="700">invested?</tspan></text>')
     else:
         text(sx, base - (28 if size > 100 else 6 if size < 60 else 10), sample, fam, size, IVORY, wt, st, ls, caps)
     out.append(f'<rect x="{X0}" y="{base + 20}" width="{W - 2 * X0}" height="1" fill="{GRAPHITE}"/>')
@@ -166,7 +165,7 @@ def pills(label, picked):
         out.append(f'<g id="pill-{n.lower().replace(" ", "-")}">')
         out.append(f'<rect x="{px + .25:.2f}" y="{y + .25}" width="{w - .5:.1f}" height="31.5" rx="15.75" fill="{CARBON}" stroke="{PEBBLE if picked else GRAPHITE}" stroke-width=".5"/>')
         out.append(f'<circle cx="{px + 16:.1f}" cy="{y + 16}" r="8" fill="{pill_c[n]}"/>')
-        text(round(px + 30, 1), y + 21, n, "NeoForma Sans", 14, LINEN if picked else PEBBLE)
+        text(round(px + 30, 1), y + 21, n, "General Sans", 14, LINEN if picked else PEBBLE, 500)
         out.append("</g>")
         px += w + 8
     out.append("</g>")
@@ -185,31 +184,31 @@ for i, (lab, fill, op) in enumerate([("Default", LINEN, 1), ("Hover", LINEN_LIGH
     if i:
         bx = X0 + 456 + (i - 1) * 176
     out.append(f'<g id="button-{lab.lower()}" opacity="{op}"><rect x="{bx}" y="{y}" width="147" height="40" rx="4" fill="{fill}"/>')
-    text(bx + 24, y + 24.2, "Send message", "Roboto Flex", 12, INK, 900, "italic", "0.24", True)
+    text(bx + 24, y + 24.2, "Send message", "General Sans", 12, INK, 600)
     out.append("</g>")
-    text(bx, y + 64, lab, "ZT Nature Variable", 12, PEBBLE)
+    text(bx, y + 64, lab, "General Sans", 12, PEBBLE)
 out.append("</g>")
 y += 104
 
-overline(X0, y, "Text field  (1px Flint, 12 radius, 12 / 16 padding, ZT Nature 18 · focus: 3px teal ring, 2 offset)")
+overline(X0, y, "Text field  (1px Flint, 8 radius, 12 / 16 padding, General Sans 18 · focus: 3px teal ring, 2 offset)")
 y += 20
 out.append('<g id="text-field">')
-text(X0, y + 14, "Name", "Roboto Flex", 12, IVORY, 900, "italic", None, True)
-out.append(f'<rect x="{X0 + .5}" y="{y + 26.5}" width="369" height="52" rx="11.5" stroke="{FLINT}"/>')
-text(X0 + 17, y + 59, "Jason Lucas", "ZT Nature Variable", 18, IVORY)
-text(X0 + 410, y + 14, "Email · hover", "Roboto Flex", 12, IVORY, 900, "italic", None, True)
-out.append(f'<rect x="{X0 + 410.5}" y="{y + 26.5}" width="369" height="52" rx="11.5" stroke="{IVORY}"/>')
-text(X0 + 820, y + 14, "Message · focus", "Roboto Flex", 12, IVORY, 900, "italic", None, True)
-out.append(f'<rect x="{X0 + 820.5}" y="{y + 26.5}" width="369" height="52" rx="11.5" stroke="{FLINT}"/>')
-out.append(f'<rect x="{X0 + 818 - 1.5}" y="{y + 26 - 3.5}" width="{370 + 7}" height="{53 + 7}" rx="15.5" stroke="#0BADBF" stroke-width="3"/>')
+text(X0, y + 14, "Name", "General Sans", 12, IVORY, 600)
+out.append(f'<rect x="{X0 + .5}" y="{y + 26.5}" width="369" height="52" rx="7.5" stroke="{FLINT}"/>')
+text(X0 + 17, y + 59, "Jason Lucas", "General Sans", 18, IVORY)
+text(X0 + 410, y + 14, "Email · hover", "General Sans", 12, IVORY, 600)
+out.append(f'<rect x="{X0 + 410.5}" y="{y + 26.5}" width="369" height="52" rx="7.5" stroke="{IVORY}"/>')
+text(X0 + 820, y + 14, "Message · focus", "General Sans", 12, IVORY, 600)
+out.append(f'<rect x="{X0 + 820.5}" y="{y + 26.5}" width="369" height="52" rx="7.5" stroke="{FLINT}"/>')
+out.append(f'<rect x="{X0 + 818 - 1.5}" y="{y + 26 - 3.5}" width="{370 + 7}" height="{53 + 7}" rx="11.5" stroke="#0BADBF" stroke-width="3"/>')
 out.append("</g>")
 y += 112
 
 overline(X0, y, "Link")
 y += 28
 out.append('<g id="link">')
-text(X0, y, "You can ", "ZT Nature Variable", 14, GREY)
-text(X0 + 53.4, y, "download my CV", "ZT Nature Variable", 14, LINEN)
+text(X0, y, "You can ", "General Sans", 14, GREY)
+text(X0 + 53.4, y, "download my CV", "General Sans", 14, LINEN)
 out.append(f'<rect x="{X0 + 53.4}" y="{y + 1.8}" width="107.9" height="1" fill="{LINEN}"/>')
 out.append("</g>")
 y += 24

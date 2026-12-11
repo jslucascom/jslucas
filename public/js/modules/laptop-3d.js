@@ -1,8 +1,10 @@
 /**
  * 3D laptop: scene, spin transform and render loop. No scroll logic of its own, the hero timeline in
  * scroll-controls.js feeds it a 0–1 progress via setLaptopSpinProgress(). Also poses #intro #screen
- * from the same eased values, so the DOM screen content stays locked to the model's screen. A second 0–1 from
- * setLaptopZoomProgress() pushes in after the spin: #laptop scales up and #screen grows to full size.
+ * from the same eased values, so the DOM screen content stays locked to the model's screen. On desktop the spin
+ * itself ends with the model's screen filling the window (measureOpen), so there's no zoom after it. Phones
+ * (banded) still zoom after the spin: a second 0–1 from setLaptopZoomProgress(), #laptop scales up and #screen
+ * grows to full size.
  *
  * The live model on every device, phones included.
  */
@@ -12,9 +14,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createRenderLoop } from '/jslucas/js/modules/render-loop.js';
 
-// [closed, open] values, eased together by spin progress (scale and y use easeInExpo instead).
+// [closed, open] values, eased together by spin progress (scale and y use easeInExpo instead, so most of the
+// growth, the zoom in, comes at the end). On desktop the open scale, x and y are re-solved per viewport so the
+// screen fills the window (measureOpen); the values here are the starting guess. The rest are yours to tune.
 const SPIN = {
-	scale: [.95, 5], // multiplier of base model size
+	scale: [.92, 5], // multiplier of base model size. .92: Figma 1862:8998's laptop, 420 of 1512 wide
 	x: [-.8, 0],
 	y: [-.3, -5],
 	rotationY: [Math.PI * -1.24, 0],
@@ -36,12 +40,14 @@ const LID_CLEAR = 6; // px the banded zoom carries the screen's top edge past th
 // width, then stays at full size while the title rises from the screen's middle to where it rests.
 const PHONE_POSE = { endWidth: .71, endTop: .372, fullTop: .307 };
 const OPEN_SCALE = 5; // SPIN.scale's open value; banded viewports scale it to PHONE_POSE.endWidth (measureOpen)
+const OPEN_X = SPIN.x[1], OPEN_Y = SPIN.y[1];
 
-// Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_RAISE up, as a fraction of
-// viewport height; REST_SHIFT right, as a fraction of viewport width (so -0.03 is 3vw left). Desktop only: phones
-// centre it in restSlot(). Shadow sits separately (.laptop-shadow).
-const REST_RAISE = 0.12; // 0.1 + 2vh (Jason, 2026-12-09)
-const REST_SHIFT = -0.03;
+// Closed laptop's resting offset from the viewport's middle (centreRestPose): REST_DROP down, in design px (1512
+// wide, so it scales with the width as vw() does); REST_SHIFT right, as a fraction of viewport width (so -0.03 is
+// 3vw left). Desktop only: phones place it on restSlot(). Shadow sits separately (.laptop-shadow).
+const REST_DROP = 64; // Figma 1862:8998: the laptop centred at 50% + 64 (2026-12-10; was centred, and 0.12vh up before)
+const REST_SHIFT = 0;
+const restRaiseNdc = () => -2 * (REST_DROP * window.innerWidth / 1512) / window.innerHeight; // NDC spans 2 down the view
 
 // Below this aspect the camera widens, so the laptop scales with viewport width instead of height.
 const FIT = { fov: 45, aspect: 16 / 10 };
@@ -132,6 +138,11 @@ export function onLaptopClick(fn) {
 // scroll-controls.js plays the push through on a timer rather than scrubbing it.
 export function laptopPushFrom() {
 	return domScreen && isBanded(screenBand()) ? ZOOM.pushFrom : null;
+}
+
+// Desktop: the spin ends with the screen filling the window, so there's no zoom phase (scroll-controls.js).
+export function laptopSpinFills() {
+	return !!domScreen && !isBanded(screenBand());
 }
 
 // Zoom after the spin, 0–1. Same input bookkeeping as the spin so the DOM screen keeps re-posing while idle-open.
@@ -428,23 +439,23 @@ function prepareModel(gltf) {
 	centreRestPose();
 }
 
-// Phones and tablets (_mobile.scss $mobile-max): the closed laptop is sized and placed into the space between the
-// hero's logo row and its heading instead (Figma 1983:10877), so it never overlaps the text whatever the phone.
+// Phones and tablets (_mobile.scss $mobile-max): the closed laptop is sized and placed onto the hero's
+// .hero__laptop-slot instead (Figma 1983:10877: 210 × 160 over the scroll cue), so it never overlaps the text
+// whatever the phone. The slot gives up height first on short phones (_mobile.scss), and the laptop with it.
 const REST_SCALE = SPIN.scale[0];
 const MOBILE_MAX = 1023.98;
-const SLOT = { width: 210 / 377, fill: 0.8 }; // silhouette width as a share of the viewport; most of the slot's height
 
-// The free band between .hero__top and .hero__heading in NDC, or null on desktop (or if either is missing).
+// .hero__laptop-slot in NDC (top, bottom, and its width as NDC spans), or null on desktop (where it isn't shown)
 function restSlot() {
 	if (window.innerWidth > MOBILE_MAX) return null;
 	const stage = document.querySelector('#hero .hero'); // the canvas fills it from its top; never transformed
-	const top = stage?.querySelector('.hero__top'), heading = stage?.querySelector('.hero__heading');
-	if (!top || !heading) return null;
+	const slot = stage?.querySelector('.hero__laptop-slot');
+	const r = slot?.getBoundingClientRect();
+	if (!r || !r.height) return null;
 	// Not the canvas's own rect: that includes the --laptop-zoom transform once scrolled into the zoom
 	const stageTop = stage.getBoundingClientRect().top, height = canvasEl.clientHeight;
 	const toNdcY = (y) => 1 - (y - stageTop) / height * 2;
-	const y0 = toNdcY(top.getBoundingClientRect().bottom), y1 = toNdcY(heading.getBoundingClientRect().top);
-	return y0 > y1 ? { top: y0, bottom: y1 } : null;
+	return { top: toNdcY(r.top), bottom: toNdcY(r.bottom), width: r.width / canvasEl.clientWidth * 2 };
 }
 
 // Phones: how far the resting laptop's image is moved up into restSlot(), in NDC y. A lens shift (off-axis
@@ -459,7 +470,7 @@ function setLens(y) {
 	camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 }
 
-// Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette sits REST_SHIFT/REST_RAISE from the viewport's
+// Rewrites SPIN.x[0]/y[0] so the closed laptop's on-screen silhouette sits REST_SHIFT/REST_DROP from the viewport's
 // middle. On mobile SPIN.scale[0] too, so it fills restSlot(), and restLensY lifts that image into the slot.
 // Re-solved on every real resize.
 function centreRestPose() {
@@ -471,16 +482,14 @@ function centreRestPose() {
 		let s = restSilhouette();
 		if (!s) return;
 		if (slot) { // NDC spans 2 across the viewport
-			const fit = Math.min(SLOT.width * 2 / (s.maxX - s.minX), (slot.top - slot.bottom) * SLOT.fill / (s.maxY - s.minY));
+			const fit = Math.min(slot.width / (s.maxX - s.minX), (slot.top - slot.bottom) / (s.maxY - s.minY));
 			SPIN.scale[0] *= fit;
 			s = restSilhouette();
 		}
 		// Shift by the world-space gap between the silhouette's centre and its target, at the laptop's depth.
 		// NDC spans 2 across the viewport, so an offset of r viewports is 2r in NDC.
-		// REST_RAISE as desktop's viewing angle, not as a share of this view: the same share of a phone's much
-		// taller fov sits above the eye line
-		const raise = REST_RAISE * 2 * Math.tan(THREE.MathUtils.degToRad(FIT.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-		target.set((slot ? 0 : REST_SHIFT) * 2, raise, s.depth).unproject(camera);
+		// Phones: centred here, then lens-shifted onto the slot (below)
+		target.set((slot ? 0 : REST_SHIFT) * 2, slot ? 0 : restRaiseNdc(), s.depth).unproject(camera);
 		p.set((s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, s.depth).unproject(camera);
 		SPIN.x[0] += target.x - p.x;
 		SPIN.y[0] += target.y - p.y;
@@ -549,12 +558,34 @@ function updateLaptopTransform() {
 	poseDomScreen();
 }
 
-// The open screen's corners in NDC, with SPIN.scale's open value set for this viewport: banded, so the screen is
-// PHONE_POSE.endWidth of the viewport wide (NDC spans 2 across it). A few passes, for the perspective.
+// The open screen's corners in NDC, with SPIN's open values set for this viewport. Banded, the screen is
+// PHONE_POSE.endWidth of the viewport wide (NDC spans 2 across it). Otherwise it fills the window: its bounds
+// cover the viewport, centred, so #screen takes over at full size, untransformed. A few passes, for the perspective.
 function measureOpen() {
 	SPIN.scale[1] = OPEN_SCALE;
+	SPIN.x[1] = OPEN_X;
+	SPIN.y[1] = OPEN_Y;
 	applyPose(1);
 	let ndc = projectScreenNDC();
+	if (domScreen && !isBanded(screenBand())) {
+		const p = new THREE.Vector3(), target = new THREE.Vector3();
+		for (let i = 0; i < 8; i++) {
+			const xs = ndc.map(([x]) => x), ys = ndc.map(([, y]) => y);
+			const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+			// NDC spans 2 each way. The tighter of the two is the one that must reach the edges
+			SPIN.scale[1] *= 2 / Math.min(x1 - x0, y1 - y0);
+			// Centre it, at the screen's own depth
+			corner.set(0, 0, 0);
+			screenCorners.forEach((c) => corner.add(c));
+			lidNode.localToWorld(corner.multiplyScalar(1 / 4)).project(camera);
+			target.set(0, 0, corner.z).unproject(camera);
+			p.set((x0 + x1) / 2, (y0 + y1) / 2, corner.z).unproject(camera);
+			SPIN.x[1] += target.x - p.x;
+			SPIN.y[1] += target.y - p.y;
+			applyPose(1);
+			ndc = projectScreenNDC();
+		}
+	}
 	if (domScreen && isBanded(screenBand())) {
 		for (let i = 0; i < 3; i++) {
 			const xs = ndc.map(([x]) => x);
@@ -712,7 +743,7 @@ function screenBand() {
 }
 const isBanded = (band) => band.top > 0.5;
 let heroCopyEls = null;
-const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__top, #hero .hero__heading, #hero .hero__scroll')]);
+const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__top, #hero .hero__heading, #hero .hero__scroll, #hero .hero__id')]);
 
 // Banded: how far down to hold the intro (--screen-band-top) for the title's two lines to sit centred in a band
 // whose top is bandTop, in #screen px. From layout, so the title's own transforms (the ticker) don't count.
@@ -956,16 +987,15 @@ export function initLaptop3D() {
 		if (`${width}x${height}` === lastSize) return;
 		lastSize = `${width}x${height}`;
 		camera.aspect = width / height;
-		const prevFov = camera.fov;
 		camera.fov = fitFov(camera.aspect);
 		camera.updateProjectionMatrix();
 		renderer.setSize(width, height);
 		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 2× on phones too: 1× stepped its edges
 		if (domScreen) setScreenCorners(bandAspect());
 		if (!laptop) return;
-		// REST_RAISE/SHIFT are shares of the view, so the pose moves with fov; on mobile it also follows the hero's
-		// layout. Cheap enough here: address-bar resizes no longer reach this far.
-		if (camera.fov !== prevFov || restSlot()) centreRestPose();
+		// REST_DROP/SHIFT are shares of the view, so the pose moves with any resize; on mobile it also follows the
+		// hero's layout. Cheap enough here: address-bar resizes no longer reach this far.
+		centreRestPose();
 		zoomEnd = zoomFrom = openNdc = endFit = titleLines = null; // re-measured for the new viewport
 		updateScreenTexture(); // the band's size and shape follow the viewport
 		updateLaptopTransform(); // re-fits #screen to the new sizes

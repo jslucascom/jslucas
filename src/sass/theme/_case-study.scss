@@ -141,8 +141,8 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 }
 
 // HERO
-// The glow band behind the top of the page. From xl it's out of flow, so the overview fills the first screen
-// (Figma 2021:12420). Its own height is the glow's, unchanged
+// An empty band at the top of the page, no gradient (dropped Dec 2026). On small screens it holds the room the
+// phones overlap into; from xl it's out of flow, so the overview fills the first screen (Figma 2021:12420)
 $cs-hero-height: max(100svh, 800px);
 
 .cs-hero {
@@ -154,22 +154,6 @@ $cs-hero-height: max(100svh, 800px);
 		top: 0;
 		left: 0;
 		right: 0;
-	}
-
-	&::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.8);
-	}
-
-	&__img {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		max-width: none;
 	}
 }
 
@@ -243,9 +227,14 @@ $cs-hero-height: max(100svh, 800px);
 		color: $linen;
 	}
 
-	.lead,
-	.body {
+	.lead {
 		color: $linen;
+	}
+
+	// Figma "Paragraph/MD" in Pebble (2021:11550)
+	.body {
+		font-size: vw(16);
+		color: $pebble;
 	}
 }
 
@@ -267,10 +256,11 @@ $cs-hero-height: max(100svh, 800px);
 		color: $linen;
 	}
 
+	// Figma "Paragraph/SM"
 	&__value {
 		@include font-body;
 		font-size: vw(14);
-		line-height: 1.8;
+		line-height: 1.6;
 		text-align: right;
 		text-wrap: balance;
 	}
@@ -283,8 +273,9 @@ $cs-hero-height: max(100svh, 800px);
 	gap: 8px;
 }
 
-// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label
+// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label in "Tag" (General Sans Medium 14 / 1)
 .cs-skill {
+	font-weight: 500;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -384,10 +375,16 @@ $cs-hero-height: max(100svh, 800px);
 		border-bottom: $cs-rule;
 	}
 
+	// Figma "Textblock" (2021:12210): "H5/Desktop" title in Linen over "Paragraph/MD" in Pebble, 8 apart
 	&__copy {
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
+
+		.body {
+			font-size: vw(16);
+			color: $pebble;
+		}
 
 		p+p {
 			margin-top: 4px;
@@ -533,8 +530,8 @@ $cs-hero-height: max(100svh, 800px);
 		height: 36px;
 		border-radius: 64px;
 		font-size: vw(12);
-		font-style: italic;
-		font-weight: 1000;
+		font-style: italic; // as the "Toggle brand:" overline beside it
+		font-weight: 700;
 		letter-spacing: 0.02em;
 		line-height: 1;
 		text-transform: uppercase;
@@ -612,8 +609,35 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-.cs-decision .subhead + .body {
-	margin-top: 16px;
+// Figma "List item" (2021:12410): a Graphite-ruled box per decision, 18 round, 24 in, 40 apart, as tall as its copy.
+// "H5/Desktop" title over "Paragraph/MD", both Linen, 8 apart. Drawn on ::before so Bootstrap's gutters stay gaps
+.cs-panel > .row:has(> .cs-decision) {
+	--bs-gutter-x: 40px;
+	--bs-gutter-y: 24px;
+	align-items: flex-start;
+}
+
+.cs-decision {
+	position: relative;
+	padding: 24px calc(var(--bs-gutter-x) * .5 + 24px);
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0 calc(var(--bs-gutter-x) * .5);
+		border: 1px solid $graphite;
+		border-radius: 18px;
+		pointer-events: none;
+	}
+
+	.subhead + .body {
+		margin-top: 8px;
+	}
+
+	.body {
+		font-size: vw(16);
+		color: $linen;
+	}
 }
 
 // PAGER (case-study-pager.astro, Figma 1558:32410)
@@ -623,16 +647,18 @@ $cs-hero-height: max(100svh, 800px);
 	background-color: $linen;
 	color: $off-black;
 
-	// Figma "H3/Serif LG", "Pre" / "Ne" in sans and "ject" in italic. 32 above the card
+	// Figma "H3/Desktop" (IvyPresto Thin 32 / 1.2), "Pre" / "Ne" in sans and "ject" in italic. 32 above the card
 	&__dir {
 		@include font-display-serif;
 		margin-bottom: 32px;
 		font-size: vw(32);
-		line-height: 1.6;
+		font-weight: 100;
+		line-height: 1.2;
 		text-align: center;
 
 		.sans {
 			@include font-display-sans;
+			font-weight: 400;
 		}
 
 		.italic {
@@ -659,10 +685,11 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
-	// Figma "H4/Sans LG"
+	// Figma "H4/Desktop": General Sans Regular 24 / 1.6
 	&__name {
 		@include font-display-sans;
 		font-size: vw(24);
+		font-weight: 400;
 		line-height: 1.6;
 		color: $off-black;
 	}
@@ -676,51 +703,6 @@ $cs-hero-height: max(100svh, 800px);
 			transform: scale(1.04);
 		}
 	}
-}
-
-// LEARN & WIN
-// Dark hero glow, no photo. Timeline sits in the context panel.
-.cs-hero--glow {
-	--glow: 190, 60, 20;
-	--glow-base: #150510;
-
-	isolation: isolate; // keeps the glow layer's z-index: -1 inside the band
-	background-color: $off-black; // the page colour, which the glow reveals itself over
-
-	// Sunrise from the top edge, fading into the page colour at the bottom. On its own layer so it can fade in
-	// from the top as the page loads: a mask, solid above and clear below, slides down over it (glow-in).
-	&::after {
-		z-index: -1;
-		background:
-			linear-gradient(to bottom, rgba($off-black, 0) 45%, $off-black 100%),
-			radial-gradient(70% 130% at 50% -22.5%, rgba(var(--glow), 0.5), transparent 70%),
-			var(--glow-base);
-		-webkit-mask: linear-gradient(to bottom, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat;
-		mask: linear-gradient(to bottom, #000 40%, transparent 60%) 0 0 / 100% 250% no-repeat;
-
-		@media (prefers-reduced-motion: no-preference) {
-			animation: glow-in 1.6s cubic-bezier(.16, 1, .3, 1) .1s both; // first of the entrance (Entrance, below)
-		}
-	}
-}
-
-// Mask from its clear end (nothing shows) to its solid end (all shows), so the glow pours in from the top edge
-@keyframes glow-in {
-	from {
-		-webkit-mask-position: 0 100%;
-		mask-position: 0 100%;
-	}
-
-	to {
-		-webkit-mask-position: 0 0;
-		mask-position: 0 0;
-	}
-}
-
-// Fiskars: same glow as Learn & Win, orange over a deep brown.
-.cs-hero--glow-orange {
-	--glow: 215, 110, 20;
-	--glow-base: #1c120b;
 }
 
 .cs-panel__intro {
@@ -749,8 +731,8 @@ $cs-hero-height: max(100svh, 800px);
 $cs-drop-time: 2.2s;
 $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft settle
 // The homepage clears #portfolio to black before coming here (page-exit.js), so there's no page wipe
-// (Page transitions, _global.scss): the case study builds itself in over the same black. The glow pours
-// down first (glow-in, above), the phones rise into it, then the overview copy follows. Same on a direct visit.
+// (Page transitions, _global.scss): the case study builds itself in over the same black. The phones rise in,
+// then the overview copy follows. Same on a direct visit.
 @media (prefers-reduced-motion: no-preference) {
 	.case-study {
 		.cs-overview .title,
@@ -845,9 +827,3 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
-// HERO GRADIENT
-// Each page's own glow, exported from Figma at 1512×520, the band's own ratio (34.4vw). Set per page as
-// --hero-gradient. Takes the place of the CSS sunrise but keeps its glow-in reveal.
-.cs-hero--gradient::after {
-	background: var(--hero-gradient) center top / 100% 100% no-repeat, $off-black;
-}

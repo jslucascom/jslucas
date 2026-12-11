@@ -8,15 +8,12 @@
 	align-items: center;
 }
 
-// Text links in the header row (Figma "Nav" style): "View my work", "Back to homepage"
+// Text links in the header row (Figma "Nav": General Sans Semibold 12 / 1): "Back"
 .header-link {
-	@include font-sans;
-	font-size: max(11px, #{vw(12)});
-	font-weight: 1000;
-	font-style: italic;
+	@include font-display-sans;
+	font-size: max(12px, #{vw(12)});
+	font-weight: 600;
 	line-height: 1;
-	letter-spacing: .02em;
-	text-transform: uppercase;
 	white-space: nowrap;
 	color: $linen; // Figma "Jsl Linen"
 	text-decoration: none;
@@ -37,7 +34,7 @@
 
 	&__arrow {
 		flex: none;
-		color: $accent-front-end;
+		color: $linen; // Figma: linen, no longer green (Dec 2026)
 	}
 }
 

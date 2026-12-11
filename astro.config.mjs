@@ -10,8 +10,14 @@ export default defineConfig({
   site: 'https://jslucascom.github.io',
   base: '/jslucas/',
   output: 'static',
-  // Dev-only comment mode (click anything to pin a note); notes go to comments/comments.json
+  // Dev-only comment mode (click anything to pin a note); notes go to comments/comments.json. It's a dev toolbar
+  // app, so it's off while the toolbar is (below)
   integrations: [await comments()],
+  // Off (Jason, 2026-12-10): its audit re-downloads every image on load to check file sizes (~4.6MB), which held up
+  // the laptop model, and so the preloader, when testing on a phone over Wi-Fi. Set to true for comment mode again
+  devToolbar: {
+    enabled: false,
+  },
   // Prefetch internal pages on link hover so navigation feels instant
   prefetch: {
     prefetchAll: true,

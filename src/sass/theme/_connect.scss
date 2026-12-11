@@ -5,25 +5,23 @@
 	display: flex; // not a line box: the inline pill sat on the text baseline, padding the wrapper below it and pushing it off-centre against its neighbours
 	flex: 0 0 auto;
 
+	// Figma header "cta" (2021:11967): 32 tall, 12 in, 4 round, a hairline rule; "Nav" type (General Sans Semibold 12)
 	&__pill {
-		@include font-sans;
+		@include font-display-sans;
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 		height: 32px;
-		padding: 0 10px 0 16px;
+		padding: 0 12px;
 		border: 1px solid $dark-grey;
-		border-radius: 48px;
+		border-radius: 4px;
 		background: none;
 		cursor: pointer;
 		white-space: nowrap;
-		font-size: max(11px, #{vw(12)});
-		font-weight: 1000;
-		font-style: italic;
+		font-size: max(12px, #{vw(12)});
+		font-weight: 600;
 		line-height: 1;
-		letter-spacing: .02em;
-		text-transform: uppercase;
 		color: $linen; // Figma "Jsl Linen"
 		text-decoration: none;
 		transition: opacity .2s;
@@ -37,7 +35,7 @@
 
 	&__icon {
 		flex: 0 0 auto;
-		color: $accent-front-end;
+		color: $linen; // Figma: linen, no longer green (Dec 2026)
 	}
 
 	// Toggle icon: bubble when closed, X when open, crossfading with a quarter turn
@@ -48,7 +46,7 @@
 
 		.connect__icon--close {
 			position: absolute;
-			right: 10px;
+			right: 12px;
 			opacity: 0;
 			transform: rotate(-90deg) scale(.6);
 		}

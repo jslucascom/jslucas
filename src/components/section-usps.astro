@@ -1,0 +1,21 @@
+---
+// Figma "usps" (2137:18242): four skill cards in a dark band between the intro and the work. They used to sit
+// under the intro's tagline (section-screen.astro)
+const skills = [
+	{ title: "User Experience", text: "I make user-informed decisions that solve real problems and deliver better outcomes." },
+	{ title: "User Interface", text: "I craft polished, accessible interfaces that balance usability with visual quality." },
+	{ title: "Design Systems", text: "I build robust, scalable design systems that help teams move faster and stay consistent." },
+	{ title: "Front-end Development", text: "I write production-ready front-end code that turns designs into polished, functional products." },
+];
+---
+
+<section class="section section-usps dark" id="usps" aria-label="What I do">
+	<ul class="usps__list">
+		{skills.map((skill) => (
+			<li class="usp">
+				<h2 class="usp__title">{skill.title}</h2>
+				<p class="usp__text">{skill.text}</p>
+			</li>
+		))}
+	</ul>
+</section>

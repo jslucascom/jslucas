@@ -1,14 +1,19 @@
 ---
 import "../sass/style.scss";
+import SocialMeta from "../components/social-meta.astro";
 
 export interface Props {
 	title?: string;
 	description?: string;
 }
 
+// Adobe Fonts (Typekit) project ID serving IvyPresto Display, the serif headings' face (_mixins.scss). Empty: no
+// kit is linked and those headings fall back to NeoForma Serif
+const ADOBE_FONTS_KIT = "vkl0imw";
+
 const {
-	title = "Jason Lucas — Product Designer",
-	description = "Product Designer based in London, UK. Bridging the gap between design and development.",
+	title = "Jason Lucas | Senior Product Designer & Developer, London",
+	description = "London-based Senior Product Designer specialising in UX/UI, scalable design systems and front-end development. Bridging the gap between design and code.",
 } = Astro.props;
 ---
 
@@ -50,6 +55,7 @@ const {
 		/>
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<SocialMeta title={title} description={description} />
 
 		<!-- Three.js import map — required by main bundle and laptop animation module -->
 		<script type="importmap" is:inline>
@@ -61,8 +67,12 @@ const {
 			}
 		</script>
 
-		<!-- Preloader's font, fetched early so the count doesn't paint in a fallback first -->
-		<link rel="preload" href="/jslucas/fonts/NeoFormaSerif-Regular.woff2" as="font" type="font/woff2" crossorigin />
+		<!-- IvyPresto Display (serif headings), from Adobe Fonts -->
+		{ADOBE_FONTS_KIT && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
+		{ADOBE_FONTS_KIT && <link rel="stylesheet" href={`https://use.typekit.net/${ADOBE_FONTS_KIT}.css`} />}
+
+		<!-- Body face, fetched early so the page doesn't paint in a fallback first -->
+		<link rel="preload" href="/jslucas/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
 		<!-- Preloader critical styles, inline so they apply on first paint before the stylesheet arrives -->
 		<style is:inline>
@@ -121,7 +131,7 @@ const {
 				.preloader__ring::after { animation-duration: 4s; }
 			}
 			.preloader__count {
-				font-family: "NeoForma Serif", serif;
+				font-family: "ivypresto-display", "NeoForma Serif", serif;
 				font-size: clamp(3rem, 12vw, 10rem);
 				line-height: 1;
 				font-variant-numeric: tabular-nums;

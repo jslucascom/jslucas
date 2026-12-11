@@ -1,123 +1,144 @@
 /* CURSOR */
-/* Custom cursor, after https://codepen.io/LeonLinBuild/pen/raMQYrL. Elements are created by
-   custom-cursor.js, which also adds html.has-custom-cursor (mouse users only). */
+/* The "View" bubble, after https://codepen.io/LeonLinBuild/pen/raMQYrL. Created by custom-cursor.js (mouse
+   users only). The native cursor stays everywhere except under the bubble. */
 
-// Native cursor off everywhere the custom one runs. Text fields keep their caret.
-html.has-custom-cursor {
+:root.cursor-bubble { // :root outranks html.laptop-hover's pointer (_3d-laptop.scss)
 	&,
 	* {
 		cursor: none !important;
 	}
-
-	// Only real text fields (as FIELDS in custom-cursor.js). The filter pills' radios cover each pill, so a bare
-	// `input` here gave them a text caret instead of the custom cursor
-	input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]):not([type="button"]),
-	textarea,
-	select,
-	[contenteditable] {
-		cursor: text !important;
-	}
 }
 
-.cursor-dot,
+$bubble-grow: cubic-bezier(.16, 1, .3, 1); // fast out of 0, settles into its size
+$bubble-shrink: cubic-bezier(.7, 0, .84, 0); // the same curve run backwards: lingers, then collapses to 0
+
+// At rest it's 0px with the lens already on, so it grows from (and shrinks to) a point under the pointer,
+// distorting all the way. Transitions on the rest state time the shrink; those on .is-active time the grow.
 .cursor-ring {
 	position: fixed;
 	top: 0;
 	left: 0;
+	width: 0;
+	height: 0;
+	margin: 0; // centres on the pointer; GSAP owns transform
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
 	border-radius: 50%;
+	border: 1px solid transparent;
+	box-shadow: 0 0 0 .5px rgba($off-black, 0);
 	pointer-events: none;
 	opacity: 0;
-	transition: opacity .3s;
+	z-index: 99999;
 	will-change: transform;
+	-webkit-backdrop-filter: url(#cursor-filter-90);
+	backdrop-filter: url(#cursor-filter-90);
+	transition:
+		opacity .3s,
+		width .4s $bubble-shrink,
+		height .4s $bubble-shrink,
+		margin .4s $bubble-shrink,
+		border-color .2s .2s,
+		box-shadow .2s .2s;
 
 	.cursor-visible & {
 		opacity: 1;
 	}
-}
 
-// difference blend keeps the dot and resting ring visible over both ivory and dark sections
-.cursor-dot {
-	width: 6px;
-	height: 6px;
-	margin: -3px 0 0 -3px;
-	background: $linen;
-	mix-blend-mode: difference;
-	z-index: 100000;
-}
-
-.cursor-ring {
-	width: 45px;
-	height: 45px;
-	margin: -22.5px 0 0 -22.5px; // centres on the pointer; GSAP owns transform
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid rgba($linen, .5);
-	mix-blend-mode: difference;
-	z-index: 99999;
-	transition:
-		opacity .3s,
-		width .3s cubic-bezier(.16, 1, .3, 1),
-		height .3s cubic-bezier(.16, 1, .3, 1),
-		margin .3s cubic-bezier(.16, 1, .3, 1),
-		background-color .4s,
-		border-color .4s;
-
-	// Over a link or control: a little larger, solid Ivory and no blend, with the logo's glass lens
-	// (svg-filter.astro) on whatever sits behind it. A faint dark edge keeps it visible on light sections.
-	&.is-link,
-	&.is-active {
-		border-color: $linen;
-		mix-blend-mode: normal;
-		box-shadow: 0 0 0 .5px rgba($off-black, .15);
-	}
-
-	&.is-link {
-		width: 56px;
-		height: 56px;
-		margin: -28px 0 0 -28px;
-		-webkit-backdrop-filter: url(#cursor-filter-56);
-		backdrop-filter: url(#cursor-filter-56);
-	}
-
-	// The "View" bubble over a case study card
+	// The "View" bubble over a case study card: solid Ivory edge, the logo's glass lens (svg-filter.astro) on
+	// whatever sits behind it, and a faint dark edge to keep it visible on light sections
 	&.is-active {
 		width: 90px;
 		height: 90px;
 		margin: -45px 0 0 -45px;
-		-webkit-backdrop-filter: url(#cursor-filter-90);
-		backdrop-filter: url(#cursor-filter-90);
+		border-color: $linen;
+		box-shadow: 0 0 0 .5px rgba($off-black, .15);
+		transition:
+			opacity .3s,
+			width .5s $bubble-grow,
+			height .5s $bubble-grow,
+			margin .5s $bubble-grow,
+			border-color .15s,
+			box-shadow .15s;
 	}
 
-	// ...and bigger over the laptop
+	// Smaller over any other link or control, with no label (is-link, like is-large, stays on through the shrink)
+	&.is-link {
+		-webkit-backdrop-filter: url(#cursor-filter-56);
+		backdrop-filter: url(#cursor-filter-56);
+	}
+
+	&.is-active.is-link {
+		width: 56px;
+		height: 56px;
+		margin: -28px 0 0 -28px;
+	}
+
+	// ...and bigger over the laptop (is-large stays on through the shrink, so it keeps this lens)
+	&.is-large {
+		-webkit-backdrop-filter: url(#cursor-filter-120);
+		backdrop-filter: url(#cursor-filter-120);
+	}
+
 	&.is-active.is-large {
 		width: 120px;
 		height: 120px;
 		margin: -60px 0 0 -60px;
-		-webkit-backdrop-filter: url(#cursor-filter-120);
-		backdrop-filter: url(#cursor-filter-120);
 	}
 }
 
-// The dot drops its blend too while the bubble is up, so it reads as plain Ivory inside it
-.cursor-dot.is-over-label {
-	mix-blend-mode: normal;
+// The dot on the pointer inside the small link bubble: grows and shrinks with it, and doesn't lag behind
+.cursor-dot {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 0;
+	height: 0;
+	margin: 0;
+	border-radius: 50%;
+	background: $linen;
+	box-shadow: 0 0 0 .5px rgba($off-black, .15);
+	pointer-events: none;
+	opacity: 0;
+	z-index: 100000;
+	will-change: transform;
+	transition:
+		opacity .3s,
+		width .4s $bubble-shrink,
+		height .4s $bubble-shrink,
+		margin .4s $bubble-shrink;
+
+	.cursor-visible & {
+		opacity: 1;
+	}
+
+	&.is-active {
+		width: 6px;
+		height: 6px;
+		margin: -3px 0 0 -3px;
+		transition:
+			opacity .3s,
+			width .5s $bubble-grow,
+			height .5s $bubble-grow,
+			margin .5s $bubble-grow;
+	}
 }
 
 .cursor-ring__label {
-	@include font-sans; // Roboto Flex extra black italic, 12px, 2% tracking
+	@include font-sans; // General Sans Semibold caps, 12px, 2% tracking
+	flex-shrink: 0;
 	font-size: 12px;
-	font-weight: 1000;
-	font-style: italic;
+	font-weight: 600;
 	line-height: 1;
 	letter-spacing: .02em;
 	text-transform: uppercase;
 	color: $linen;
 	opacity: 0;
-	transition: opacity .2s;
+	transition: opacity .15s;
 
 	.is-active > & {
 		opacity: 1;
-		transition-delay: .1s;
+		transition: opacity .2s .15s;
 	}
 }

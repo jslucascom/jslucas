@@ -3,7 +3,7 @@
  * hero reveal (which also drives the 3D laptop's spin via setLaptopSpinProgress) and the anchor scroll.
  */
 
-import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
+import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, laptopSpinFills, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
 import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/jslucas/js/modules/split-text.js";
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initPreloader } from "/jslucas/js/modules/preloader.js";
@@ -68,6 +68,7 @@ function setHandedOff(on) {
 function setHeroActive(active) {
 	if (active === heroActive) return;
 	heroActive = active;
+	debug(`heroActive ${active}`);
 	document.body.classList.toggle("hero-active", active); // #dock/#brand-mark live outside #main, need their own hook
 	heroActiveListeners.forEach((fn) => fn(active));
 }
@@ -159,9 +160,117 @@ const INTRO_TOP_CLEAR = 24;
 // How far .intro-scroll travels: enough to centre title + tagline in the space above the dock, or, if
 // they don't fit, to bring the tagline's foot to the dock. Measured against the scroller, so its
 // current transform doesn't matter.
-// Phones: no centring. The tagline's foot comes to INTRO_PHONE_FOOT above the bottom, so #portfolio follows it up
+// Phones: no centring. The tagline's foot comes to INTRO_PHONE_FOOT above the bottom, so #usps follows it up
 // with no empty band between (the dock floats over both).
-const INTRO_PHONE_FOOT = 32;
+const INTRO_PHONE_FOOT = 36;
+// Phones, when the intro fits: the scroll is held at the intro's rest from the moment the push into the hand-off
+// starts (initHeroReveal) until the intro has finished revealing and then sat still for INTRO_HOLD, timed from the
+// hero landing (removeHero), so the flick that landed the hero can't carry straight past the title.
+// The reveal ends with whichever finishes last: the title accents (playDelay + their timeline, ~2.4s, set once
+// initIntroAccents has built it) or the tagline's lines (USP_REVEAL_DELAY + 1.2 + their stagger, ~2s).
+const INTRO_HOLD = 0.6; // s the finished title sits still before the scroll is let go
+let introAccentsEnd = 2.4;
+const introLockTime = () => Math.max(introAccentsEnd, 2) + INTRO_HOLD;
+// Reduced motion too: the title still reveals there, and holding the scroll still isn't motion. Skipping it then
+// meant an iPhone with Reduce Motion on (Jason's) flew straight past the title.
+const introLockWanted = () => isPhone() && introFits() && !navGlide;
+
+// Held, not just stopped: any scroll that still arrives is put straight back to the rest (mainActiveY, which is 0
+// once the hero is gone), and new touches and wheels are refused. That's enough through the zoom, where the hero
+// covers the page. But iOS ignores scroll resets while a flick's momentum runs, and its overflow: hidden doesn't
+// stop it either, so the page is also cut off at the rest (capScroll): momentum runs into the bottom of the page
+// and stops. A second call restarts the timer.
+let scrollLock = null;
+const holdY = () => {
+	const y = mainActiveY();
+	if (Math.abs(window.scrollY - y) < 1) return;
+	if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+	else window.scrollTo(0, y);
+};
+const refuse = (e) => e.cancelable && e.preventDefault();
+function lockScroll(seconds) {
+	const root = document.documentElement;
+	debug(`lock ${seconds.toFixed(2)}s${scrollLock ? " (restart)" : ""}`);
+	if (!scrollLock) {
+		lenis?.stop();
+		root.classList.add("is-scroll-locked");
+		window.addEventListener("scroll", holdY, { passive: true });
+		window.addEventListener("touchmove", refuse, { passive: false });
+		window.addEventListener("wheel", refuse, { passive: false });
+	}
+	scrollLock?.kill();
+	scrollLock = gsap.delayedCall(seconds, () => {
+		debug("lock released");
+		scrollLock = null;
+		const capped = capScroll(false);
+		root.classList.remove("is-scroll-locked");
+		if (capped) ScrollTrigger.refresh(); // measured while the page was cut short
+		window.removeEventListener("scroll", holdY);
+		window.removeEventListener("touchmove", refuse);
+		window.removeEventListener("wheel", refuse);
+		lenis?.start();
+	});
+}
+
+// From the push into the hand-off: the page is cut off at the intro's rest (mainActiveY), so a flick's momentum runs
+// into the bottom of the page and stops there. iOS ignores holdY's resets mid-momentum, so without this the page
+// scrolled on through the push, then jumped back. Clipped, not hidden: what's past the cut only ever shows below it, so nothing on screen changes.
+// Once the hero is gone the rest is the top, so the cut moves up with it (removeHero): the page is one screen tall
+// until the hold ends. A cut, not the position: fixed pin this used to be: on iOS Chrome with its toolbar tucked
+// away, pinning the body shifted the whole page down a little, showing a black band along the top.
+// Off when the push runs back out or the hold ends. Returns whether it was on.
+function capScroll(on) {
+	const body = document.body;
+	const root = document.documentElement;
+	const was = body.style.maxHeight !== "";
+	debug(on ? "capped" : "uncapped");
+	if (on) {
+		body.style.maxHeight = mainActiveY() + window.innerHeight + "px";
+		body.style.overflow = "clip";
+		root.style.overscrollBehaviorY = "none"; // no rubber-band bounce off the cut
+	} else {
+		body.style.removeProperty("max-height");
+		body.style.removeProperty("overflow");
+		root.style.removeProperty("overscroll-behavior-y");
+	}
+	return was;
+}
+
+// ─── ?debug ─────────────────────────────────────────────────────────────
+// Add ?debug to the URL for a readout of the intro lock on the device itself: whether it's wanted (phone, the
+// intro fits, motion allowed), when it starts and lets go, the hand-off, and the scroll. Nothing without it.
+const DEBUG = new URLSearchParams(location.search).has("debug");
+let debugEl = null;
+const debugLog = [];
+const debugT0 = performance.now();
+function debug(msg) {
+	if (!DEBUG) return;
+	debugLog.push(`${((performance.now() - debugT0) / 1000).toFixed(2)}s ${msg} @${Math.round(window.scrollY)}`);
+	if (debugLog.length > 14) debugLog.shift();
+}
+function initDebug() {
+	if (!DEBUG) return;
+	debugEl = document.createElement("pre");
+	debugEl.style.cssText = "position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;margin:0;padding:6px;"
+		+ "font:10px/1.35 ui-monospace,monospace;color:#0f0;background:rgba(0,0,0,.82);pointer-events:none;white-space:pre-wrap";
+	document.documentElement.appendChild(debugEl);
+	const root = document.documentElement;
+	const tick = () => {
+		const intro = document.querySelector("#intro");
+		debugEl.textContent = [
+			`phone ${isPhone()}  fits ${introFits()}  gap ${intro?.style.getPropertyValue("--intro-gap") || "-"}`
+				+ `  reducedMotion ${window.matchMedia("(prefers-reduced-motion: reduce)").matches}`,
+			`lockWanted ${introLockWanted()}  lockTime ${introLockTime().toFixed(2)}s`,
+			`locked ${root.classList.contains("is-scroll-locked")}  capped ${document.body.style.maxHeight || "no"}`
+				+ `  heroActive ${heroActive}  heroGone ${heroGone}`,
+			`scrollY ${Math.round(window.scrollY)}  vh ${window.innerHeight}  vw ${window.innerWidth}`,
+			"",
+			...debugLog
+		].join("\n");
+		requestAnimationFrame(tick);
+	};
+	tick();
+}
 
 function introShift(scroller, title, usp) {
 	const origin = scroller.getBoundingClientRect().top;
@@ -221,6 +330,9 @@ function initUspReveal(splitReady) {
 		}));
 	};
 	onHeroActiveChange(apply);
+	onHeroActiveChange((on) => {
+		if (on && introLockWanted()) lockScroll(introLockTime());
+	});
 	if (heroActive) apply(true); // landed already handed over
 
 	let shift = 0;
@@ -264,6 +376,7 @@ function initInstantReveal() {
 	const selector = INSTANT_REVEAL_ATTRS.map((attr) => `[${attr}]`).join(",");
 	document.querySelectorAll(selector).forEach((el) => {
 		if (usp?.contains(el)) return;
+		if (el.closest(".intro-title__badge")) return; // played by initIntroAccents with the ring
 		ScrollTrigger.create({
 			trigger: el,
 			start: "top 80%",
@@ -487,15 +600,19 @@ function initDock() {
 
 // ─── Intro title accents ────────────────────────────────────────────────
 // The title is on the laptop's screen through the spin. As the spin hands the screen over, one timeline plays: the
-// "Hire a" badge zooms and spins in, then each line ticks over (split-text ticker-line), then the underline wipes in
-// under "Who Codes!", after a short wait (playDelay). Scrolling back into the spin runs it all back in reverseTime.
-const BADGE_HIDDEN = { autoAlpha: 0, scale: 0.6, rotation: -14 };
-const BADGE_SHOWN = { autoAlpha: 1, scale: 1, rotation: -4 }; // -4: its resting tilt (_section.scss)
+// "Hire a" letters slide up out of their masks (split-text letters-slide-up), the orange ring draws itself round
+// them from its thick end, then the underline wipes in under "Who Codes!", after a short wait (playDelay).
+// Scrolling back into the spin runs it all back in reverseTime.
+// The ring's mask stroke has pathLength 1 (section-screen.astro): dash offset 1 hides it all, 0 shows it all. Tweened
+// as the SVG attribute: as CSS, GSAP rounds px to whole numbers, so 1 → 0 would snap
+const RING_HIDDEN = { attr: { "stroke-dashoffset": 1 } };
+const RING_SHOWN = { attr: { "stroke-dashoffset": 0 } };
 const UNDERLINE_HIDDEN = { clipPath: "inset(0% 100% 0% 0%)" };
 const UNDERLINE_SHOWN = { clipPath: "inset(0% 0% 0% 0%)" };
 const INTRO_ACCENTS = {
-	badge: { duration: 0.7, ease: "back.out(1.8)" },
-	tickerAt: 0.5, // the ticker starts as the badge settles out of its overshoot
+	ring: { duration: 0.9, ease: "power2.inOut" },
+	ringAt: 0.45, // s in: the ring starts as the last letters settle
+	tickerAt: 0.5,
 	lineGap: 0.15, // second line after the first
 	underline: { duration: 0.8, ease: "power2.out" }, // once the last character has landed
 	playDelay: 0.2, // s after the hand-off
@@ -504,10 +621,11 @@ const INTRO_ACCENTS = {
 
 function initIntroAccents(splitReady) {
 	const lines = [...document.querySelectorAll(".intro-title__line[split-text]")];
-	const badge = document.querySelector(".intro-title__badge");
+	const hireA = document.querySelector(".intro-title__badge [split-text]");
+	const ring = document.querySelector(".intro-title__ring-draw");
 	const underline = document.querySelector(".intro-title__underline");
 
-	if (badge) gsap.set(badge, { ...BADGE_HIDDEN, transformOrigin: "50% 50%" });
+	if (ring) gsap.set(ring, RING_HIDDEN);
 	if (underline) gsap.set(underline, UNDERLINE_HIDDEN);
 
 	// Built once the lines are split, as their tickers go into it. Kept in a variable, not resolved from a promise:
@@ -523,7 +641,9 @@ function initIntroAccents(splitReady) {
 	};
 	splitReady.then(() => {
 		tl = gsap.timeline({ paused: true });
-		if (badge) tl.to(badge, { ...BADGE_SHOWN, ...INTRO_ACCENTS.badge }, 0);
+		const letters = hireA && getSplitTween(hireA);
+		if (letters) tl.add(letters.paused(false), 0);
+		if (ring) tl.to(ring, { ...RING_SHOWN, ...INTRO_ACCENTS.ring }, INTRO_ACCENTS.ringAt);
 		// Ticker paused for now (Jason, 2026-12-09): the lines stay still and the underline follows the badge.
 		// Uncomment to bring it back.
 		// lines.forEach((el, i) => {
@@ -531,6 +651,7 @@ function initIntroAccents(splitReady) {
 		// 	if (ticker) tl.add(ticker.paused(false), INTRO_ACCENTS.tickerAt + i * INTRO_ACCENTS.lineGap);
 		// });
 		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline });
+		introAccentsEnd = INTRO_ACCENTS.playDelay + tl.duration(); // the phone hold waits for this (introLockTime)
 		apply();
 	});
 
@@ -564,8 +685,10 @@ function initValuesParallax() {
 
 // ─── Hero reveal ────────────────────────────────────────────────────────
 const INTRO_SNAP_VH = 30; // snap window either side of #intro's resting point
-const SPIN_END = 0.5; // spin owns the first half of #hero's scrub span
-const ZOOM_START = 0.55; // zoom phase: #laptop scale-up and #screen growth, from here to the end
+// Desktop: the spin is the whole scrub span and ends with the screen filling the window, zoom included
+// (laptopSpinFills). Phones: the spin owns the first half, then the zoom phase grows the screen to full size.
+const SPIN_END = 0.5; // phones
+const ZOOM_START = 0.55; // phones: #laptop scale-up and #screen growth, from here to the end
 const H1_DURATION = 0.2; // h1 split reveal, scrubbed in onUpdate
 const H1_START = 0.52; // starts right as the spin finishes
 // Phones: past laptopPushFrom() the zoom's push (screen growing down over the keyboard) isn't scrubbed. Crossing
@@ -589,6 +712,7 @@ function initHeroReveal() {
 	let shown = 0; // the zoom last shown, so a push starts from wherever the laptop actually is
 
 	const playPush = (to, pushFrom) => {
+		debug(`push ${to}  lockWanted ${introLockWanted()}`);
 		push = to;
 		pushTween?.kill();
 		pushTween = gsap.to(pushProxy, {
@@ -600,8 +724,13 @@ function initHeroReveal() {
 				if (last) update(last);
 			}
 		});
+		// Held there from now until the reveals are done (the hand-off restarts the timer)
+		if (to === "in" && introLockWanted()) {
+			lockScroll(PUSH_IN.duration + introLockTime());
+			capScroll(true);
+		} else if (to === "out") capScroll(false);
 		// Into the hand-off: the scroll goes there too (the push holds still on the way, so the jump doesn't show)
-		if (to === "in" && window.scrollY < mainActiveY()) {
+		if (to === "in" && !navGlide && window.scrollY < mainActiveY()) {
 			if (lenis) lenis.scrollTo(mainActiveY(), { immediate: true, force: true });
 			else window.scrollTo(0, mainActiveY());
 		}
@@ -609,6 +738,18 @@ function initHeroReveal() {
 
 	function update(self) {
 		last = self;
+		if (laptopSpinFills()) {
+			// One move, spin and zoom together. Landing on 1 is the hand-off: #screen takes over untransformed
+			const done = self.progress >= 1;
+			setLaptopSpinProgress(self.progress);
+			setHandedOff(done);
+			setLaptopZoomProgress(done ? 1 : 0);
+			hero.classList.toggle("is-zoomed", done);
+			main?.classList.toggle("active", done);
+			setHeroActive(done);
+			if (done && !navGlide) requestAnimationFrame(removeHero);
+			return;
+		}
 		setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
 		setHandedOff(self.progress >= SPIN_END);
 		const scrolled = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
@@ -624,7 +765,10 @@ function initHeroReveal() {
 			if (push === "out") zoom = pushProxy.zoom;
 		} else {
 			// Down (or already at the hand-off): play in. Up: play back out.
-			const want = self.progress >= 1 || self.direction > 0 ? "in" : self.direction < 0 ? "out" : push ?? "in";
+			// While the scroll is held (lockScroll), an "in" stays in: the only scrolling up then is the hold (or the
+			// cut, capScroll) putting the scroll back to the rest, which isn't the visitor heading back out
+			const held = scrollLock && push === "in";
+			const want = held || self.progress >= 1 || self.direction > 0 ? "in" : self.direction < 0 ? "out" : push ?? "in";
 			if (push === null) pushProxy.zoom = shown;
 			if (want !== push) playPush(want, pushFrom);
 			zoom = pushProxy.zoom;
@@ -639,7 +783,7 @@ function initHeroReveal() {
 		const isActive = self.progress >= 1 && zoom >= 1;
 		main?.classList.toggle("active", isActive);
 		setHeroActive(isActive);
-		if (isActive) requestAnimationFrame(removeHero); // out of the trigger's own update
+		if (isActive && !navGlide) requestAnimationFrame(removeHero); // out of the trigger's own update
 	}
 
 	// Once landed, the hero goes for good: there's no running it back. The 200vh it scrolled over goes with it
@@ -647,11 +791,18 @@ function initHeroReveal() {
 	// amount, so nothing on screen moves.
 	const removeHero = () => {
 		if (heroGone) return;
-		const past = Math.max(0, window.scrollY - mainActiveY()); // momentum can carry it a little on
+		debug("hero gone");
+		// Momentum can carry it a little on. Not while the intro is held (lockScroll): it lands on the rest, and stays
+		const past = scrollLock ? 0 : Math.max(0, window.scrollY - mainActiveY());
 		heroGone = true;
 		heroTimeline.scrollTrigger?.kill();
 		heroSnap.kill();
 		document.documentElement.classList.add("hero-gone");
+		// The landing is what the reveal is timed from: restart the hold here, in case it was started earlier.
+		// The cut moves to the new rest, the top (mainActiveY is 0 now heroGone is set): the page shrinks under the
+		// scroll, which takes it to the top even mid-momentum, where a scroll reset wouldn't
+		if (introLockWanted()) lockScroll(introLockTime());
+		if (scrollLock) capScroll(true);
 		if (lenis) lenis.scrollTo(past, { immediate: true, force: true });
 		else window.scrollTo(0, past);
 		ScrollTrigger.refresh();
@@ -662,6 +813,8 @@ function initHeroReveal() {
 			snap: { snapTo: [0], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power1.inOut" }
 		});
 	};
+
+	finishHero = removeHero;
 
 	const heroTimeline = gsap.timeline({
 		scrollTrigger: {
@@ -701,13 +854,13 @@ const clampY = (y) => Math.max(0, Math.min(y, document.documentElement.scrollHei
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 // duration (seconds) overrides the speed-based one.
-function smoothScrollTo(destY, { cap = false, duration: fixed, easing = easeInOutCubic } = {}) {
+function smoothScrollTo(destY, { cap = false, duration: fixed, easing = easeInOutCubic, onComplete } = {}) {
 	const startY = window.scrollY;
 	const travel = Math.abs(destY - startY) / SCROLL_SPEED;
 	const duration = fixed ?? (cap ? Math.min(Math.max(travel, SCROLL_DURATION_MIN), SCROLL_DURATION_MAX) : Math.max(travel, SCROLL_DURATION_MIN));
 
 	// Lenis owns the eased scroll when active. Its own scrollTo avoids fighting it
-	if (lenis) return lenis.scrollTo(destY, { duration, easing });
+	if (lenis) return lenis.scrollTo(destY, { duration, easing, onComplete });
 
 	// Chrome still smooths rapid scrollTo() calls against the root's CSS scroll-behavior (stall-then-snap).
 	// Turn it off at the source for the duration of the tween.
@@ -721,7 +874,10 @@ function smoothScrollTo(destY, { cap = false, duration: fixed, easing = easeInOu
 		duration,
 		ease: "power1.inOut",
 		onUpdate: () => window.scrollTo(0, proxy.y),
-		onComplete: () => { root.style.scrollBehavior = prevScrollBehavior; }
+		onComplete: () => {
+			root.style.scrollBehavior = prevScrollBehavior;
+			onComplete?.();
+		}
 	});
 }
 
@@ -742,6 +898,10 @@ function sectionDestY(section) {
 // Where the hero reveal completes and #main gains .active. #hero is absolute, so its top is stable.
 // Once it's gone (initHeroReveal), the top of the page.
 let heroGone = false;
+// A link's glide from the hero to a section further down (glideTo). It runs straight through the hand-off: no jump
+// to the intro's rest, no hold, and the hero isn't removed until it lands (removing it moves the scroll)
+let navGlide = false;
+let finishHero = null; // initHeroReveal's removeHero
 function mainActiveY() {
 	if (heroGone) return 0;
 	const hero = document.querySelector("#hero");
@@ -759,14 +919,13 @@ const linkDestY = (link, section) => (LANDINGS[link.dataset.scrollTo] || (() => 
 
 // ─── "Simple solution" anchor scroll ───────────────────────────────────
 function initSimpleSolutionScroll() {
-	const link = document.querySelector("#simple-solution");
-	if (!link) return;
-
-	link.addEventListener("click", (e) => {
+	// The hero's logo goes there too
+	document.querySelectorAll("#simple-solution, .hero__logo-link").forEach((el) => el.addEventListener("click", (e) => {
+		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab / window stays a real link
 		e.preventDefault();
 		// Through the hero reveal to #main.active, like clicking the laptop. href stays for no-JS and middle-click
 		scrollToMainActive();
-	});
+	}));
 }
 
 const scrollToMainActive = () => smoothScrollTo(mainActiveY(), { duration: HERO_SCROLL_DURATION, easing: easeInOutSine });
@@ -784,6 +943,31 @@ function skipTo(destY) {
 		else window.scrollTo(0, cutY);
 	}
 	smoothScrollTo(destY, { cap: true });
+}
+
+// A link's scroll to a section. From the hero it's a nav glide (navGlide): once it lands (or after its time, if a
+// wheel or touch took over and Lenis never finished it) the hero goes, as it would have on landing by hand
+function glideTo(destY, { skip = false } = {}) {
+	if (heroGone || destY < mainActiveY()) return skip ? skipTo(destY) : smoothScrollTo(destY, { cap: true });
+	navGlide = true;
+	let done = false;
+	const land = () => {
+		if (done) return;
+		done = true;
+		clearTimeout(fallback);
+		// Still flagged while it goes, so removeHero keeps the scroll where it is rather than holding the intro
+		if (document.querySelector("#main")?.classList.contains("active")) finishHero?.();
+		navGlide = false;
+	};
+	// Wall-clock, not gsap.delayedCall: GSAP's clock jumps ahead after frames it didn't get to draw, firing it early
+	const fallback = setTimeout(land, (SCROLL_DURATION_MAX + 0.5) * 1000);
+	const glide = () => smoothScrollTo(destY, { cap: true, onComplete: land });
+	if (!skip || destY - window.scrollY <= window.innerHeight) return glide();
+	const cutY = destY - window.innerHeight;
+	if (lenis) lenis.scrollTo(cutY, { immediate: true, force: true });
+	else window.scrollTo(0, cutY);
+	// A frame on: the cut's own scroll event, arriving after a glide started in the same frame, cancelled it
+	requestAnimationFrame(() => requestAnimationFrame(glide));
 }
 
 // On the homepage the logo is a scroll back to #intro (not the closed laptop at the very top), not a reload,
@@ -807,8 +991,7 @@ function initNavScroll() {
 		if (!section) return;
 		link.addEventListener("click", (e) => {
 			e.preventDefault();
-			if (link.dataset.scroll === "skip") skipTo(linkDestY(link, section));
-			else smoothScrollTo(linkDestY(link, section), { cap: true });
+			glideTo(linkDestY(link, section), { skip: link.dataset.scroll === "skip" });
 		});
 	});
 }
@@ -822,6 +1005,7 @@ export function initScrollControls() {
 	gsap.registerPlugin(ScrollTrigger);
 
 	initSmoothScroll();
+	initDebug();
 	const splitReady = initTextSplit();
 	initPreloader({ lenis, splitReady });
 	initHeroReveal();

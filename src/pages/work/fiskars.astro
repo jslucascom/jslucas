@@ -120,12 +120,12 @@ const pager: PagerItem[] = [
 ---
 
 <CaseStudyLayout
-	title="Fiskars Group | Case study | Jason Lucas"
-	description="8 global brands. One design system. No loss of identity. A case study by Jason Lucas."
+	title="Fiskars Group | Multi-brand Design System | Jason Lucas"
+	description="A tokenised design system supporting eight global brands, preserving individual brand identities whilst reducing developer handover time by 29%."
 >
 	<div class="cs-page dark">
-		<!-- The glow band at the top of the page. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
-		<div class="cs-hero cs-hero--glow cs-hero--gradient" style={`--hero-gradient: url(${img("fiskars-hero-gradient.svg")})`} aria-hidden="true"></div>
+		<!-- Spacer at the top of the page: holds the phones' room on small screens. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
+		<div class="cs-hero" aria-hidden="true"></div>
 
 		<div class="cs-phones">
 			<img

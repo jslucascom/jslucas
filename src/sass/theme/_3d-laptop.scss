@@ -29,7 +29,7 @@ html.laptop-hover * {
 .laptop-shadow {
 	position: absolute;
 	left: 50vw; // under the laptop (laptop-3d.js REST_SHIFT)
-	top: 65vh; // under the laptop (laptop-3d.js REST_RAISE)
+	top: 67vh; // just under the laptop, centred in the viewport (laptop-3d.js REST_RAISE)
 	z-index: -1;
 	mix-blend-mode: soft-light;
 	// The SVG's artwork only spans x 0–614 of its 1000 canvas, so anchor on the artwork's centre (30.7%), not the canvas's

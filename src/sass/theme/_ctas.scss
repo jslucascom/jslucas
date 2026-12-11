@@ -41,8 +41,7 @@ $btn-sizes: (
 	border-radius: $btn-radius;
 	@include font-sans;
 	text-transform: uppercase;
-	font-weight: 900;
-	font-style: italic;
+	font-weight: 600;
 	letter-spacing: vw(.5);
 	color: $btn-text;
 	background: $btn-bg;

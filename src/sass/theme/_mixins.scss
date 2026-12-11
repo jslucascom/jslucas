@@ -16,13 +16,22 @@
 // Below this the site uses its phone/tablet layout (_mobile.scss) and --px stops tracking the viewport width
 $mobile-max: 1023.98px;
 
+// Figma type (Dec 2026): General Sans for body copy, UI and sans headings ("Paragraph", "H4"/"H5", "Nav", "Tag"),
+// IvyPresto Display for serif headings ("H1 Jumbo", "H1", "H2"). Overlines, labels and buttons are General Sans
+// Semibold caps too: Roboto Flex is gone (Dec 2026).
+$font-general-sans: 'General Sans', system-ui, sans-serif;
+// IvyPresto Display comes from Adobe Fonts (layout.astro, ADOBE_FONTS_KIT), whose family name is ivypresto-display.
+// Until the kit is linked it falls back to NeoForma Serif, the old display serif.
+$font-ivypresto: 'ivypresto-display', 'IvyPresto Display', 'NeoForma Serif', Georgia, serif;
+
 // Base face for body copy.
 @mixin font-body {
-	font-family: 'ZT Nature Variable', system-ui, sans-serif;
+	font-family: $font-general-sans;
 }
 
+// Caps labels: overlines, buttons, the cursor label. Same face as the body, set semibold caps where it's used
 @mixin font-sans {
-	font-family: 'Roboto Flex', system-ui, sans-serif;
+	font-family: $font-general-sans;
 }
 
 @mixin font-display {
@@ -30,9 +39,9 @@ $mobile-max: 1023.98px;
 }
 
 @mixin font-display-serif {
-	font-family: 'NeoForma Serif', system-ui, serif;
+	font-family: $font-ivypresto;
 }
 
 @mixin font-display-sans {
-	font-family: 'NeoForma Sans', system-ui, sans-serif;
+	font-family: $font-general-sans;
 }

@@ -51,7 +51,7 @@ const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interfa
 	<div class="container-fluid sticky-inner">
 		<div class="row horizontal-scroll">
 			<div class="portfolio-header">
-				<h2 split-text letters-slide-up class="h2 portfolio-title"><span class="serif">Browse work</span> by skill.</h2>
+				<h2 split-text letters-slide-up class="h2 portfolio-title">Browse work by skill.</h2>
 
 				<div class="skills">
 					<div class="skills__pills">
@@ -77,7 +77,7 @@ const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interfa
 							/>
 						</div>
 						<div class="gallery-card__meta">
-							<h4 class="gallery-card__title">{card.title}</h4>
+							<h3 class="h4 gallery-card__title">{card.title}</h3>
 							<ul class="gallery-card__tags">
 								{card.tags.map((tag) => (
 									<li class={`skill-dot skill-dot--${tag}`}><span class="visually-hidden">{tagNames[tag]}</span></li>
