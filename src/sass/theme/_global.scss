@@ -224,14 +224,19 @@ body {
 	}
 }
 
-// Case studies: the header sits straight on <body> (no #screen stacking context in the way), so it can blend with
-// whatever scrolls under it, screenshots included, not just the .dark bands header-invert.js tracks. Everything in
-// it is Linen, and difference turns that dark over light content. The logo is in a bar of its own (.header--brand,
-// navbar.astro): a blend mode on any ancestor of its glass (.svg-ellipse) would make that ancestor the glass's
-// backdrop root, leaving it nothing behind to distort. So the logo blends inside the glass, with the glass's result
+// Case studies: the header sits straight on <body> (no #screen stacking context in the way), so Back and "Let's
+// connect" blend with whatever scrolls under them, screenshots included, not just the .dark bands header-invert.js
+// tracks: they're Linen, and difference turns that dark over light content. The logo is in a bar of its own
+// (.header--brand, navbar.astro) and works as on the homepage, dark, light only over the .dark bands: a blend mode
+// on any ancestor of its glass (.svg-ellipse) would make that ancestor the glass's backdrop root, blanking the glass
 body.case-study .header {
 	&:not(.header--brand) {
 		mix-blend-mode: difference;
+
+		[data-invert] {
+			--inv-a: 0px !important;
+			--inv-b: 100% !important;
+		}
 	}
 
 	&.header--brand {
@@ -239,32 +244,7 @@ body.case-study .header {
 
 		#brand-mark {
 			pointer-events: auto;
-
-			&::after {
-				display: none; // drawn inside the glass instead, below, where it can blend
-			}
 		}
-
-		.site-logo > *,
-		.site-logo::after {
-			mix-blend-mode: difference;
-		}
-
-		.site-logo::after {
-			content: "";
-			position: absolute;
-			inset: 0;
-			border-radius: 50%;
-			border: max(1.6px, #{vw(2.4)}) solid $linen;
-			pointer-events: none;
-		}
-	}
-
-	#brand-mark,
-	#brand-mark .site-logo__light,
-	[data-invert] {
-		--inv-a: 0px !important;
-		--inv-b: 100% !important;
 	}
 }
 
