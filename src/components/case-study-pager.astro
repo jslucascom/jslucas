@@ -5,8 +5,6 @@
 // tablets, stacked on phones. .cs-pager__* (_case-study.scss) only sets the type, the thumbnail and its hover.
 export interface PagerItem {
 	dir: "Previous" | "Next";
-	lead: string; // set in sans: "Pre", "Ne"
-	mid: string; // the serif run up to the italic "ject": "vious pro", "xt pro"
 	name: string;
 	href: string;
 	thumb: string;
@@ -24,9 +22,7 @@ const { items } = Astro.props as { items: PagerItem[] };
 				items.map((p) => (
 					<li class="col-md-6 col-lg-5 d-flex justify-content-center">
 						<a class="cs-pager__link d-flex flex-column align-items-center w-100" href={p.href}>
-							<span class="cs-pager__dir">
-								<span class="sans">{p.lead}</span>{p.mid}<span class="italic">ject</span>
-							</span>
+							<span class="cs-pager__dir">{p.dir} project</span>
 							<span class="cs-pager__card d-flex flex-column gap-3 w-100">
 								<span class={`cs-pager__thumb d-block w-100 thumb-bg--${p.thumbBg}`} data-cursor="View">
 									<img src={p.thumb} alt="" loading="lazy" />

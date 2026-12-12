@@ -2,14 +2,13 @@
 // To overwrite a Bootstrap variable you don´t have to touch the Bootstrap folder.
 // Just copy a variable from src/sass/assets/bootstrap5/_variables.scss, paste it here and edit the value.
 
-$accent-ux-ui: 		#DE5487;
-$accent-branding:	#0BADBF;
-$accent-des-sys: 	#F2911B;
-$accent-front-end: 	#B9BF04;
-// Portfolio skill colours (Figma "Jsl User Interface" / "Jsl Branding"). $accent-branding stays the site's teal accent
+$accent-ux-ui: 			#DE5487;
+$accent-branding:		#0BADBF;
+$accent-des-sys: 		#F2911B;
+$accent-front-end: 		#B9BF04;
 $skill-user-interface:	#0BADBF;
-$skill-branding:	#6F7DFF;
-// One colour per skill, keyed as the portfolio's tags (section-portfolio.astro) and the case studies' skill pills
+$skill-branding:		#6F7DFF;
+
 $skill-colours: (
 	ux: $accent-ux-ui,
 	ui: $skill-user-interface,
@@ -25,10 +24,11 @@ $dark-grey: 		#55504D;
 $carbon:			#121212;
 $graphite:			#2A2A2A;
 $flint:				$dark-grey;
+$chalk:				#D2D0C6;
 $linen:				#F4E9E0;
-$linen-light:		#F9F3EE; // Linen 45% towards white: hover on Linen buttons
+$pebble:			#B5B1B0;
+
 $screen:			$linen;
-$pebble:			#B5B1B0; // case-study pill borders
 
 // Skill categories: the dots on the skill hill's pills (muted so the pile stays in the background)
 $skill-colours: (

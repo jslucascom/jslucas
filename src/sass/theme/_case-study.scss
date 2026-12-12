@@ -651,23 +651,14 @@ $cs-hero-height: max(100svh, 800px);
 	background-color: $linen;
 	color: $off-black;
 
-	// Figma "H3/Desktop" (IvyPresto Thin 32 / 1.2), "Pre" / "Ne" in sans and "ject" in italic. 32 above the card
+	// Figma "H3/Desktop": IvyPresto Thin 32 / 1.2, all one face. 24 above the card
 	&__dir {
 		@include font-display-serif;
-		margin-bottom: 32px;
+		margin-bottom: 24px;
 		font-size: vw(32);
 		font-weight: 100;
 		line-height: 1.2;
 		text-align: center;
-
-		.sans {
-			@include font-display-sans;
-			font-weight: 400;
-		}
-
-		.italic {
-			font-style: italic;
-		}
 	}
 
 	&__card {
