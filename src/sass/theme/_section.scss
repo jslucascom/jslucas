@@ -90,7 +90,7 @@ section {
 		}
 
 		.hero__name {
-			font-weight: 600;
+			font-weight: 500;
 			color: $linen;
 		}
 
@@ -105,7 +105,7 @@ section {
 		}
 
 		.hero__link {
-			font-weight: 600;
+			font-weight: 500;
 			color: $linen;
 			text-decoration: none;
 			transition: opacity .2s;
@@ -153,7 +153,7 @@ section {
 			// SemiBold Italic on desktop (Bold on phones, _mobile.scss)
 			em {
 				font-style: italic;
-				font-weight: 600;
+				font-weight: 500;
 			}
 		}
 
@@ -401,7 +401,7 @@ section {
 			@include font-display-sans;
 			max-width: vw(720);
 			font-size: vw(20);
-			font-weight: 600;
+			font-weight: 500;
 			line-height: 1.6;
 		}
 
@@ -553,7 +553,7 @@ section {
 		.value-card__idle-label {
 			@include font-display-sans;
 			font-size: vw(16);
-			font-weight: 600;
+			font-weight: 500;
 			line-height: 1.8;
 			letter-spacing: .02em;
 		}
@@ -614,7 +614,7 @@ section {
 			@include font-sans;
 			font-size: vw(12);
 			font-style: italic;
-			font-weight: 600;
+			font-weight: 500;
 			line-height: 1.8;
 			color: $linen;
 		}
@@ -648,12 +648,13 @@ section {
 
 		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides, 4 radius), in "Nav": General Sans Semibold 12
 		.btn {
-			min-height: 40px;
-			padding: 0 30px 0 24px;
+			min-height: 48px;
+			min-width: 200px;
+			padding: 0 24px;
 			@include font-display-sans;
-			font-size: max(12px, #{vw(12)});
+			font-size: max(16px, #{vw(16)});
 			font-style: normal;
-			font-weight: 600;
+			font-weight: 500;
 			letter-spacing: 0;
 			text-transform: none;
 			background: $linen;
@@ -688,7 +689,7 @@ section {
 		.contact__intro {
 			margin: vw(12) 0 0;
 			@include font-body;
-			font-size: max(14px, #{vw(14)});
+			font-size: max(16px, #{vw(16)});
 			line-height: 1.6;
 			color: $pebble;
 
@@ -729,8 +730,8 @@ section {
 			// Figma "Nav": General Sans Semibold 12 / 1, Linen
 			&__label {
 				@include font-display-sans;
-				font-size: max(12px, #{vw(12)});
-				font-weight: 600;
+				font-size: max(16px, #{vw(16)});
+				font-weight: 500;
 				line-height: 1;
 				color: $linen;
 			}
@@ -832,7 +833,7 @@ section {
 			@include font-display-sans;
 			margin: 0;
 			font-size: vw(20);
-			font-weight: 600;
+			font-weight: 500;
 			line-height: 1.6;
 			color: $linen;
 		}

@@ -201,7 +201,7 @@ h4,
 	@include font-display-sans; // so a heading tag can wear a smaller heading's style (eg. <h3 class="h4">)
 	font-size: vw(24);
 	font-weight: 400;
-	line-height: 1.6;
+	line-height: 1.2;
 }
 
 // Figma "H5/Desktop": General Sans Semibold 20 / 1.6
@@ -265,10 +265,10 @@ p,
 // Figma "H1/Desktop": IvyPresto 64 / 1.2
 .title {
 	@include font-display-serif;
-	font-size: vw(56);
+	font-size: vw(64);
 	font-style: normal;
-	font-weight: 400;
-	line-height: 1.3;
+	font-weight: 300;
+	line-height: 1.2;
 	letter-spacing: 0;
 
 	@media (max-width: $mobile-max) {
@@ -276,22 +276,22 @@ p,
 	}
 }
 
-// Figma "H4/Desktop": General Sans Regular 24 / 1.6
+// Figma "H4/Desktop": General Sans Regular 24 / 1.4
 .lead {
 	@include font-display-sans;
 	font-size: vw(24);
 	font-weight: 400;
-	line-height: 1.6;
+	line-height: 1.4;
 	letter-spacing: 0;
 }
 
-// Case-study card and decision titles. Figma "H4/Desktop": General Sans Regular 24 / 1.6 (was H5)
+// Case-study card and decision titles. Figma "H4/Desktop": General Sans Regular 24 / 1.4
 .subhead {
 	@include font-display-sans;
 	font-size: vw(24);
 	font-style: normal;
 	font-weight: 400;
-	line-height: 1.6;
+	line-height: 1.4;
 	letter-spacing: 0;
 	text-transform: none;
 }
@@ -308,16 +308,17 @@ p,
 	}
 }
 
-.title + .lead,
-.lead + .body {
-	margin-top: 1rem;
-}
+// .title + .lead,
+// .lead + .body {
+// 	margin-top: 1rem;
+// }
 
-// Figma "Overline/SM": General Sans Bold Italic caps, 12 / 1.8, +8%
+// Figma "Overline/SM": General Sans Medium Italic, 14 / 1.8
 .overline {
 	@include font-sans;
-	font-size: vw(12);
-	font-weight: 600;
+	font-size: vw(14);
+	font-style: italic;
+	font-weight: 500;
 	line-height: 1.8;
 	color: $linen;
 

@@ -14,28 +14,29 @@ const overview = [
 		skills: [
 			{ label: "Product Design", tag: "ux" },
 			{ label: "Interaction Design", tag: "ui" },
+			{ label: "Accessibility", tag: "ui" },
 		],
 	},
 ];
 
 const story = [
 	{
-		n: "01.",
+		n: "01",
 		label: "Context",
-		title: "Taking a store-first retailer online",
-		body: "Primark had built its success around physical stores, but moving into digital retail presented a new opportunity. Whilst at Brave Bison, I developed a mobile app proposal exploring how Primark could extend its relationship with customers beyond the high street, without undermining the stores at the heart of its business.",
+		title: "Beyond the Store",
+		body: "Primark’s success had largely been built around its stores. At Brave Bison, I worked on an app proposal that explored what customers could do on their phones before, during or after a visit to the high street.",
 	},
 	{
-		n: "02.",
+		n: "02",
 		label: "Tension",
-		title: "A vast range, a personal experience",
-		body: "Primark’s extensive product range encourages discovery, but finding something again can be difficult. The challenge was to translate that browsing experience into a digital journey that feels personal, encourages customers to return and keeps physical stores relevant.",
+		title: "Product Discovery",
+		body: "Part of the appeal of shopping at Primark is coming across something you weren’t looking for. Finding that same item again can be difficult, though. I wanted to retain that sense of discovery while making it easier for customers to return to products they’d liked.",
 	},
 	{
-		n: "03.",
+		n: "03",
 		label: "Solution",
-		title: "Designed for customers to come back",
-		body: "I designed the experience from wireframes to high-fidelity screens, prioritising accessibility, product discovery and repeat engagement. A personalised home screen, persistent favourites and a direct path from saved items to checkout help customers pick up where they left off, rather than start their journey again.",
+		title: "Returning Customers",
+		body: "I wanted customers to be able to pick up where they’d left off. Favourites became a prominent part of the navigation, with a direct route from saved items to checkout. I developed the experience from wireframes through to high-fidelity designs, adapting Primark’s visual identity for mobile as I went.",
 	},
 ];
 
@@ -56,36 +57,36 @@ const journey = [
 
 const decisions = [
 	{
-		title: "Designing for return visits",
-		body: "Favourites sit within the primary navigation and on product cards, allowing customers to build a personal collection as they browse and return to it later.",
+		title: "Persistent Favourites",
+		body: "I placed favourites in the primary navigation and on product cards, so customers could save things as they browsed and find them again later.",
 	},
 	{
-		title: "From browsing to buying",
-		body: "Saved products can move directly into the shopping bag, removing unnecessary steps between discovering an item and deciding to purchase it.",
+		title: "Direct Checkout",
+		body: "Customers can add saved products straight to their shopping bag without having to revisit each product page.",
 	},
 	{
-		title: "Making a big brand personal",
-		body: "A personalised welcome and editorial content give the home screen a purpose beyond product listings, creating a more familiar experience for returning customers.",
+		title: "Personalised Home Screen",
+		body: "The home screen includes a personalised welcome and editorial content, giving returning customers something other than a grid of products to browse.",
 	},
 	{
-		title: "Accessibility as a design constraint",
+		title: "Accessible Interfaces",
 		body: "I used WCAG 2.1 AA to guide the adaptation of Primark’s visual identity, checking designs with Stark and addressing accessibility issues throughout the design process.",
 	},
 ];
 
 const outcome = [
 	{
-		n: "06.",
+		n: "06",
 		label: "Roadblocks",
-		title: "When brand guidelines meet accessibility",
+		title: "Adapting Brand Guidelines",
 		body: [
-			"Primark’s guidelines were developed primarily for print and in-store marketing, where different visual constraints apply. I adapted them for mobile, using Stark to identify accessibility issues whilst retaining the brand’s personality. As this was a proposal, I also needed to communicate a complete, credible shopping experience before the client committed to development.",
+			"Primark’s brand guidelines were largely intended for print and in-store marketing. I used Stark to check how the designs held up against WCAG 2.1 AA and adapted the brand for mobile. As the app was a proposal, the designs also needed to show the client how the complete shopping experience could work.",
 		],
 	},
 	{
-		n: "07.",
-		label: "The result",
-		title: "A more accessible digital identity",
+		n: "07",
+		label: "Result",
+		title: "Accessibility Gains",
 		body: [
 			"I delivered a complete mobile shopping app proposal, spanning registration, product discovery, favourites and checkout. Adapting Primark’s brand for digital use improved its accessibility assessment score from 57% to 96% against WCAG 2.1 AA.",
 			"The proposal received positive feedback from Primark, with further development of search and filtering identified as the next opportunity to improve the shopping experience.",
@@ -104,7 +105,7 @@ const pager: PagerItem[] = [
 	},
 	{
 		dir: "Next",
-		name: "Learn & Win Token System",
+		name: "Learn & Win",
 		href: `${base}work/learn-win/`,
 		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.png`,
 		thumbBg: "salmon",
@@ -149,10 +150,10 @@ const pager: PagerItem[] = [
 							<p class="lead">
 								Reimagining the Primark experience beyond the high street.
 							</p>
-							<p class="body body--sm">
-								I designed a mobile shopping app proposal for Primark, connecting its physical retail
-								experience with a personalised digital journey, whilst adapting its print-led brand
-								guidelines to improve accessibility assessment scores from 57% to 96%.
+							<p class="body body--md">
+								I designed a mobile shopping app proposal for Primark, exploring how customers could shop
+								beyond the high street. Adapting the print-led brand for mobile improved its accessibility
+								assessment score from 57% to 96%.
 							</p>
 						</div>
 
@@ -212,7 +213,7 @@ const pager: PagerItem[] = [
 										</h2>
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
-											<p class="body body--sm">{item.body}</p>
+											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
 								</div>
@@ -233,8 +234,8 @@ const pager: PagerItem[] = [
 
 				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-journey">
 					<h2 id="cs-journey" class="overline cs-panel__head">
-						<span class="cs-accent">04.</span>
-						<span class="overline__italic">Defining the customer journey</span>
+						<span class="cs-accent">04</span>
+						<span class="overline__italic">Customer Journey</span>
 					</h2>
 
 					<div class="cs-system">
@@ -242,8 +243,8 @@ const pager: PagerItem[] = [
 							{
 								journey.map((part) => (
 									<div class="cs-tier__copy">
-										<h3 class="overline overline--rule overline__italic">{part.title}</h3>
-										<p class="body body--sm">{part.copy}</p>
+										<h3 class="subhead">{part.title}</h3>
+										<p class="body body--md">{part.copy}</p>
 									</div>
 								))
 							}
@@ -259,17 +260,17 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
-				<section class="cs-panel" aria-labelledby="cs-decisions">
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
 					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05.</span>
-						<span class="overline__italic">Key decisions</span>
+						<span class="cs-accent">05</span>
+						<span class="overline__italic">Key Decisions</span>
 					</h2>
 					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
 						{
 							decisions.map((d) => (
 								<div class="col cs-decision">
 									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--sm">{d.body}</p>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -314,7 +315,7 @@ const pager: PagerItem[] = [
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
 											{item.body.map((p) => (
-												<p class="body body--sm">{p}</p>
+												<p class="body body--md">{p}</p>
 											))}
 										</div>
 									</article>

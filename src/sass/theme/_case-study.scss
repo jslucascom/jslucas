@@ -1,8 +1,10 @@
 // CASE STUDY PAGES
 // Scoped to .case-study. Sizes are px/rem, not vw(), so mobile stays readable.
 
-$cs-rule: 0.5px solid $dark-grey;
+// Figma "Textblock": 1px Graphite, 16 round. Image rows: 12 round
+$cs-rule: 1px solid $graphite;
 $cs-radius: 16px;
+$cs-shot-radius: 12px;
 $cs-parallax: 30%; // how much taller than its frame each shot's image/video is (room for the scroll parallax)
 
 .case-study {
@@ -17,7 +19,7 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	}
 
 	.container {
-		--bs-gutter-x: clamp(2.5rem, 12.7vw, 12rem); // the full 96 a side from ~1512 (80vw capped everywhere)
+		--bs-gutter-x: clamp(2.5rem, 6.35vw, 6rem); // Figma #main: 48 a side at 1512, the rows 1416 wide
 		max-width: 1512px;
 
 		// Phones: 20 a side, as the header (Figma 2021:10949)
@@ -101,18 +103,23 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 .cs-accent {
 	color: $accent-des-sys;
 
-	// Astro trims the space between the two spans.
+	// Figma overline: number and label 8 apart (Astro trims the space between the two spans)
 	+ .overline__italic {
-		margin-left: 0.4em;
+		margin-left: 8px;
 	}
 }
 
 // LAYOUT
+// Figma #main: rows 48 apart, 80 above the first (under the overview) and below the last
 .cs-stack {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(3rem, 5.3vw, 5rem);
+	gap: clamp(2rem, 3.17vw, 3rem);
 	padding-bottom: clamp(3rem, 5.3vw, 5rem);
+
+	> .cs-overview + * {
+		margin-top: clamp(1rem, 2.1vw, 2rem); // 48 + 32 = 80
+	}
 }
 
 .cs-row {
@@ -227,6 +234,12 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
+	.cs-inset-start {
+		display: flex;
+		flex-direction: column;
+		gap: vw(16);
+	}
+
 	.title {
 		color: $linen;
 	}
@@ -253,7 +266,7 @@ $cs-hero-height: max(100svh, 800px);
 		justify-content: space-between;
 		gap: 24px;
 		padding-top: 16px;
-		border-top: 0.8px solid $dark-grey;
+		border-top: 0.5px solid $graphite;
 	}
 
 	&__row {
@@ -267,6 +280,7 @@ $cs-hero-height: max(100svh, 800px);
 		line-height: 1.6;
 		text-align: right;
 		text-wrap: balance;
+	color: $pebble;
 	}
 }
 
@@ -277,7 +291,7 @@ $cs-hero-height: max(100svh, 800px);
 	gap: 8px;
 }
 
-// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label in "Tag" (General Sans Medium 14 / 1)
+// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label in "Tag" (General Sans Medium 16 / 1)
 .cs-skill {
 	font-weight: 500;
 	display: inline-flex;
@@ -298,7 +312,7 @@ $cs-hero-height: max(100svh, 800px);
 .cs-shot {
 	overflow: hidden;
 	margin: 0;
-	border-radius: $cs-radius;
+	border-radius: $cs-shot-radius;
 	background: linear-gradient(132deg, #4D5544 0%, #20261D 100%);
 
 	// Taller than the frame by $cs-parallax and centred, so case-study.js has room to slide it.
@@ -338,11 +352,12 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
+	// Figma "image row": 1416 × 720 at 1512
 	&--wide {
 		aspect-ratio: 4 / 3;
 
 		@include media-breakpoint-up(md) {
-			aspect-ratio: 1320 / 640;
+			aspect-ratio: 1416 / 720;
 		}
 	}
 
@@ -362,8 +377,9 @@ $cs-hero-height: max(100svh, 800px);
 	border: $cs-rule;
 	border-radius: $cs-radius;
 
+	// Figma "Textblock": 32 in, at least 400 tall
 	@include media-breakpoint-up(md) {
-		padding: 40px;
+		padding: 32px;
 	}
 
 	@include media-breakpoint-up(lg) {
@@ -379,11 +395,11 @@ $cs-hero-height: max(100svh, 800px);
 		border-bottom: $cs-rule;
 	}
 
-	// Figma "Textblock" (2021:12210): "H5/Desktop" title in Linen over "Paragraph/MD" in Pebble, 8 apart
+	// Figma "Textblock": "H4/Desktop" title in Linen over "Paragraph/MD" in Pebble, 12 apart
 	&__copy {
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 12px;
 
 		.body {
 			font-size: vw(16);
@@ -395,6 +411,8 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
+	// Figma: a thin Flint connector from each story card to the next, in the 40px gutter between them (lg up, where
+	// the cards sit side by side and staggered)
 	&__arrow {
 		display: none;
 		position: absolute;
@@ -407,6 +425,7 @@ $cs-hero-height: max(100svh, 800px);
 			display: block;
 		}
 	}
+
 }
 
 // Stagger the story cards down the page from lg.
@@ -423,18 +442,23 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// PANEL (04 system, 05 decisions)
+// PANEL (01 context, 05 decisions). Figma "Textblock", full width: 32 in, its head and content 32 apart
 .cs-panel {
 	display: flex;
 	flex-direction: column;
 	align-items: stretch;
-	gap: 40px;
+	justify-content: space-between;
+	gap: 32px;
 	padding: 24px;
 	border: $cs-rule;
 	border-radius: $cs-radius;
 
 	@include media-breakpoint-up(md) {
-		padding: 40px;
+		padding: 32px;
+	}
+
+	@include media-breakpoint-up(lg) {
+		min-height: 400px;
 	}
 
 	&__head {
@@ -442,35 +466,49 @@ $cs-hero-height: max(100svh, 800px);
 		border-bottom: $cs-rule;
 	}
 
-	&--tall {
+	&.cs-decisions {
+		justify-content: flex-start;
+	}
+
+	// "4 columns" (decisions): 40 in
+	&:has(.cs-decision) {
 		@include media-breakpoint-up(md) {
-			gap: 64px;
-			padding-bottom: 64px;
+			padding: 40px;
 		}
 	}
 }
 
-// SYSTEM DIAGRAM
-// Copy rows sit beside the exported PNG. Three equal rows meet its three tiers.
+// SYSTEM DIAGRAM (Fiskars 04, Primark 04). Figma Textblock "text + diagram" (2185:26954): 40 in, the head and
+// the row 40 apart; copy and image in two equal columns, 40 between. The copy column is 80 in, its blocks 40
+// apart and centred down it: "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
+.cs-panel--tall:has(.cs-system) {
+	@include media-breakpoint-up(md) {
+		gap: 40px;
+		padding: 40px;
+	}
+}
+
 .cs-system {
 	display: grid;
 	gap: 32px;
 	width: 100%;
-	max-width: 1094px;
-	margin-inline: auto;
 
 	@include media-breakpoint-up(lg) {
-		grid-template-columns: minmax(0, 414fr) minmax(0, 640fr);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 40px;
-		align-items: stretch;
+		align-items: center;
 	}
 
 	&__tiers {
-		display: grid;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 24px;
 
 		@include media-breakpoint-up(lg) {
-			grid-template-rows: repeat(3, 1fr);
-			align-items: center;
+			align-self: stretch;
+			gap: 40px;
+			padding: 80px;
 		}
 	}
 
@@ -482,10 +520,16 @@ $cs-hero-height: max(100svh, 800px);
 }
 
 .cs-tier__copy {
-	margin: 0 0 24px;
+	.subhead {
+		color: $linen;
+	}
 
-	@include media-breakpoint-up(lg) {
-		margin: 0;
+	.subhead + .body {
+		margin-top: 12px;
+	}
+
+	.body {
+		color: $pebble;
 	}
 }
 
@@ -613,34 +657,21 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// Figma "List item" (2021:12410): a Graphite-ruled box per decision, 18 round, 24 in, 40 apart, as tall as its copy.
-// "H5/Desktop" title over "Paragraph/MD", both Linen, 8 apart. Drawn on ::before so Bootstrap's gutters stay gaps
+// Figma "Textblock", 4 columns: plain columns 40 apart, "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
 .cs-panel > .row:has(> .cs-decision) {
 	--bs-gutter-x: 40px;
-	--bs-gutter-y: 24px;
+	--bs-gutter-y: 32px;
 	align-items: flex-start;
 }
 
 .cs-decision {
-	position: relative;
-	padding: 24px calc(var(--bs-gutter-x) * .5 + 24px);
-
-	&::before {
-		content: "";
-		position: absolute;
-		inset: 0 calc(var(--bs-gutter-x) * .5);
-		border: 1px solid $graphite;
-		border-radius: 18px;
-		pointer-events: none;
-	}
-
 	.subhead + .body {
-		margin-top: 8px;
+		margin-top: 12px;
 	}
 
 	.body {
 		font-size: vw(16);
-		color: $linen;
+		color: $pebble;
 	}
 }
 
@@ -654,9 +685,9 @@ $cs-hero-height: max(100svh, 800px);
 	// Figma "H3/Desktop": IvyPresto Thin 32 / 1.2, all one face. 24 above the card
 	&__dir {
 		@include font-display-serif;
-		margin-bottom: 24px;
+		margin-bottom: vw(20);
 		font-size: vw(32);
-		font-weight: 100;
+		font-weight: 200;
 		line-height: 1.2;
 		text-align: center;
 	}
@@ -700,12 +731,19 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
+// Figma context copy: full width, 120 in and 40 down, "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
 .cs-panel__intro {
-	max-width: 48rem;
-	margin-inline: auto;
+	@include media-breakpoint-up(lg) {
+		padding: 40px 120px;
+	}
 
 	.subhead + .body {
-		margin-top: 16px;
+		margin-top: 12px;
+	}
+
+	.body {
+		font-size: vw(16);
+		color: $pebble;
 	}
 }
 
@@ -822,3 +860,67 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
+
+// PHONES (Figma 2021:12627, "Learn Win — Mobile 393px")
+// #main 24 a side, its rows 24 apart, 40 under the overview. Textblocks: 1px Graphite, 8 round, 20 in, 20 between
+// the overline and the copy. "H1/Mobile" 48, "H4/Mobile" 22 / 1.4, title and paragraph 8 apart.
+// Overview rows: 1px Graphite rule, 12 above the text.
+@include media-breakpoint-down(md) {
+	.case-study .cs-main.container {
+		--bs-gutter-x: 48px;
+	}
+
+	.cs-stack {
+		gap: 24px;
+
+		> .cs-overview + * {
+			margin-top: 16px; // 24 + 16 = 40
+		}
+	}
+
+	.cs-overview .title {
+		font-size: vw(48);
+	}
+
+	.case-study .lead,
+	.case-study .subhead {
+		font-size: vw(22);
+		line-height: 1.4;
+	}
+
+	.cs-facts__row {
+		padding-top: 12px;
+		// border-top: $cs-rule;
+	}
+
+	// "Role", "Scope"…: as written, not in caps
+	.cs-facts dt {
+		text-transform: none;
+	}
+
+	// "Image container": 345 × 265 at 393, kept in proportion on wider phones
+	.cs-shot--wide:not(.cs-shot--static) {
+		aspect-ratio: 345 / 265;
+	}
+
+	.cs-card,
+	.cs-panel {
+		gap: 20px;
+		padding: 20px;
+		border-radius: 8px;
+	}
+
+	.cs-card__copy {
+		gap: 8px;
+	}
+
+	.cs-panel__intro .subhead + .body,
+	.cs-decision .subhead + .body {
+		margin-top: 8px;
+	}
+
+	// "4 columns": the columns 20 apart
+	.cs-panel > .row:has(> .cs-decision) {
+		--bs-gutter-y: 20px;
+	}
+}

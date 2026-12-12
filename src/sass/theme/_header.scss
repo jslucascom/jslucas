@@ -36,6 +36,16 @@
 		flex: none;
 		color: $linen; // Figma: linen, no longer green (Dec 2026)
 	}
+
+	// Tracks the .dark band behind it as the label and "Let's connect" do (header-invert.js): Off Black over
+	// light, Linen over dark. A stroke can't take a gradient, so the arrow is a mask over one (as _connect.scss)
+	&__arrow[data-invert] {
+		color: transparent;
+		background: linear-gradient(to bottom,
+				$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
+				$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M13 3.5L3 13.5M3 3.5V13.5H13'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	}
 }
 
 // Figma 1862:8998: 24 between "View my work" and "Let's connect"; 12 on phones (1983:10877)

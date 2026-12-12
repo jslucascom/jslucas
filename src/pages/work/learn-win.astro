@@ -13,8 +13,9 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{ label: "UX / UI Design", tag: "ux" },
+			{ label: "Product Design", tag: "ux" },
 			{ label: "Design Systems", tag: "ds" },
+			{ label: "Design Tokens", tag: "ds" },
 		],
 	},
 ];
@@ -22,57 +23,57 @@ const overview = [
 
 const story = [
 	{
-		n: "02.",
-		label: "The challenge",
-		title: "Learning that had to fit between customers",
+		n: "02",
+		label: "Challenge",
+		title: "Learning Between Customers",
 		body: "Retail colleagues learn on their phones in short bursts, between customers or on breaks. Earlier campaigns lost participants week on week through awkward registration, unclear progress and no obvious place to find the next module. The experience needed to make starting and returning to learning straightforward.",
 	},
 	{
-		n: "03.",
-		label: "The tension",
-		title: "One platform, four identities",
-		body: "Brand managers needed their identities represented accurately, while colleagues needed a familiar experience across campaigns. A single visual identity would flatten the brands; separate builds would duplicate work. The system also needed to accommodate brand guidelines that were still being finalised.",
+		n: "03",
+		label: "Tension",
+		title: "Four Brand Identities",
+		body: "The four brands needed to look like themselves, but retail colleagues shouldn’t have to relearn the interface every time they switched campaigns. To complicate matters, some of the brand guidelines were still being finalised while I was designing the platform.",
 	},
 	{
-		n: "04.",
-		label: "The solution",
-		title: "Design once, adapt by brand",
-		body: "I led the product design from sitemap and user flows to high-fidelity screens, separating the core experience from its brand expression. Shared components keep navigation and interactions consistent, while brand modes and image swaps adapt each campaign without duplicating screens or rebuilding the underlying system.",
+		n: "04",
+		label: "Solution",
+		title: "Shared Component Architecture",
+		body: "I led the product design from sitemap and user flows through to high-fidelity screens. Navigation and interactions are shared across campaigns. Switching brand modes and swapping imagery changes the appearance without having to rebuild the screens.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Brands as modes, not files",
+		title: "Figma Brand Modes",
 		body: "I housed all brands in one Figma variable collection. Switching the top-level frame mode changes the brand, removing the need to maintain separate libraries or redraw campaign screens.",
 	},
 	{
-		title: "Colour scales before semantic tokens",
+		title: "OKLCH Colour Scales",
 		body: "I built each brand’s 100–700 colour scale in OKLCH for perceptually even steps, deferring semantic tokens until light and dark modes became a requirement. This kept the system adaptable.",
 	},
 	{
-		title: "Brand imagery without detaching",
+		title: "Brand Image Swaps",
 		body: "Each card exposes an instance swap for its brand’s image bank. This works around the limits of variables while preserving component links and reducing maintenance.",
 	},
 	{
-		title: "Automation over manual entry",
+		title: "Automated Token Updates",
 		body: "I export the live Figma collection, capture its mode IDs, inject brand values and re-import. This reduces manual entry and keeps colour updates consistent across campaigns.",
 	},
 ];
 
 const outcome = [
 	{
-		n: "06.",
+		n: "06",
 		label: "Roadblocks",
-		title: "Designing through uncertainty",
+		title: "Unfinished Brand Guidelines",
 		body: [
-			"Brand identities were still being approved, and campaign content was outside our control. I kept colour tokens as simple scales, so late changes meant replacing values rather than rebuilding components. I also shaped the content presentation around short, scannable modules, making learning easier to fit around the working day.",
+			"Some brand identities were still awaiting approval, and campaign content was outside our control. Keeping the colour tokens as simple scales meant I could replace values as guidelines changed without rebuilding components. I also broke the content into short, scannable modules to fit around the working day.",
 		],
 	},
 	{
-		n: "07.",
-		label: "The result",
-		title: "Less friction. More learning.",
+		n: "07",
+		label: "Result",
+		title: "Improved Campaign Completion",
 		body: [
 			"Registration abandonment fell by 31%, while campaign completion increased from 59% to 78%. I delivered two campaign hubs, each with five modules and a shared quiz interface, using the same component architecture.",
 			"The engineering team received a reusable, tokenised system rather than one-off screens. New campaigns can be introduced by choosing a brand mode and adding content, reducing the need for duplicated design work.",
@@ -133,11 +134,11 @@ const pager: PagerItem[] = [
 				<section class="cs-overview" aria-labelledby="cs-title">
 					<div class="row cs-row align-items-lg-end gy-5">
 						<div class="col-lg-6 col-xl-4 cs-inset-start">
-							<h1 id="cs-title" class="title">Learn &amp; Win Token System</h1>
+							<h1 id="cs-title" class="title">Learn &amp; Win</h1>
 							<p class="lead">
 								One learning platform, four appliance brands, each keeping its own voice.
 							</p>
-							<p class="body body--sm">
+							<p class="body body--md">
 								I led the product design of Learn &amp; Win, a mobile-first learning platform for retail
 								colleagues, underpinned by a tokenised design system that allows new campaigns to adopt
 								their brand without rebuilding the experience.
@@ -184,13 +185,13 @@ const pager: PagerItem[] = [
 
 				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
-						<span class="cs-accent">01.</span>
+						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>
 					</h2>
 
 					<div class="cs-panel__intro">
-						<h3 class="subhead">From fragmented campaigns to one platform</h3>
-						<p class="body body--sm">
+						<h3 class="subhead">Fragmented Campaigns</h3>
+						<p class="body body--md">
 							A major European appliance group trains retail colleagues through weekly learning
 							campaigns, each ending in a quiz and prize draw. Previously, every campaign needed its own
 							site. The group wanted one always-on platform for all four brands, reducing duplicated
@@ -246,7 +247,7 @@ const pager: PagerItem[] = [
 										</h2>
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
-											<p class="body body--sm">{item.body}</p>
+											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
 								</div>
@@ -265,17 +266,17 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel" aria-labelledby="cs-decisions">
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
 					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05.</span>
-						<span class="overline__italic">Key decisions</span>
+						<span class="cs-accent">05</span>
+						<span class="overline__italic">Key Decisions</span>
 					</h2>
 					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
 						{
 							decisions.map((d) => (
 								<div class="col cs-decision">
 									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--sm">{d.body}</p>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -305,7 +306,7 @@ const pager: PagerItem[] = [
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
 											{item.body.map((p) => (
-												<p class="body body--sm">{p}</p>
+												<p class="body body--md">{p}</p>
 											))}
 										</div>
 									</article>

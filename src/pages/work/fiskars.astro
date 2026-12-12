@@ -13,80 +13,82 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{ label: "UX / UI Design", tag: "ux" },
 			{ label: "Design Systems", tag: "ds" },
+			{ label: "Design Tokens", tag: "ds" },
+			{ label: "Design Leadership", tag: "ux" },
+			{ label: "Design Governance", tag: "ds" },
 		],
 	},
 ];
 
 const story = [
 	{
-		n: "01.",
+		n: "01",
 		label: "Context",
-		title: "8 brands that had grown up separately",
+		title: "Separate Brand Libraries",
 		body: "Across Fiskars Group, 8 global brands had developed their own digital components independently. Buttons, cards and form fields existed in slightly different versions, creating unnecessary duplication across design and development. Maintaining separate libraries meant that improvements were isolated, inconsistencies accumulated and the same problems were solved repeatedly.",
 	},
 	{
-		n: "02.",
+		n: "02",
 		label: "Tension",
-		title: "Consistency without conformity",
+		title: "Shared Foundations",
 		body: "The group needed a consistent way of designing and building, but its brands needed to remain distinct. A single visual language would compromise their identities; separate systems would perpetuate duplicated effort.",
 	},
 	{
-		n: "03.",
+		n: "03",
 		label: "Solution",
-		title: "Define a single source of truth",
+		title: "Building Core",
 		body: "I led the design of Core, establishing its token architecture and component hierarchy before extending it into the Fiskars and Gerber Gear brand libraries. I defined the boundaries between shared functionality and brand expression, working with designers and developers to align Figma components with their counterparts in code and establish a consistent approach to delivery.",
 	},
 ];
 
 const tiers = [
 	{
-		title: "Tier one: Foundation",
+		title: "Tier One: Foundation",
 		copy: "A brand-neutral foundation defining shared tokens, components and interaction patterns. Built to accommodate different visual identities without inheriting the assumptions or styling of any individual brand.",
 	},
 	{
-		title: "Tier two: Brand component libraries",
+		title: "Tier Two: Libraries",
 		copy: "Each brand applies its own visual identity to the shared foundation. Tokenisation enables brand switching without duplicating the underlying component architecture.",
 	},
 	{
-		title: "Tier three: Brand UI",
+		title: "Tier Three: UI",
 		copy: "Published components are assembled into brand-specific templates and pages. Foundational improvements are made at Core and distributed through the system, keeping libraries aligned.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "A foundation without a brand",
+		title: "Brand-Neutral Foundation",
 		body: "I deliberately kept Core visually neutral. Starting with an existing brand would have introduced assumptions that every other brand would need to undo, creating unnecessary design and development work.",
 	},
 	{
-		title: "Three tiers, not two",
+		title: "Three-Tier Architecture",
 		body: "Separating brand components from page templates creates a clear boundary between system maintenance and product design, preventing local changes from fragmenting the shared library.",
 	},
 	{
-		title: "Brand switching, powered by tokens",
+		title: "Tokenised Brand Switching",
 		body: "Brand-specific values are mapped to shared tokens, allowing designs to move between Fiskars and Gerber through token changes rather than rebuilding individual components.",
 	},
 	{
-		title: "Changes flow from Core",
+		title: "Core Updates",
 		body: "Foundational improvements are made centrally and published downstream. A single fix benefits every connected brand, reducing duplicated maintenance and preventing libraries from drifting apart.",
 	},
 ];
 
 const outcome = [
 	{
-		n: "06.",
+		n: "06",
 		label: "Roadblocks",
-		title: "Encouraging adoption, not enforcing it",
+		title: "Component Adoption",
 		body: [
-			"Designers initially detached Core components to accommodate local requirements, breaking the chain of updates. Rather than restrict their freedom, I treated these workarounds as feedback, introducing the variants they needed into Core. I established a collaborative contribution process, encouraging designers to improve the shared system rather than work around it.",
+			"Designers were detaching Core components to accommodate requirements the system didn’t yet support. This meant they stopped receiving updates. I took that as an indication that Core wasn’t giving them everything they needed. Instead of introducing stricter rules, I added the missing variants and established a way for designers to contribute to the library.",
 		],
 	},
 	{
-		n: "07.",
-		label: "The result",
-		title: "8 brands. One shared foundation.",
+		n: "07",
+		label: "Result",
+		title: "One Shared Foundation",
 		body: [
 			"Core was designed to support 8 brands, with Fiskars and Gerber Gear libraries directly led by me. Developer handover time fell by 29%, and foundational improvements can be distributed across connected libraries.",
 			"The bigger change was behavioural. Designers began working from shared templates rather than blank files, and conversations with developers moved from resolving visual inconsistencies to discussing component behaviour and functionality.",
@@ -151,7 +153,7 @@ const pager: PagerItem[] = [
 							<p class="lead">
 								8 global brands. One design system. No loss of identity.
 							</p>
-							<p class="body body--sm">
+							<p class="body body--md">
 								I led the design of Core, a three-tier, tokenised design system built to unify Fiskars
 								Group’s 8 global brands, reducing duplicated work whilst giving each brand the freedom
 								to retain its own identity.
@@ -220,7 +222,7 @@ const pager: PagerItem[] = [
 										</h2>
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
-											<p class="body body--sm">{item.body}</p>
+											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
 								</div>
@@ -256,8 +258,8 @@ const pager: PagerItem[] = [
 
 				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-system">
 					<h2 id="cs-system" class="overline cs-panel__head">
-						<span class="cs-accent">04.</span>
-						<span class="overline__italic">The system</span>
+						<span class="cs-accent">04</span>
+						<span class="overline__italic">System</span>
 					</h2>
 
 					<div class="cs-system">
@@ -265,8 +267,8 @@ const pager: PagerItem[] = [
 							{
 								tiers.map((tier) => (
 									<div class="cs-tier__copy">
-										<h3 class="overline overline--rule overline__italic">{tier.title}</h3>
-										<p class="body body--sm">{tier.copy}</p>
+										<h3 class="subhead">{tier.title}</h3>
+										<p class="body body--md">{tier.copy}</p>
 									</div>
 								))
 							}
@@ -321,17 +323,17 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
-				<section class="cs-panel" aria-labelledby="cs-decisions">
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
 					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05.</span>
-						<span class="overline__italic">Key decisions</span>
+						<span class="cs-accent">05</span>
+						<span class="overline__italic">Key Decisions</span>
 					</h2>
 					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
 						{
 							decisions.map((d) => (
 								<div class="col cs-decision">
 									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--sm">{d.body}</p>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -361,7 +363,7 @@ const pager: PagerItem[] = [
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
 											{item.body.map((p) => (
-												<p class="body body--sm">{p}</p>
+												<p class="body body--md">{p}</p>
 											))}
 										</div>
 									</article>

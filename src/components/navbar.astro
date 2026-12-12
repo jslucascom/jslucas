@@ -18,15 +18,14 @@ const { back, connect } = Astro.props;
 			<!-- Figma header 1557:23192: a lime arrow and "Back", 6 apart, to the homepage's work -->
 			{back && (
 				<a class="header-link header-back" href={back} aria-label="Back to work" data-invert>
-					<svg class="header-back__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+					<svg class="header-back__arrow" data-invert width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 						<path d="M13 3.5L3 13.5M3 3.5V13.5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
 					</svg>
 					<span>Back</span>
 				</a>
 			)}
 		</div>
-		<!-- The case studies put the logo in its own bar below, so the header can blend without blanking the glass -->
-		{back ? <div class="col" /> : <BrandMark />}
+		<div class="col"></div>
 		<div class="col header__end">
 			{connect && (
 				<div class="header-actions" style="view-transition-name: header-actions">
@@ -36,18 +35,16 @@ const { back, connect } = Astro.props;
 		</div>
 	</div>
 </header>
-<!-- Case studies: the logo in a second, identical bar over the header (same .header rules, so it lands in the same
-     place). The header blends with the page under it (_global.scss), and a blend mode on any ancestor of the logo's
-     glass would leave the glass nothing behind it to distort -->
-{back && (
-	<div class="header header--brand container-fluid">
-		<div class="row">
-			<div class="col header__start" />
-			<BrandMark />
-			<div class="col header__end" />
-		</div>
+<!-- The logo, in a bar of its own over the header, laid out by the same .header rules so it lands in the same place.
+     The header blends (difference, _global.scss); the logo doesn't: it switches dark/light at the .dark band edge
+     (header-invert.js), and keeps its glass lens, which a blended ancestor would blank -->
+<div class="header header--brand container-fluid">
+	<div class="row">
+		<div class="col header__start"></div>
+		<BrandMark />
+		<div class="col header__end"></div>
 	</div>
-)}
+</div>
 
 <script type="module" is:inline>
 	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";

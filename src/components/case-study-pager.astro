@@ -23,7 +23,7 @@ const { items } = Astro.props as { items: PagerItem[] };
 					<li class="col-md-6 col-lg-5 d-flex justify-content-center">
 						<a class="cs-pager__link d-flex flex-column align-items-center w-100" href={p.href}>
 							<span class="cs-pager__dir">{p.dir} project</span>
-							<span class="cs-pager__card d-flex flex-column gap-3 w-100">
+							<span class="cs-pager__card d-flex flex-column gap-2 w-100">
 								<span class={`cs-pager__thumb d-block w-100 thumb-bg--${p.thumbBg}`} data-cursor="View">
 									<img src={p.thumb} alt="" loading="lazy" />
 								</span>

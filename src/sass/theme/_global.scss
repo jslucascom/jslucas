@@ -165,6 +165,28 @@ body {
 		}
 	}
 
+	// One header everywhere, blended (difference) with whatever passes under it: Back and "Let's connect" are Linen,
+	// so they read light over dark, dark over light, and shift with images. Their invert bands (header-invert.js) are
+	// held fully light, as the blend does the switching
+	.header:not(.header--brand) {
+		mix-blend-mode: difference;
+
+		[data-invert] {
+			--inv-a: 0px !important;
+			--inv-b: 100% !important;
+		}
+	}
+
+	// The logo's own bar over it (navbar.astro): not blended, so the logo switches dark/light at the .dark band edge
+	// and keeps its glass. Clicks pass through to Back and "Let's connect" underneath
+	.header--brand {
+		pointer-events: none;
+
+		#brand-mark {
+			pointer-events: auto;
+		}
+	}
+
 	#brand-mark {
 		width: vw(160);
 		aspect-ratio: 1000 / 300; // matches logo SVG's own viewBox
@@ -221,30 +243,6 @@ body {
 		-webkit-background-clip: text;
 		background-clip: text;
 		-webkit-text-fill-color: transparent;
-	}
-}
-
-// Case studies: the header sits straight on <body> (no #screen stacking context in the way), so Back and "Let's
-// connect" blend with whatever scrolls under them, screenshots included, not just the .dark bands header-invert.js
-// tracks: they're Linen, and difference turns that dark over light content. The logo is in a bar of its own
-// (.header--brand, navbar.astro) and works as on the homepage, dark, light only over the .dark bands: a blend mode
-// on any ancestor of its glass (.svg-ellipse) would make that ancestor the glass's backdrop root, blanking the glass
-body.case-study .header {
-	&:not(.header--brand) {
-		mix-blend-mode: difference;
-
-		[data-invert] {
-			--inv-a: 0px !important;
-			--inv-b: 100% !important;
-		}
-	}
-
-	&.header--brand {
-		pointer-events: none; // it covers the header's Back and "Let's connect"
-
-		#brand-mark {
-			pointer-events: auto;
-		}
 	}
 }
 

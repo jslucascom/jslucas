@@ -38,66 +38,66 @@ const overview = [
 ];
 
 const context = {
-	title: "Understanding the agency behind the talent",
-	body: "86Talent is a multi-award-winning boutique talent management agency. A five-hour discovery session with the CEO established the agency’s commercial objectives, creative direction and operational needs, informing the information architecture and functionality of the redesign.",
+	title: "Understanding the Agency",
+	body: "I spent five hours with the CEO of 86Talent, a multi-award-winning boutique talent management agency, getting to know the business. That session helped me work out what prospective clients needed from the site and what the agency needed to manage behind the scenes.",
 };
 
 const story = [
 	{
-		n: "02.",
-		label: "The challenge",
-		title: "Untangling an overcomplicated platform",
-		body: "The existing WordPress website was bloated, difficult to navigate and cumbersome to maintain. With over 40 content creators on its roster, the agency needed a simpler way to update talent information without editing individual pages by hand.",
+		n: "02",
+		label: "Challenge",
+		title: "Platform Complexity",
+		body: "The existing WordPress site was difficult to navigate and maintain. With over 40 creators on the roster, updating individual talent pages by hand was becoming unnecessarily time-consuming.",
 	},
 	{
-		n: "03.",
-		label: "The tension",
-		title: "Creative expression without unnecessary complexity",
-		body: "The platform needed to reflect the personality of its talent whilst making discovery straightforward for prospective brands. The agency had a clear creative direction but no formal digital brand guidelines or established accessibility checks.",
+		n: "03",
+		label: "Tension",
+		title: "Creative Flexibility",
+		body: "The site needed to show off the personalities of its creators without making it difficult for brands to find the right person. The agency had a clear creative direction, but no formal digital brand guidelines or established accessibility checks.",
 	},
 	{
-		n: "04.",
-		label: "The solution",
-		title: "A platform built around both audiences",
-		body: "I redesigned and developed the platform from the ground up, combining an interactive talent roster with a modular homepage and structured content management. As the sole designer and developer, I maintained ownership from discovery to deployment.",
+		n: "04",
+		label: "Solution",
+		title: "Two Audiences",
+		body: "I designed and built the site from scratch. The talent roster gives prospective clients a way to explore creators, while the modular homepage and structured CMS allow the agency to manage its own content.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Making talent discovery effortless",
-		body: "A bespoke roster filter lets brands explore creators by niche, name and Instagram audience size, with dynamic sorting and filtering that avoids page reloads.",
+		title: "Talent Discovery",
+		body: "Brands can filter the roster by niche, name and Instagram audience size. Sorting and filtering happen without reloading the page.",
 	},
 	{
-		title: "From 40+ profiles to one spreadsheet",
-		body: "Advanced Custom Fields and WP All Import enable the team to update talent profiles in bulk from a single spreadsheet, rather than maintaining dozens of individual pages.",
+		title: "Spreadsheet Integration",
+		body: "Using Advanced Custom Fields and WP All Import, I gave the agency a way to update its entire roster from one spreadsheet. There was no need to edit dozens of pages individually.",
 	},
 	{
-		title: "Giving the brand digital direction",
-		body: "I evolved the existing creative direction into a cohesive digital identity, establishing accessible colour combinations, typography and reusable interface components.",
+		title: "Digital Brand Direction",
+		body: "I developed the existing creative direction into a set of accessible colour combinations, type styles and reusable interface components.",
 	},
 	{
-		title: "A little more personality",
-		body: "Animated typography, audience counters, editorial carousels and continuous logo marquees bring movement to the modular homepage, showcasing the agency’s talent, achievements, partnerships and values.",
+		title: "Brand Personality",
+		body: "I used animated typography, audience counters, editorial carousels and scrolling logos to give the homepage some of the personality of the agency and its talent.",
 	},
 ];
 
 const outcome = [
 	{
-		n: "06.",
+		n: "06",
 		label: "Roadblocks",
-		title: "Less bloat. More control.",
+		title: "Rebuilding WordPress",
 		body: [
-			"Rather than extending the existing bloated WordPress installation, I rebuilt the platform using Understrap, a lightweight theme starter. Carefully selected plugins, structured content and bespoke functionality stripped the platform back to what the agency actually needed.",
+			"The existing WordPress installation had become unnecessarily complicated. I decided to start again with Understrap rather than inherit the same problems. Where WordPress could handle something natively, I let it. I added plugins and bespoke functionality where the agency needed them.",
 		],
 	},
 	{
-		n: "07.",
-		label: "The result",
-		title: "A simpler platform with measurable results",
+		n: "07",
+		label: "Result",
+		title: "Measurable Results",
 		body: [
-			"The redesign achieved a 37% increase in conversion and a Lighthouse accessibility score of 97/100, balancing commercial performance with a more accessible digital experience.",
-			"The agency can now manage over 40 talent profiles through a single spreadsheet, supported by a streamlined WordPress platform designed for independent content management.",
+			"Following the redesign, conversion increased by 37%. The site also achieved a Lighthouse accessibility score of 97/100.",
+			"The agency can now update over 40 talent profiles from a single spreadsheet.",
 		],
 	},
 ];
@@ -105,7 +105,7 @@ const outcome = [
 const pager: PagerItem[] = [
 	{
 		dir: "Previous",
-		name: "Learn & Win Token System",
+		name: "Learn & Win",
 		href: `${base}work/learn-win/`,
 		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.png`,
 		thumbBg: "salmon",
@@ -156,7 +156,7 @@ const pager: PagerItem[] = [
 						<div class="col-lg-6 col-xl-4 cs-inset-start">
 							<h1 id="cs-title" class="title">{"86Talent"}</h1>
 							<p class="lead">{"Putting exceptional talent in the spotlight."}</p>
-							<p class="body body--sm">{"A bespoke digital platform for an independent, female-led talent management agency. I redesigned and developed the experience from discovery to deployment, balancing creative identity, talent discovery and independent content management."}</p>
+							<p class="body body--md">{"I redesigned and built the website for an independent, female-led talent management agency. Brands needed an easier way to find creators, and the agency needed to manage its growing roster without relying on a developer."}</p>
 						</div>
 
 						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
@@ -198,13 +198,13 @@ const pager: PagerItem[] = [
 
 				<section class="cs-panel" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
-						<span class="cs-accent">01.</span>
+						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>
 					</h2>
 
 					<div class="cs-panel__intro">
 						<h3 class="subhead">{context.title}</h3>
-						<p class="body body--sm">{context.body}</p>
+						<p class="body body--md">{context.body}</p>
 					</div>
 				</section>
 
@@ -237,7 +237,7 @@ const pager: PagerItem[] = [
 										</h2>
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
-											<p class="body body--sm">{item.body}</p>
+											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
 								</div>
@@ -271,17 +271,17 @@ const pager: PagerItem[] = [
 					</div>
 				</div>
 
-				<section class="cs-panel" aria-labelledby="cs-decisions">
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
 					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05.</span>
-						<span class="overline__italic">Key decisions</span>
+						<span class="cs-accent">05</span>
+						<span class="overline__italic">Key Decisions</span>
 					</h2>
 					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
 						{
 							decisions.map((d) => (
 								<div class="col cs-decision">
 									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--sm">{d.body}</p>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -302,7 +302,7 @@ const pager: PagerItem[] = [
 										<div class="cs-card__copy">
 											<h3 class="subhead">{item.title}</h3>
 											{item.body.map((p) => (
-												<p class="body body--sm">{p}</p>
+												<p class="body body--md">{p}</p>
 											))}
 										</div>
 									</article>
