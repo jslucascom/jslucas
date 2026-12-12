@@ -1,10 +1,8 @@
 /**
  * The skill hill: the skill pills in #contact drop and pile up under the form, heaped in the middle, under
  * Matter.js physics.
- * They're released once #contact's top reaches the top of the screen and the hill's floor (where the pile rests) is
- * on screen: the same moment on desktop, where the floor is the section's foot; later on phones, where the hill sits
- * a scroll below the form, so the fall is seen. Dropped one after another onto the same spot in the middle, they
- * heap into a hill; they fall once and stay as a pile.
+ * They're released once #contact's top reaches the top of the screen. Dropped one after another onto the same spot
+ * in the middle, they heap into a hill; they fall once and stay as a pile.
  * Tapping a pill nudges it. Matter.js loads only as #contact comes near.
  *
  * Reduced motion: no fall. The pile is worked out in one go as #contact comes into view, so it's already
@@ -12,11 +10,20 @@
  */
 
 const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js";
-const HILL_SPREAD = 0.14; // how far either side of the middle pills drop, as a share of the hill's width
+const HILL_SPREAD = 0.2; // how far either side of the middle pills drop, as a share of the hill's width (was 0.14)
 const DROP_EVERY = 70; // ms between one pill and the next, so each lands on the heap before the next arrives
 const WALL = 200;
 const SETTLE_MS = 10000; // the most a drop (or a nudge) runs for
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// The mound's outline (skill-hill-mound.svg, 200 × 64, its first, outer path): its top edge, as the two curves either side of its peak,
+// [start, control, control, end] each, left foot to the peak and the peak to the right foot. Its base is y 64.
+// Copied from the SVG's path: change them with it
+const MOUND = { width: 200, base: 64, curves: [
+	[[0, 64], [47.4545, 64], [53.6344, 0], [100, 0]],
+	[[100, 0], [146.366, 0], [151.564, 64], [200, 64]]
+] };
+const MOUND_STEPS = 14; // slices per curve: straight-topped, so each is convex, which Matter.js needs
 
 let matterLoading = null;
 function loadMatter() {
@@ -49,15 +56,19 @@ export function initSkillHill() {
 		onEnter: () => (REDUCED_MOTION.matches ? release() : loadMatter().catch(() => {}))
 	});
 
-	// Never later than the page can scroll, in case #contact ever sits too near the foot to reach it
+	// Released once #contact's top reaches the top of the screen. Never later than the page can scroll, in case
+	// #contact ever sits too near the foot to reach it
 	ScrollTrigger.create({
-		start: () => Math.min(
-			Math.max(documentTop(section), documentTop(hill) + hill.offsetHeight - window.innerHeight),
-			ScrollTrigger.maxScroll(window) - 1
-		),
+		start: () => Math.min(documentTop(section), ScrollTrigger.maxScroll(window) - 1),
 		end: "max",
 		invalidateOnRefresh: true,
 		onEnter: release
+	});
+
+	// And straight away from any link to Contact (the hero nav, the dock, "Let's connect"). The fall only runs while
+	// #contact is on screen, so it plays as the glide brings it in
+	document.addEventListener("click", (e) => {
+		if (e.target.closest?.('a[href$="#contact"]')) release();
 	});
 
 	async function release() {
@@ -92,6 +103,28 @@ function startHill(hill, section) {
 	const rightWall = Bodies.rectangle(0, 0, WALL, 1, { isStatic: true });
 	Composite.add(engine.world, [ground, leftWall, rightWall]);
 
+	// The mound, where its drawing is (.skill-hill__mound): a row of slices under its top edge, as one body
+	const moundImg = hill.querySelector("[data-skill-hill-mound]");
+	let mound = null;
+	function placeMound() {
+		if (mound) Composite.remove(engine.world, mound);
+		mound = null;
+		const box = moundImg?.getBoundingClientRect();
+		if (!box?.width) return;
+		const k = box.width / MOUND.width;
+		const left = box.left - hill.getBoundingClientRect().left, top = height() - MOUND.base * k; // on the floor
+		const at = ([x, y]) => ({ x: left + x * k, y: top + y * k });
+		const edge = MOUND.curves.flatMap((c, i) => [...Array(MOUND_STEPS + 1).keys()].slice(i ? 1 : 0).map((n) => at(bezier(c, n / MOUND_STEPS))));
+		const floor = height() + 10; // a little into the ground, so nothing slips under a foot
+		const parts = edge.slice(1).map((b, i) => {
+			const a = edge[i];
+			const verts = [a, b, { x: b.x, y: floor }, { x: a.x, y: floor }];
+			return Bodies.fromVertices(Matter.Vertices.centre(verts).x, Matter.Vertices.centre(verts).y, [verts]);
+		});
+		mound = Body.create({ parts, isStatic: true, friction: 1, frictionStatic: 10 });
+		Composite.add(engine.world, mound);
+	}
+
 	// Statics are resized by swapping vertices; simplest to rebuild them at the new size
 	function placeBounds() {
 		const w = width();
@@ -101,6 +134,7 @@ function startHill(hill, section) {
 		[leftWall, rightWall].forEach((wall) => Body.setVertices(wall, Matter.Vertices.fromPath(`0 0 ${WALL} 0 ${WALL} ${h * 4} 0 ${h * 4}`)));
 		Body.setPosition(leftWall, { x: -WALL / 2, y: h / 2 });
 		Body.setPosition(rightWall, { x: w + WALL / 2, y: h / 2 });
+		placeMound();
 	}
 	placeBounds();
 
@@ -122,8 +156,8 @@ function startHill(hill, section) {
 				restitution: 0,
 				density: 0.005,
 				angle: (Math.random() - 0.5) * Math.PI * 0.5, // up to 45° off flat, so they stack rather than topple
-				friction: 1,
-				frictionStatic: 2,
+				friction: 0.4, // a little slip, so the heap slumps into a flatter, wider hill (was 1 and 2)
+				frictionStatic: 0.6,
 				frictionAir: 0.06
 			}
 		);
@@ -146,7 +180,10 @@ function startHill(hill, section) {
 			const { pill } = body;
 			const x = body.position.x - pill.offsetWidth / 2;
 			const y = body.position.y - pill.offsetHeight / 2;
-			pill.style.transform = `translate(${x}px, ${y}px) rotate(${body.angle}rad)`;
+			// translate and rotate, not transform: CSS applies those before a hover's scale (_skill-hill.scss), so the
+			// pill grows about its own centre. Scaled before a transform, its whole move across the hill grew too
+			pill.style.translate = `${x}px ${y}px`;
+			pill.style.rotate = `${body.angle}rad`;
 		}
 	}
 
@@ -228,6 +265,12 @@ function startHill(hill, section) {
 			run();
 		}
 	}).observe(hill);
+}
+
+// A point on a cubic Bézier [p0, p1, p2, p3] at t
+function bezier([p0, p1, p2, p3], t) {
+	const u = 1 - t;
+	return [0, 1].map((i) => u ** 3 * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t ** 3 * p3[i]);
 }
 
 function shuffle(array) {

@@ -1,0 +1,23 @@
+---
+// The header's logo, #brand-mark (glass lens, light over .dark sections), in its centre column. navbar.astro puts
+// it in the header on the homepage, and in a bar of its own over the header on the case studies.
+import SvgFilter from "./svg-filter.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<div class="col d-flex justify-content-center">
+	<a href={`${base}#intro`} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
+		<span class="site-logo svg-ellipse" aria-hidden="true">
+			<img
+				src={`${base}images/logo/jslucas-logo-dark-oval-flat.svg`}
+				alt="Jslucas"
+			/>
+			<!-- Light copy of the logo, shown only where a .dark section sits behind it (header-invert.js) -->
+			<span class="site-logo__light" data-invert></span>
+		</span>
+		<SvgFilter shape="ellipse" />
+		<!-- The custom cursor's lenses (_custom-cursor.scss) -->
+		<SvgFilter shape="cursor" />
+	</a>
+</div>

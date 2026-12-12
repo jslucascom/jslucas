@@ -48,6 +48,7 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	background-color: $off-black;
+	cursor: default;
 	overflow-x: clip; // not hidden: with html's above, hidden would make body its own scroller and break sticky
 
 	&.hero-active {
@@ -64,6 +65,12 @@ body {
 	}
 
 	&:not(.hero-active) {
+
+		// "Let's connect" comes in with the logo, tagline and skill cards, after the title (scroll-controls.js initDock)
+		#screen #header-connect {
+			clip-path: inset(-50% 100% -50% -10%);
+			pointer-events: none;
+		}
 
 		#dock {
 			clip-path: inset(-50% 100% -50% -10%);
@@ -173,8 +180,7 @@ body {
 			width: 100%;
 			height: 100%;
 			overflow: hidden;
-			border-radius: 50%;
-			border: max(1.6px, #{vw(2.4)}) solid $off-black;
+			border-radius: 50%; // clips the glass (.svg-ellipse's backdrop-filter) to the oval; the SVG draws the border
 		}
 
 		// Light oval border, painted over the dark one only inside the .dark band
@@ -197,7 +203,7 @@ body {
 			transform: translateX(-50%);
 			aspect-ratio: 2000 / 600;
 			background-color: $linen;
-			mask-image: url('/jslucas/images/logo/jslucas-logo-dark-oval-flat-no-border.svg'), $inv-band;
+			mask-image: url('/jslucas/images/logo/jslucas-logo-dark-oval-flat.svg'), $inv-band;
 			mask-size: 100% 100%;
 			mask-repeat: no-repeat;
 			mask-composite: intersect;
@@ -220,9 +226,39 @@ body {
 
 // Case studies: the header sits straight on <body> (no #screen stacking context in the way), so it can blend with
 // whatever scrolls under it, screenshots included, not just the .dark bands header-invert.js tracks. Everything in
-// it is Linen, and difference turns that dark over light content
+// it is Linen, and difference turns that dark over light content. The logo is in a bar of its own (.header--brand,
+// navbar.astro): a blend mode on any ancestor of its glass (.svg-ellipse) would make that ancestor the glass's
+// backdrop root, leaving it nothing behind to distort. So the logo blends inside the glass, with the glass's result
 body.case-study .header {
-	mix-blend-mode: difference;
+	&:not(.header--brand) {
+		mix-blend-mode: difference;
+	}
+
+	&.header--brand {
+		pointer-events: none; // it covers the header's Back and "Let's connect"
+
+		#brand-mark {
+			pointer-events: auto;
+
+			&::after {
+				display: none; // drawn inside the glass instead, below, where it can blend
+			}
+		}
+
+		.site-logo > *,
+		.site-logo::after {
+			mix-blend-mode: difference;
+		}
+
+		.site-logo::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: 50%;
+			border: max(1.6px, #{vw(2.4)}) solid $linen;
+			pointer-events: none;
+		}
+	}
 
 	#brand-mark,
 	#brand-mark .site-logo__light,

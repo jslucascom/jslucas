@@ -52,6 +52,40 @@ $gutter-m: var(--gutter-m);
 		height: 100vh;
 	}
 
+	// The skill cards' dark band follows the intro's cream right under it, so through the push it would lie over the
+	// laptop's keyboard and trackpad. Hidden until the hero lands, then faded in over the laptop; the cards swipe in
+	// after (scroll-controls.js, initUspSwipe)
+	#usps {
+		transition: opacity .7s ease-in-out; // HERO_FADE
+	}
+
+	body:not(.hero-active) #usps {
+		visibility: hidden;
+		opacity: 0;
+		transition: none;
+	}
+
+	// The laptop stays painted under that fade (html.hero-fading, HERO_FADE long), though the hero has handed over and
+	// even gone (hero-gone, where it's display: none). At no height then: the page has already moved up without it
+	html.hero-fading {
+		section#hero,
+		section#hero .hero { // section#: over _section.scss's body.hero-active section#hero .hero
+			visibility: visible;
+		}
+
+		&.hero-gone #hero {
+			display: flex;
+			min-height: 0;
+			height: 0;
+			padding: 0;
+		}
+
+		// #main's own linen (_global.scss main.active) would cover it; #screen has its cream, #usps its dark
+		main.active {
+			background-color: transparent;
+		}
+	}
+
 	// The pause: overflow, not just Lenis, as touch scrolling is native (it also stops a flick's momentum)
 	html.is-scroll-locked,
 	html.is-scroll-locked body {
@@ -62,6 +96,9 @@ $gutter-m: var(--gutter-m);
 	// The cream stops short of the gap, so #portfolio shows through it. Its background, not a mask or clip-path
 	// on #screen: either would also cut off #brand-mark, fixed inside it, once #screen scrolls up from under it
 	body.hero-active .intro-fits #screen {
+		// The push leaves #screen clipped to the model's screen, which ends where this cream does (laptop-3d.js
+		// pushPlan). Landed, the cream is this background, and a clip would cut off #brand-mark once #screen scrolls
+		clip-path: none !important;
 		background-color: transparent;
 		background-image: linear-gradient($linen calc(100% - var(--intro-gap, 0px)), transparent 0);
 
@@ -87,10 +124,13 @@ $gutter-m: var(--gutter-m);
 			// name and role under it. 24 top and sides, 32 at the foot; the space left over splits evenly above the
 			// laptop and above the heading (their auto margins), as Figma's space-between.
 			// Pinned top and bottom, not given a height: Safari's floating bottom bar (iOS 26) sits over the page, and
-			// even 100svh runs under it, but a fixed box's bottom: 0 is kept above it (as the dock is)
+			// even 100svh runs under it, but a fixed box's bottom: 0 is kept above it (as the dock is).
+			// No min-height: .sticky-inner's 100vh (_section.scss) is the screen with the toolbars tucked away, so in
+			// Chrome on iPhone, on load, with them showing, it pushed the name and role under the bottom toolbar
 			.hero {
 				bottom: 0;
 				height: auto;
+				min-height: 0;
 				padding: vw(24) $gutter-m vw(32);
 				gap: 0;
 			}
@@ -154,7 +194,7 @@ $gutter-m: var(--gutter-m);
 				text-align: left;
 
 				em {
-					font-weight: 700;
+					font-weight: 600;
 				}
 			}
 
@@ -176,7 +216,7 @@ $gutter-m: var(--gutter-m);
 				font-size: vw(12);
 			}
 
-			// Under the fitted laptop (laptop-3d.js placeShadow). The artwork is 61.4% of the SVG's width,
+			// Under the fitted laptop (laptop-3d.js placeShadow). The shadow is 61.4% of the PNG's width,
 			// so 1.8× the laptop makes it a touch wider than the laptop itself.
 			.laptop-shadow {
 				top: var(--laptop-rest-bottom, 50vh);
@@ -198,7 +238,7 @@ $gutter-m: var(--gutter-m);
 			// in that band (246 tall at 393) with the logo above it
 			.intro-heading {
 				--px: calc((100vw - 2 * var(--gutter-m)) / 1248);
-				padding-top: calc(64 * var(--px-page));
+				padding-top: calc(85 * var(--px-page));
 				padding-inline: $gutter-m;
 			}
 
@@ -207,10 +247,14 @@ $gutter-m: var(--gutter-m);
 				width: calc(1248 * var(--px));
 			}
 
+			.intro-title__line {
+				height: 1.2em;
+			}
+
 			// Figma 1983:10291: 40 under the title, the two tagline lines 4 apart
 			.intro-tagline {
 				gap: vw(24);
-				padding-top: vw(40);
+				padding-top: vw(20);
 				padding-inline: $gutter-m;
 			}
 
@@ -223,7 +267,7 @@ $gutter-m: var(--gutter-m);
 				max-width: none;
 				font-size: vw(20);
 				font-weight: 600;
-				line-height: 1.6;
+				line-height: 1.4;
 				text-wrap: balance;
 			}
 
@@ -238,6 +282,7 @@ $gutter-m: var(--gutter-m);
 		// One column, 16 apart
 		&#usps {
 			padding: vw(32) $gutter-m vw(40);
+			overflow-x: clip; // the cards swipe in from off the right as the hero lands (scroll-controls.js, initUspSwipe)
 
 			.usps__list {
 				flex-direction: column;
@@ -494,10 +539,15 @@ $gutter-m: var(--gutter-m);
 			// The pile rests on the hill's bottom edge (skill-hill.js): lifted 20 clear of the parked dock (24 off the
 			// bottom, 56 tall), as the lowest pills settle ~15 into the floor, so no pill sits behind it
 			.skill-hill {
-				bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+				// bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 
 				&__pill {
 					pointer-events: none;
+				}
+
+				// Smaller than desktop's: at its full 288 it's three quarters of the screen and heaps the pile up past the form
+				&__mound {
+					width: vw(176);
 				}
 			}
 

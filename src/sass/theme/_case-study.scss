@@ -9,7 +9,6 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	background-color: $off-black;
 	color: $linen;
 
-
 	main.cs-main {
 		position: static;
 		opacity: 1;
@@ -25,6 +24,11 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 		@media (max-width: $mobile-max) {
 			--bs-gutter-x: 40px;
 		}
+	}
+
+
+	section.dock-holder {
+		height: 0;
 	}
 }
 
@@ -531,7 +535,7 @@ $cs-hero-height: max(100svh, 800px);
 		border-radius: 64px;
 		font-size: vw(12);
 		font-style: italic; // as the "Toggle brand:" overline beside it
-		font-weight: 700;
+		font-weight: 600;
 		letter-spacing: 0.02em;
 		line-height: 1;
 		text-transform: uppercase;

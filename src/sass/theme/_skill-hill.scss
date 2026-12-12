@@ -1,11 +1,23 @@
 // The skill hill (skill-hill.js): pills in #contact that drop and heap up in the middle, under the form, once the
-// hill's floor is 90vh down the screen. Matter.js sets each pill's transform every frame; the pills stay
+// hill's floor is 90vh down the screen. Matter.js sets each pill's translate and rotate every frame; the pills stay
 // hidden until the hill is released (.is-live), so nothing flashes at the top. #contact clips the pile (_section.scss).
 .skill-hill {
 	position: absolute;
 	inset: 0;
 	z-index: 0; // under .contact-box
 	pointer-events: none;
+
+	// Bottom centre, on the hill's floor, under the pills (they come after it). Shown from the start: the pills land
+	// on it. skill-hill.js reads its box for the physics, so the drawn and the solid shapes match
+	&__mound {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		width: vw(200); // the SVG's own width; its height follows (200 × 64)
+		height: auto;
+		max-width: none;
+		transform: translateX(-50%);
+	}
 
 	&:not(.is-live) .skill-hill__pill {
 		visibility: hidden;
@@ -32,8 +44,8 @@
 		pointer-events: auto;
 		cursor: pointer;
 		user-select: none;
-		will-change: transform;
-		transition: opacity .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
+		will-change: translate, rotate;
+		transition: opacity .18s ease, scale .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
 
 		// The category dot
 		&::before {
@@ -47,6 +59,7 @@
 
 		&:hover {
 			opacity: 1;
+			scale: 1.1; // about the pill's centre: applied after the translate and rotate skill-hill.js sets every frame
 			color: $linen;
 			background-color: #1C1C1C;
 			border-color: color-mix(in srgb, var(--skill-colour) 60%, transparent);

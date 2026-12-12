@@ -2,7 +2,7 @@
 // The one site header, on the homepage and the case studies (case-study-layout.astro): the fixed #brand-mark
 // (glass lens, light over .dark sections). Figma header (823:3795) is logo only; section links live in the dock
 // (dock.astro). The case studies add a back link on the left and "Let's connect" on the right.
-import SvgFilter from "./svg-filter.astro";
+import BrandMark from "./brand-mark.astro";
 import ConnectButton from "./connect-button.astro";
 
 export interface Props {
@@ -10,7 +10,6 @@ export interface Props {
 	connect?: string; // the Email pill's href for "Let's connect", right
 }
 const { back, connect } = Astro.props;
-const base = import.meta.env.BASE_URL;
 ---
 
 <header class="header container-fluid">
@@ -26,21 +25,8 @@ const base = import.meta.env.BASE_URL;
 				</a>
 			)}
 		</div>
-		<div class="col d-flex justify-content-center">
-			<a href={`${base}#intro`} id="brand-mark" aria-label="Jslucas, homepage" data-invert>
-				<span class="site-logo svg-ellipse" aria-hidden="true">
-					<img
-						src={`${base}images/logo/jslucas-logo-dark-oval-flat-no-border.svg`}
-						alt="Jslucas"
-					/>
-					<!-- Light copy of the logo, shown only where a .dark section sits behind it (header-invert.js) -->
-					<span class="site-logo__light" data-invert></span>
-				</span>
-				<SvgFilter shape="ellipse" />
-				<!-- The custom cursor's lenses (_custom-cursor.scss) -->
-				<SvgFilter shape="cursor" />
-			</a>
-		</div>
+		<!-- The case studies put the logo in its own bar below, so the header can blend without blanking the glass -->
+		{back ? <div class="col" /> : <BrandMark />}
 		<div class="col header__end">
 			{connect && (
 				<div class="header-actions" style="view-transition-name: header-actions">
@@ -50,6 +36,18 @@ const base = import.meta.env.BASE_URL;
 		</div>
 	</div>
 </header>
+<!-- Case studies: the logo in a second, identical bar over the header (same .header rules, so it lands in the same
+     place). The header blends with the page under it (_global.scss), and a blend mode on any ancestor of the logo's
+     glass would leave the glass nothing behind it to distort -->
+{back && (
+	<div class="header header--brand container-fluid">
+		<div class="row">
+			<div class="col header__start" />
+			<BrandMark />
+			<div class="col header__end" />
+		</div>
+	</div>
+)}
 
 <script type="module" is:inline>
 	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";

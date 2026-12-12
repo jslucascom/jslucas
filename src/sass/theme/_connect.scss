@@ -11,7 +11,7 @@
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		gap: 6px;
 		height: 32px;
 		padding: 0 12px;
 		border: 1px solid $dark-grey;
@@ -134,6 +134,25 @@
 				@include visually-hidden;
 			}
 		}
+	}
+
+	// In the fixed header the toggle's icons track the .dark band behind them, as its label does (header-invert.js
+	// sets --inv-a / --inv-b on each): Off Black over light, Linen over dark. An SVG's stroke can't take a gradient
+	// from CSS, so each is drawn as a mask over one, and its own stroke hidden
+	> .connect__pill .connect__icon[data-invert] {
+		color: transparent;
+		background: linear-gradient(to bottom,
+				$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
+				$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
+		mask: var(--icon) center / 100% 100% no-repeat;
+	}
+
+	.connect__icon--bubble[data-invert] {
+		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1.5 1.5h13v10H6l-3.5 3v-3h-1z' stroke-linejoin='round'/%3E%3Cpath d='M4.5 5h7M4.5 8h5'/%3E%3C/svg%3E");
+	}
+
+	.connect__icon--close[data-invert] {
+		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M2.5 2.5l11 11M13.5 2.5l-11 11'/%3E%3C/svg%3E");
 	}
 
 	@media (prefers-reduced-motion: reduce) {

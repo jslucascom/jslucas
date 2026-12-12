@@ -33,7 +33,7 @@ body.hero-active .svg-ellipse {
 #dock {
 	@include font-display-sans;
 	position: fixed;
-	bottom: 32px;
+	bottom: 20px;
 	left: 50%;
 	z-index: 999;
 	display: flex;

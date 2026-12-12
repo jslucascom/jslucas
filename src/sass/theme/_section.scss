@@ -90,7 +90,7 @@ section {
 		}
 
 		.hero__name {
-			font-weight: 700;
+			font-weight: 600;
 			color: $linen;
 		}
 
@@ -105,7 +105,7 @@ section {
 		}
 
 		.hero__link {
-			font-weight: 700;
+			font-weight: 600;
 			color: $linen;
 			text-decoration: none;
 			transition: opacity .2s;
@@ -146,7 +146,7 @@ section {
 			@include font-display-serif;
 			font-size: vw(96);
 			font-weight: 100;
-			line-height: 1.2;
+			line-height: 1.4;
 			color: #fff;
 			text-wrap: initial;
 
@@ -275,7 +275,7 @@ section {
 			width: vw(1260);
 			max-width: 100%;
 			margin: 0;
-			padding-top: vw(80);
+			padding-top: 0;
 			font-size: vw(180);
 			line-height: 1.2;
 			letter-spacing: 0;
@@ -286,65 +286,100 @@ section {
 		.intro-title__line {
 			position: relative; // paints over the badge
 			display: block;
-			height: 1em;
+			height: 1.1em;
 
 			&--italic {
 				font-style: italic;
 			}
 		}
 
-		// Figma 2139:18570: "Hire a" (SFC Steal Deal 72) in an orange brush ring. The badge is 267×118, its top-left
-		// corner 92 in and 21.6 down the title's box (Figma's 170, -58.4 from its 1416-wide title, less the 78 each
-		// side the site's 1260 is narrower, plus the 80 padding-top), turned -4° about that corner, as Figma does
-		.intro-title__badge {
-			position: absolute;
-			top: vw(21.625);
-			left: vw(92);
-			width: vw(267);
-			height: vw(118);
-			transform: rotate(-4deg);
-			transform-origin: 0 0;
+		// The title and "My solution / is simple." laid over it (.intro-title too, so it's set the same)
+		.intro-title-wrap {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			width: 100%;
 		}
 
-		// The ring's 260×112 ellipse sits 2.89, 3.82 into the badge; its export carries half the 8 stroke each side
+		// What the laptop's screen says until the hero lands, then it ticks over to the title (scroll-controls.js):
+		// on the title's two lines, at its width, centred
+		.intro-title.intro-solution {
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			margin-inline: auto;
+			font-style: normal;
+			white-space: nowrap;
+			pointer-events: none;
+		}
+
+		.intro-solution__line {
+			display: block;
+			height: 1em;
+		}
+
+		// Figma 2139:18570 (Dec 2026): "Hire a" (SFC Steal Deal 80) in an orange brush ring, in a 296 × 150 frame turned
+		// -4° about its centre. That centre is 392.18 left of the title's middle and 15.77 below its first line's top.
+		// The title here is 180, not Figma's 160, so everything in it is Figma's px × 1.125 ($intro-k) to stay on
+		// the letters (Figma's "C" of "Codes!" at 720 lands on the site's 715)
+		$intro-k: 180 / 160;
+
+		.intro-title__badge {
+			position: absolute;
+			top: vw(-80 * $intro-k); // 80: the title's padding-top, above its first line
+			left: vw(30 * $intro-k); // 630: the middle of the 1260 title
+			width: vw(296 * $intro-k);
+			height: vw(150 * $intro-k);
+			transform: rotate(-4deg);
+		}
+
+		// The ring's Dec 2026 export (297 × 142) is a little bigger than Figma's 276 × 120 ellipse (9.15, 15.27 into
+		// the frame), so it's centred where that ellipse's last export (286.46 × 128.9, bleeding 4.44 left, 5.21 up) was:
+		// 147.94, 74.51 into the frame
 		.intro-title__ring {
 			position: absolute;
-			top: vw(3.82 - 4);
-			left: vw(2.89 - 4);
-			width: vw(267);
-			height: vw(119);
+			top: vw((74.51 - 142 / 2) * $intro-k);
+			left: vw((147.94 - 297 / 2) * $intro-k);
+			width: vw(297 * $intro-k);
+			height: vw(142 * $intro-k);
 			overflow: visible;
 		}
 
-		// Text box 142 wide at 54.87, 26.92, centred: its middle is 125.87 across the 267
+		// Text box 160 wide, its middle 141.13 across the frame and its top 38.38 down
 		.intro-title__badge .font-display {
 			position: absolute;
-			top: vw(26.92);
-			left: 0;
-			right: vw(267 - 2 * 125.87);
+			top: vw(38.38 * $intro-k);
+			left: vw((141.13 - 80) * $intro-k);
+			width: vw(160 * $intro-k);
 			display: block; // not flex: its split letters would be flex items, losing the space in "Hire a"
 			text-align: center;
-			font-size: vw(72);
+			font-size: vw(80 * $intro-k);
 			font-weight: 400;
 			line-height: 1;
 			white-space: nowrap;
 			color: $off-black;
 		}
 
+		// Figma 2139:18515: 411 × 11, from under the "C" of "Codes!", 15 under the line (175 down from its top, 36
+		// left of the middle). Its export bled 7.48 left; the Dec 2026 one (407 × 24) starts at the same thick, round
+		// left end, so it's placed by that. Placed in the italic line's box
 		.intro-title__underline {
 			position: absolute;
-			top: vw(163.6);
-			left: vw(595);
-			width: vw(418.573);
-			height: vw(17.891);
+			top: vw(180 * $intro-k);
+			left: vw(630 - (36 + 7.48) * $intro-k);
+			width: vw(407 * $intro-k);
+			height: vw(24 * $intro-k);
 			max-width: none; // wiped in from the left once the laptop zoom ends (scroll-controls.js, initIntroAccents)
 		}
 
-		// 40 under the title (Figma 1946:9600): the H4 lead, then the role 8 under it, both Ink Black
+		// Figma 1946:9600, 64 under the title (× $intro-k, as the title): the H4 lead, then the role 8 under it, both
+		// Ink Black. Any less and the underline, 15 under "Codes!", runs into the lead
 		.intro-tagline {
 			gap: vw(32);
 			width: 100%;
-			padding-top: vw(40);
+			padding-top: vw(64 * $intro-k);
 			padding-inline: vw(48);
 			text-align: center;
 			color: $off-black;
@@ -579,10 +614,8 @@ section {
 			@include font-sans;
 			font-size: vw(12);
 			font-style: italic;
-			font-weight: 700;
+			font-weight: 600;
 			line-height: 1.8;
-			letter-spacing: .08em;
-			text-transform: uppercase;
 			color: $linen;
 		}
 
@@ -597,7 +630,7 @@ section {
 	}
 
 	&#contact {
-		min-height: 100vh;
+		min-height: calc(100vh - 86px);
 		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
 		justify-content: center; // the column centred on the screen, the hill heaped behind its foot
 		background-color: $off-black; // Figma contact-section: Ink Black
@@ -610,7 +643,7 @@ section {
 			justify-content: center;
 			width: 100%;
 			pointer-events: none; // the pile stays tappable either side of the column
-			padding-bottom: vw(120);
+			padding-bottom: vw(80);
 		}
 
 		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides, 4 radius), in "Nav": General Sans Semibold 12
@@ -634,7 +667,7 @@ section {
 		.contact {
 			display: flex;
 			flex-direction: column;
-			gap: vw(32);
+			gap: vw(40);
 			width: 100%;
 			max-width: max(320px, #{vw(692)});
 			pointer-events: auto;
@@ -653,7 +686,7 @@ section {
 
 		// Figma "Paragraph/SM", 8 under the title
 		.contact__intro {
-			margin: vw(8) 0 0;
+			margin: vw(12) 0 0;
 			@include font-body;
 			font-size: max(14px, #{vw(14)});
 			line-height: 1.6;
@@ -766,6 +799,11 @@ section {
 		}
 	}
 
+	&.dock-holder {
+		height: 86px;
+		background-color: $carbon;
+	}
+
 	// Figma "usps" (2137:18242): four cards in a row, 24 apart, 48 round. Each a Graphite hairline, 8 round, 24 in:
 	// "H5/Desktop" title in Linen over "Paragraph/XS" in Pebble
 	&#usps {
@@ -834,7 +872,7 @@ section {
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(24); // title to filters
+			gap: vw(28); // title to filters
 			color: $linen;
 		}
 
@@ -934,7 +972,6 @@ section {
 		}
 
 		.tag-button__label {
-			padding-top: vw(2); // optical centring, as Figma
 			white-space: nowrap;
 		}
 

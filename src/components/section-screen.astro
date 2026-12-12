@@ -10,34 +10,48 @@ const { CustomClass = "section section-screen" } = Astro.props;
 
 <div class="sticky-screen-container" id="intro">
 	<section class={CustomClass} id="screen" data-section="screen">
-		<Navbar />
+		<Navbar connect="#contact" />
 		<!-- 150vh of content in the 100vh sticky #screen: the title centred in the first 100vh, the tagline in the
 		     50vh below. Scrolled up by the page after the hero lands (scroll-controls.js, initIntroScroll). -->
 		<div class="intro-scroll">
 		<div class="container-fluid intro-heading">
 			<!-- Figma #intro (583:1179): IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. "Hire a" in an
 			     orange ring over "Product", an orange stroke under "Codes!" -->
+			<div class="intro-title-wrap">
 			<h1 class="h1-jumbo intro-title" id="h1" aria-label="Hire a Product Designer Who Codes!">
 				<span class="intro-title__badge">
-					<!-- Figma 2139:18572, a brush stroke: thick (8) at its right-hand end, thinning as it goes round
-					     anticlockwise. Inline so it can draw in from that end: the mask's stroke follows the brush's
-					     centre line, and scroll-controls.js (initIntroAccents) runs its dash from 1 (hidden) to 0 -->
-					<svg class="intro-title__ring" viewBox="0 0 267 119" width="267" height="119" aria-hidden="true">
+					<!-- The ring (Dec 2026 export, 297 × 142; Figma 2139:18572), a brush stroke: thick (11) at its right-hand end,
+					     thinning (to 6) as it goes round anticlockwise. Inline so it can draw in from that end: the mask's stroke
+					     runs along the brush's centre line (traced from this outline: midway between its outer and inner edges,
+					     from the thick end to the thin one), 14 wide to cover it, and scroll-controls.js (initIntroAccents) runs
+					     its dash from 1.02 (hidden) to 0 -->
+					<svg class="intro-title__ring" viewBox="0 0 297 142" width="297" height="142" aria-hidden="true">
 						<defs>
-							<mask id="intro-ring-draw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="287" height="139">
-								<path class="intro-title__ring-draw" d="M262.49 56.42C259.51 46.98 253.10 38.98 245.55 32.73C211.95 7.12 167.45 1.74 126.24 3.80C101.30 5.60 76.43 10.52 52.97 19.28C31.02 28.09 2.25 41.45 2.70 68.57C6.03 95.49 36.39 104.68 59.35 110.34C83.80 115.73 109.10 117.16 134.05 115.52C168.86 112.56 204.71 101.61 230.31 76.98C237.16 69.98 242.80 61.38 244.65 51.65" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" />
+							<mask id="intro-ring-draw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="317" height="162">
+								<path class="intro-title__ring-draw" d="M291.09 78.17 L289.28 69.16 L286.05 60.57 L281.54 52.57 L275.80 45.40 L269.21 39.00 L262.09 33.19 L254.52 27.98 L246.56 23.39 L238.28 19.39 L229.75 15.97 L221.02 13.09 L212.14 10.70 L203.16 8.78 L194.09 7.28 L184.96 6.17 L175.80 5.42 L166.62 4.98 L157.43 4.85 L148.23 4.98 L139.05 5.36 L129.89 6.12 L120.76 7.18 L111.66 8.52 L102.62 10.16 L93.64 12.12 L84.74 14.41 L75.93 17.05 L67.24 20.04 L58.68 23.40 L50.33 27.24 L42.16 31.46 L34.25 36.14 L26.72 41.40 L19.74 47.38 L13.60 54.21 L8.69 61.96 L5.44 70.55 L4.18 79.63 L5.76 88.64 L9.50 97.02 L14.95 104.41 L21.66 110.67 L29.20 115.92 L37.28 120.30 L45.69 124.00 L54.33 127.15 L63.10 129.88 L72.02 132.12 L81.03 133.95 L90.11 135.39 L99.23 136.48 L108.40 137.22 L117.58 137.63 L126.77 137.73 L135.96 137.53 L145.14 137.06 L154.30 136.23 L163.42 135.09 L172.49 133.62 L181.51 131.82 L190.44 129.67 L199.28 127.15 L208.00 124.24 L216.57 120.92 L224.97 117.17 L233.15 112.99 L241.09 108.36 L248.75 103.27 L255.97 97.59 L262.57 91.20 L268.20 83.95 L272.38 75.78" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 2" />
 							</mask>
 						</defs>
-						<path mask="url(#intro-ring-draw)" fill="#F2911B" d="M258.677 57.6334C258.995 58.6456 259.701 59.4884 260.644 59.9755C261.586 60.4627 262.687 60.5543 263.702 60.231C264.717 59.9077 265.563 59.1962 266.05 58.2538C266.537 57.3114 266.626 56.2153 266.3 55.2058C262.979 44.8481 255.988 36.2922 248.029 29.7497C212.68 3.15991 167.907 -1.71514 126.014 0.459045C100.739 2.39305 75.6887 7.46326 51.8946 16.446C29.8009 25.6094 -0.254208 38.7728 0.00143632 68.7599C4.15598 98.42 35.6947 106.887 58.8235 112.676C83.5966 118.025 109.044 119.342 134.197 117.59C169.423 114.418 205.44 103.33 231.472 78.1146C238.435 70.933 244.237 62.0644 246.119 51.9337C246.192 51.5443 246.107 51.1412 245.883 50.8133C245.659 50.4855 245.315 50.2597 244.926 50.1855C244.537 50.1112 244.134 50.1946 243.805 50.4171C243.476 50.6395 243.249 50.9828 243.173 51.3716C241.362 60.7015 235.881 69.0181 229.147 75.8443C203.98 99.8931 168.289 110.704 133.908 113.455C109.159 114.974 84.0082 113.444 59.8752 108.012C37.0887 102.476 7.90281 92.559 5.40508 68.382C4.75808 44.1332 32.2318 30.5712 54.0375 22.107C77.1733 13.5867 101.852 8.79871 126.466 7.1329C166.996 5.19739 211.215 11.0753 243.073 35.7078C250.206 41.6722 256.033 49.1116 258.677 57.6334Z" />
+						<path mask="url(#intro-ring-draw)" fill="#F2911B" d="M285.63 78.8457C285.795 80.295 286.529 81.6173 287.674 82.5211C288.819 83.4249 290.281 83.8364 291.736 83.6653C293.19 83.4941 294.516 82.7546 295.42 81.6097C296.324 80.4648 296.731 79.0083 296.555 77.5602C295.154 65.517 289.973 54.0514 282.518 44.8C245.346 3.29116 187.812 -2.26089 137.412 0.649226C109.445 2.84849 81.5658 8.63845 55.5525 19.8502C31.1686 31.1869 0.0215827 47.9642 -0.000380265 81.5375C4.69383 114.72 37.9355 126.587 63.5694 134.034C90.8157 141.124 119.067 142.571 146.841 140.498C184.613 137.287 222.692 126.822 253.645 103.567C262.483 96.5388 270.93 88.1151 275.193 76.81C275.463 76.0649 275.426 75.2414 275.091 74.5213C274.757 73.8012 274.151 73.2434 273.407 72.97C272.663 72.6967 271.841 72.73 271.12 73.062C270.398 73.3941 269.837 73.9978 269.561 74.7408C269.561 74.7408 269.561 74.7408 269.561 74.7408C265.954 84.2146 258.2 92.1089 249.805 98.6354C220.352 120.482 182.957 130.634 146.324 133.416C119.204 135.243 91.6484 133.579 65.5686 126.573C40.7387 119.659 10.8888 106.209 8.32961 80.9788C7.76667 55.6013 35.4427 38.3669 59.1031 28.093C83.9711 17.5869 111.029 12.1399 138.11 10.225C186.643 7.40526 242.521 14.9502 274.094 51.4778C280.415 59.4716 284.535 68.8913 285.63 78.8457Z" />
 					</svg>
-					<span split-text letters-slide-up class="font-display">Hire a</span>
+					<span class="font-display intro-title__hire">Hire a</span><!-- slides in from the left with the ring (initIntroAccents) -->
 				</span>
-				<span split-text ticker-line class="intro-title__line">Product Designer</span>
+				{" "}<!-- word gaps in the heading's text for search; whitespace in its flex column doesn't show -->
+				<span split-text ticker-line class="intro-title__line">Product Designer</span>{" "}
 				<span split-text ticker-line class="intro-title__line intro-title__line--italic">
 					Who Codes!
-					<img class="intro-title__underline" src="/jslucas/images/intro-underline-orange.svg" alt="" width="419" height="18" />
+					<svg class="intro-title__underline" width="407" height="24" viewBox="0 0 407 24" fill="none" aria-hidden="true">
+						<path d="M7.06399 8.78087C5.07679 8.87168 3.21703 9.74967 1.89468 11.236C0.572275 12.7215 -0.104398 14.6936 0.0126843 16.7042C0.129766 18.7148 1.03077 20.595 2.51666 21.917C4.0026 23.2398 5.95169 23.896 7.93601 23.7555C7.93601 23.7555 7.93601 23.7555 7.93601 23.7555C14.6359 23.2819 21.3915 22.7971 28.167 22.3077C141.153 14.3476 254.301 4.55973 367.258 9.68447C375.499 10.1292 383.764 10.624 391.872 11.5694C395.086 11.9728 398.658 12.4247 401.13 13.3143C401.365 13.3923 401.633 13.5916 401.416 13.4074C401.353 13.3382 401.284 13.2849 401.137 13.0252C401.005 12.787 400.882 12.4006 400.9 11.9911C400.908 11.5869 401.068 11.2079 401.176 11.0393C401.274 10.8798 401.36 10.7925 401.408 10.7475C401.569 10.624 401.314 10.8219 401.074 10.9257C400.763 11.0716 400.516 11.1695 400.134 11.3053C398.733 11.7936 397.19 12.1688 395.527 12.5331C394.887 12.6723 394.326 13.0631 393.966 13.6151C393.607 14.1673 393.478 14.8353 393.609 15.4769C393.74 16.1185 394.121 16.6824 394.668 17.0492C395.216 17.4156 395.885 17.555 396.529 17.4318C396.529 17.4318 396.529 17.4318 396.529 17.4318C398.315 17.0815 399.951 16.7421 401.775 16.1605C402.29 15.9891 402.631 15.8727 403.217 15.6158C403.706 15.3831 404.26 15.1642 405.011 14.4793C405.225 14.2742 405.44 14.0284 405.632 13.712C405.849 13.3664 406.088 12.7596 406.1 12.1571C406.15 10.8848 405.386 9.97839 405.05 9.66177C404.591 9.22784 404.313 9.07245 403.994 8.8835C403.65 8.69079 403.436 8.59337 403.166 8.47495C399.261 6.99851 396.038 6.67282 392.595 6.11716C384.242 4.93508 375.949 4.23829 367.655 3.58395C254.147 -4.37173 140.429 2.66929 27.3 7.83366C20.5193 8.15637 13.7618 8.47431 7.06399 8.78087Z" fill="#F2911B"/>
+					</svg>
 				</span>
 			</h1>
+			<!-- Figma 2167:10703: the laptop's screen says this instead of the title, over the title's two lines,
+			     until the hero lands; then it ticks over to them (scroll-controls.js, initIntroAccents). Out of the
+			     <h1>, so the page's heading is the title alone; styled as it (.intro-title), laid over it -->
+			<p class="h1-jumbo intro-title intro-solution" aria-hidden="true">
+				<span split-text ticker-line class="intro-solution__line">My solution</span>
+				<span split-text ticker-line class="intro-solution__line">is simple.</span>
+			</p>
+			</div>
 		</div>
 		<!-- Revealed as it scrolls into view (scroll-controls.js, initUspReveal). The skill cards that used to follow
 		     are their own dark band now (section-usps.astro) -->

@@ -61,6 +61,11 @@ const REST_FADE = 0.15; // spin progress over which the idle bob and hover pose 
 const HOVER = { lift: 0.18, lid: 16.5, ease: 0.12 }; // world units, extra lid degrees, per-frame approach (at 60fps)
 const HOVER_PAD = 0.02; // NDC padding round the resting silhouette that still counts as over the laptop
 
+// Magnetic (mouse only, so desktop): near the closed laptop it leans towards the cursor, moving pull of the way to it
+// and turning to face it, full strength over it and fading out reach (NDC) past its edges. Eased like the hover, and
+// faded out by scroll like the bob. The shadow follows it across (--laptop-magnet-x, _3d-laptop.scss)
+const MAGNET = { pull: 0.12, reach: 0.6, turn: 0.22, tip: 0.12, ease: 0.1 }; // share of the gap, NDC, radians per NDC
+
 const LOADING_NOTE_DELAY = 2500; // ms before #laptop-3d-loading may show
 
 // Idle frames are throttled to 24fps, but never within SCRUB_IDLE_MS of the last scroll input.
@@ -111,6 +116,8 @@ let lastPoseTime = 0;
 let restRect = null; // the resting silhouette's NDC bounds, for the hover hit test
 let pointerNdc = null; // last mouse position in NDC, null when off the page
 let hover = 0; // 0–1, eased towards hoverTarget()
+let magnet = [0, 0]; // NDC, eased towards magnetTarget()
+let magnetShadowX = 0;
 
 const lerp = ([a, b], t) => a + (b - a) * t;
 
@@ -186,7 +193,7 @@ function overlayPlane(url, { width, height, x, y, z }, renderOrder) {
 // whenever it's redrawn (a resize, maybe well down the page): without the badge and underline, which come in on
 // #screen itself after (scroll-controls.js, initIntroAccents), and with the title's characters at rest.
 const SCREEN_PAINT_ROOTS = '.header, .intro-heading';
-const SCREEN_PAINT_SKIP = '.intro-title__badge, .intro-title__underline';
+const SCREEN_PAINT_SKIP = '.intro-title__badge, .intro-title__underline, #header-connect'; // all three come in after the hand-off
 const SCREEN_PAINT_AT_REST = '[split-text] *'; // their transforms are animation states, never drawn
 const MAX_TEXTURE_PX = 4096;
 let screenOverlay = null;
@@ -264,7 +271,10 @@ function paintScreen(ctx, band) {
 	movers.forEach(({ el }) => Object.assign(el.style, { transform: 'none', translate: 'none' }));
 
 	// Banded: the title alone, centred; the logo comes in after the zoom (_mobile.scss)
-	const skip = isBanded(band) ? `${SCREEN_PAINT_SKIP}, #brand-mark` : SCREEN_PAINT_SKIP;
+	// "My solution / is simple." (.intro-solution) in place of the title's lines, unless it's hidden
+	const solution = domScreen.querySelector('.intro-solution');
+	const solutionShown = solution && getComputedStyle(solution).display !== 'none';
+	const skip = [SCREEN_PAINT_SKIP, isBanded(band) && '#brand-mark', solutionShown && '.intro-title__line'].filter(Boolean).join(', ');
 	const els = roots.flatMap((root) => [root, ...root.querySelectorAll('*')]).filter((el) => !el.closest(skip));
 	const transformed = els
 		.map((el) => ({ el, cs: getComputedStyle(el) }))
@@ -538,6 +548,44 @@ function hoverTarget() {
 		y > restRect.minY - HOVER_PAD && y < restRect.maxY + HOVER_PAD ? 1 : 0;
 }
 
+// The cursor's offset from the resting laptop's centre in NDC, faded to nothing reach past its edges. At rest only
+function magnetTarget() {
+	if (!pointerNdc || !restRect || spinProgress > 0) return [0, 0];
+	const cx = (restRect.minX + restRect.maxX) / 2, cy = (restRect.minY + restRect.maxY) / 2;
+	const dx = pointerNdc[0] - cx, dy = pointerNdc[1] - cy;
+	const out = Math.hypot(
+		Math.max(0, Math.abs(dx) - (restRect.maxX - restRect.minX) / 2),
+		Math.max(0, Math.abs(dy) - (restRect.maxY - restRect.minY) / 2));
+	const f = Math.max(0, 1 - out / MAGNET.reach), k = f * f * (3 - 2 * f);
+	return [dx * k, dy * k];
+}
+
+const magnetSettling = () => {
+	const [tx, ty] = magnetTarget();
+	return Math.abs(tx - magnet[0]) > 0.0005 || Math.abs(ty - magnet[1]) > 0.0005;
+};
+
+// Leans the posed laptop towards the cursor by magnet, scaled by rest (the scroll fade)
+const magnetFrom = new THREE.Vector3(), magnetTo = new THREE.Vector3();
+function applyMagnet(rest) {
+	const [mx, my] = magnet;
+	let shadowX = 0;
+	if (restRect && (mx || my) && rest) {
+		const cx = (restRect.minX + restRect.maxX) / 2, cy = (restRect.minY + restRect.maxY) / 2;
+		magnetFrom.set(cx, cy, restRect.depth).unproject(camera);
+		magnetTo.set(cx + mx * MAGNET.pull, cy + my * MAGNET.pull, restRect.depth).unproject(camera);
+		laptop.position.x += (magnetTo.x - magnetFrom.x) * rest;
+		laptop.position.y += (magnetTo.y - magnetFrom.y) * rest;
+		laptop.rotation.y += mx * MAGNET.turn * rest;
+		laptop.rotation.x -= my * MAGNET.tip * rest;
+		shadowX = mx * MAGNET.pull * rest / 2 * canvasEl.clientWidth; // NDC spans 2 across it
+	}
+	if (laptopEl && Math.abs(shadowX - magnetShadowX) > 0.1) {
+		magnetShadowX = shadowX;
+		laptopEl.style.setProperty('--laptop-magnet-x', shadowX.toFixed(1) + 'px');
+	}
+}
+
 // ─── Render ─────────────────────────────────────────────────────────────
 function updateLaptopTransform() {
 	if (!openNdc && lidNode) openNdc = measureOpen();
@@ -548,6 +596,8 @@ function updateLaptopTransform() {
 	syncHoverCursor();
 	hover += (hoverTarget() - hover) * (1 - (1 - HOVER.ease) ** (dt / (1000 / 60)));
 	if (Math.abs(hoverTarget() - hover) < 0.001) hover = hoverTarget();
+	const pull = magnetTarget(), m = 1 - (1 - MAGNET.ease) ** (dt / (1000 / 60));
+	magnet = magnetSettling() ? magnet.map((v, i) => v + (pull[i] - v) * m) : pull;
 
 	const time = bobClock * FLOAT.speed;
 	const bob = Math.sin(time) * FLOAT.amount + Math.sin(time * 0.5) * FLOAT.amount * 0.6;
@@ -555,6 +605,7 @@ function updateLaptopTransform() {
 	const rest = 1 - k * k * (3 - 2 * k); // smoothstep out over the first REST_FADE of the spin
 	const h = hover * hover * (3 - 2 * hover);
 	applyPose(spinProgress, (bob + HOVER.lift * h) * rest, HOVER.lid * h * rest);
+	applyMagnet(rest);
 	poseDomScreen();
 }
 
@@ -649,10 +700,13 @@ function measureZoomEnd(quad, fromScale) {
 const zoomMove = () => isBanded(screenBand()) ? Math.min(zoomProgress / ZOOM.pushFrom, 1) : zoomProgress;
 const zoomPush = () => isBanded(screenBand()) ? Math.max(0, (zoomProgress - ZOOM.pushFrom) / (1 - ZOOM.pushFrom)) : 0;
 // The push: a scale by M, geometrically, about the height p that takes the full-width screen (h tall, top at t0) to
-// LID_CLEAR above the viewport's top and its bottom to the viewport's bottom
+// LID_CLEAR above the viewport's top and its bottom to where the intro's cream ends once landed: the viewport's
+// bottom less #intro's --intro-gap (scroll-controls.js setIntroGap), so nothing changes height at the hand-off.
+// The keyboard stays under it until then
 function pushPlan() {
 	const { W, H, h } = screenBand();
-	const t0 = PHONE_POSE.fullTop * W, M = (H + LID_CLEAR) / h;
+	const gap = parseFloat(domScreen.parentElement?.style.getPropertyValue('--intro-gap')) || 0;
+	const t0 = PHONE_POSE.fullTop * W, M = Math.max(1.01, (H - gap + LID_CLEAR) / h);
 	return { t0, h, M, p: (M * t0 + LID_CLEAR) / (M - 1) };
 }
 const pushGrowth = () => Math.pow(pushPlan().M, zoomPush());
@@ -886,7 +940,7 @@ function poseDomScreen() {
 
 function renderFrame() {
 	const now = performance.now();
-	const idle = now - lastInputTime >= SCRUB_IDLE_MS && !hoverSettling(); // hover eases at full frame rate
+	const idle = now - lastInputTime >= SCRUB_IDLE_MS && !hoverSettling() && !magnetSettling(); // both ease at full frame rate
 	if (idle && now - lastRenderTime < FLOAT_FRAME_MS) return;
 	lastRenderTime = now;
 
@@ -1009,12 +1063,12 @@ export function initLaptop3D() {
 		if (e.pointerType !== 'mouse') return;
 		pointerNdc = [e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2];
 		syncHoverCursor();
-		if (hoverSettling()) loop.start();
+		if (hoverSettling() || magnetSettling()) loop.start();
 	}, { passive: true });
 	document.documentElement.addEventListener('pointerleave', () => {
 		pointerNdc = null;
 		syncHoverCursor();
-		if (hoverSettling()) loop.start();
+		if (hoverSettling() || magnetSettling()) loop.start();
 	});
 	window.addEventListener('click', (e) => {
 		if (e.button !== 0 || e.defaultPrevented || e.target.closest('a, button, input, textarea, select, label')) return;

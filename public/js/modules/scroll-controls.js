@@ -42,11 +42,12 @@ const onHeroActiveChange = (fn) => heroActiveListeners.push(fn);
 const MASK_HIDDEN = "inset(-50% 100% -50% -10%)";
 const MASK_SHOWN = "inset(-50% -10% -50% -10%)";
 
-function maskRevealOnHeroActive(el) {
+// delay (s, a function so it's read at the time): how long after the hand-off the wipe in starts
+function maskRevealOnHeroActive(el, { delay = () => 0, duration = 1, ease = "power3.out" } = {}) {
 	onHeroActiveChange((active) => {
 		gsap.fromTo(el,
 			{ clipPath: active ? MASK_HIDDEN : MASK_SHOWN },
-			{ clipPath: active ? MASK_SHOWN : MASK_HIDDEN, duration: active ? 1 : 0.5, ease: active ? "power3.out" : "power2.out", overwrite: true, clearProps: "clipPath" });
+			{ clipPath: active ? MASK_SHOWN : MASK_HIDDEN, duration: active ? duration : 0.5, ease: active ? ease : "power2.out", delay: active ? delay() : 0, overwrite: true, clearProps: "clipPath" });
 	});
 }
 
@@ -93,7 +94,7 @@ const stageTrigger = (stage, vars = {}) => ({
 // dock's link lands (its section's top at the viewport's top), so the copy is already filling in on arrival, and
 // scrubbing in over REVEAL_SPAN_VH. Phones skip it: the copy is just there.
 const REVEAL_SPAN_VH = 50;
-const REVEAL_LEAD_VH = 25;
+const REVEAL_LEAD_VH = 40; // was 25: the copy came in too late (Jason, 2026-12-11)
 
 function initTextRevealInline(block, splitReady) {
 	const texts = [...block.querySelectorAll("[chars-scroll-reveal]")];
@@ -170,7 +171,9 @@ const INTRO_PHONE_FOOT = 36;
 // initIntroAccents has built it) or the tagline's lines (USP_REVEAL_DELAY + 1.2 + their stagger, ~2s).
 const INTRO_HOLD = 0.6; // s the finished title sits still before the scroll is let go
 let introAccentsEnd = 2.4;
-const introLockTime = () => Math.max(introAccentsEnd, 2) + INTRO_HOLD;
+// The tagline, logo and (phones) the skill cards' swipe after the hand-off: once the title's own reveal is all but done
+const uspRevealDelay = () => Math.max(USP_REVEAL_DELAY, introRevealEnd);
+const introLockTime = () => Math.max(introAccentsEnd, uspRevealDelay() + 1.55) + INTRO_HOLD;
 // Reduced motion too: the title still reveals there, and holding the scroll still isn't motion. Skipping it then
 // meant an iPhone with Reduce Motion on (Jason's) flew straight past the title.
 const introLockWanted = () => isPhone() && introFits() && !navGlide;
@@ -322,7 +325,7 @@ function initUspReveal(splitReady) {
 		if (show === shown) return;
 		shown = show;
 		pending?.kill();
-		pending = gsap.delayedCall(show ? USP_REVEAL_DELAY : 0, () => splitReady.then(() => {
+		pending = gsap.delayedCall(show ? uspRevealDelay() : 0, () => splitReady.then(() => {
 			if (shown !== show) return;
 			usp.classList.toggle("is-revealed", show);
 			if (show) splits.forEach((el) => revealSplitText(el));
@@ -330,6 +333,7 @@ function initUspReveal(splitReady) {
 		}));
 	};
 	onHeroActiveChange(apply);
+	initUspSwipe();
 	onHeroActiveChange((on) => {
 		if (on && introLockWanted()) lockScroll(introLockTime());
 	});
@@ -349,6 +353,49 @@ function initUspReveal(splitReady) {
 		onUpdate: update,
 		onRefresh: update
 	});
+}
+
+// Phones: as the hero lands, the skill cards' dark band (#usps, right under the intro) fades in over the laptop's
+// keyboard (_mobile.scss), the laptop held on screen under it till then (html.hero-fading). Once the title has ticked
+// in, the cards swipe in from the right, one after another, with the tagline. Back out if the visitor scrolls back
+// into the zoom. Reduced motion too, as the title's reveal is: without it they just appeared with the band.
+// Desktop: they rise in from below instead (USP_RISE), as the band scrolls into view (USP_DESKTOP_START), and drop
+// back out when it scrolls away below.
+const USP_SWIPE = { duration: 0.9, ease: "power3.out", stagger: 0.08 };
+const USP_SWIPE_OUT = { duration: 0.3, ease: "power2.in" };
+const USP_DESKTOP_START = "top 75%"; // the band's top a quarter of the way up the viewport
+const USP_RISE = 160; // px below their place that the desktop cards rise from
+const HERO_FADE = 0.7; // s: the band's fade (_mobile.scss #usps transition), and the laptop kept that long
+function initUspSwipe() {
+	const cards = gsap.utils.toArray("#usps .usp");
+	if (!cards.length) return;
+	const root = document.documentElement;
+	// Phones: off to the right. Desktop: below
+	const off = () => (isPhone() ? { x: () => window.innerWidth, y: 0, opacity: 0 } : { x: 0, y: USP_RISE, opacity: 0 });
+	let tween = null, fade = null;
+	const play = (on, delay = 0) => {
+		tween?.kill();
+		tween = on
+			? gsap.fromTo(cards, off(), { x: 0, y: 0, opacity: 1, ...USP_SWIPE, delay })
+			: gsap.to(cards, { ...off(), ...USP_SWIPE_OUT });
+	};
+	// Phones: with the hero's landing
+	onHeroActiveChange((on) => {
+		fade?.kill();
+		root.classList.toggle("hero-fading", on && isPhone());
+		if (!isPhone()) return;
+		if (on) fade = gsap.delayedCall(HERO_FADE, () => root.classList.remove("hero-fading"));
+		play(on, on ? uspRevealDelay() : 0);
+	});
+	// Desktop: as the band scrolls into view
+	ScrollTrigger.create({
+		trigger: "#usps",
+		start: USP_DESKTOP_START,
+		onEnter: () => !isPhone() && play(true),
+		onLeaveBack: () => !isPhone() && play(false)
+	});
+	// Off to the side till then
+	if (!heroActive) gsap.set(cards, off());
 }
 
 // Every other split-text element reveals on scroll-in, reverses on scroll-up, re-reveals on re-entry.
@@ -519,10 +566,16 @@ function initDock() {
 	const main = document.querySelector("#main");
 
 	maskRevealOnHeroActive(dock);
-	// Phones: the logo isn't on the laptop's screen through the spin and zoom, and comes in as the dock does once it
-	// hands over (_mobile.scss holds it hidden till then)
+	// Phones: the logo isn't on the laptop's screen through the spin and zoom (_mobile.scss holds it hidden till
+	// then). It wipes in with the tagline once the title has ticked in (Figma 2167:10703), on an even ease: at the
+	// moment of landing the page is busy re-measuring (removeHero), and a fast-out wipe then lost its frames and
+	// just flashed in
 	const logo = document.querySelector("#brand-mark");
-	if (logo && isPhone()) maskRevealOnHeroActive(logo);
+	if (logo && isPhone()) maskRevealOnHeroActive(logo, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
+	// "Let's connect" too, everywhere: not on the laptop's screen (laptop-3d.js SCREEN_PAINT_SKIP), held hidden till
+	// then (_global.scss), and in with the logo, tagline and cards
+	const connect = document.querySelector("#screen #header-connect");
+	if (connect) maskRevealOnHeroActive(connect, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
 
 	// Unstuck once #main's bottom (the end of #contact) rises to where the fixed dock's own foot would be: it then
 	// parks there, in document px, and scrolls away with #contact, never riding over the footer. Measured live on
@@ -599,36 +652,54 @@ function initDock() {
 }
 
 // ─── Intro title accents ────────────────────────────────────────────────
-// The title is on the laptop's screen through the spin. As the spin hands the screen over, one timeline plays: the
-// "Hire a" letters slide up out of their masks (split-text letters-slide-up), the orange ring draws itself round
-// them from its thick end, then the underline wipes in under "Who Codes!", after a short wait (playDelay).
-// Scrolling back into the spin runs it all back in reverseTime.
+// As the hero lands, one timeline plays, each step overlapping the last (Jason, 2026-12-11):
+//   1. "Hire a" slides in from the left as the orange ring draws itself round it from its thick end
+//   2. with it, "My solution / is simple." ticks over to "Product Designer / Who Codes!" (a departure
+//      board: its characters drop out of their masks, the title's drop in from above, each a stagger behind the last)
+//   3. halfway through the ticker, the underline wipes in under "Who Codes!"
+//   4. a beat after it's done, the logo, the tagline and the skill cards (introRevealEnd: uspRevealDelay waits for it)
+// Scrolling back into the zoom runs it all back in reverseTime.
 // The ring's mask stroke has pathLength 1 (section-screen.astro): dash offset 1 hides it all, 0 shows it all. Tweened
 // as the SVG attribute: as CSS, GSAP rounds px to whole numbers, so 1 → 0 would snap
-const RING_HIDDEN = { attr: { "stroke-dashoffset": 1 } };
+// Hidden at 1.02, not 1: at 1 the dash still ends on the path's start, and its round cap shows there as a dot
+const RING_HIDDEN = { attr: { "stroke-dashoffset": 1.02 } };
 const RING_SHOWN = { attr: { "stroke-dashoffset": 0 } };
 const UNDERLINE_HIDDEN = { clipPath: "inset(0% 100% 0% 0%)" };
 const UNDERLINE_SHOWN = { clipPath: "inset(0% 0% 0% 0%)" };
+// "Hire a": from a little to the left, wiped in from its left edge as it comes (room above and below for the glyphs)
+const HIRE_HIDDEN = { xPercent: -35, clipPath: "inset(-30% 100% -30% -10%)" };
+const HIRE_SHOWN = { xPercent: 0, clipPath: "inset(-30% -10% -30% -10%)" };
 const INTRO_ACCENTS = {
+	hire: { duration: 0.8, ease: "power3.out" },
 	ring: { duration: 0.9, ease: "power2.inOut" },
-	ringAt: 0.45, // s in: the ring starts as the last letters settle
-	tickerAt: 0.5,
-	lineGap: 0.15, // second line after the first
-	underline: { duration: 0.8, ease: "power2.out" }, // once the last character has landed
+	underline: { duration: 0.8, ease: "power2.out" },
+	beat: 0.4, // s held after the underline before the logo, tagline and cards
 	playDelay: 0.2, // s after the hand-off
 	reverseTime: 0.2 // s to run back from fully shown (less from part way)
 };
+const INTRO_TICKER = {
+	out: { duration: 0.5, ease: "expo.in" },
+	in: { duration: 0.65, ease: "expo.out" },
+	inAt: 0.4, // s in: the title's first letters start in as the last of the old copy leave
+	stagger: 0.012
+};
+let introRevealEnd = 0; // s after the hand-off that step 4 starts: the tagline, logo and cards wait for it
 
 function initIntroAccents(splitReady) {
 	const lines = [...document.querySelectorAll(".intro-title__line[split-text]")];
-	const hireA = document.querySelector(".intro-title__badge [split-text]");
+	const solution = document.querySelector(".intro-solution");
+	const solutionLines = [...document.querySelectorAll(".intro-solution__line[split-text]")];
+	const hireA = document.querySelector(".intro-title__hire");
 	const ring = document.querySelector(".intro-title__ring-draw");
 	const underline = document.querySelector(".intro-title__underline");
+	// Hide .intro-solution in CSS to go back to the title on the laptop's screen. Decided once, as the splits are
+	const ticks = !!solution && getComputedStyle(solution).display !== "none";
 
+	if (hireA) gsap.set(hireA, HIRE_HIDDEN);
 	if (ring) gsap.set(ring, RING_HIDDEN);
 	if (underline) gsap.set(underline, UNDERLINE_HIDDEN);
 
-	// Built once the lines are split, as their tickers go into it. Kept in a variable, not resolved from a promise:
+	// Built once the lines are split, as their characters go into it. Kept in a variable, not resolved from a promise:
 	// a timeline is a thenable, so a promise would wait for it to finish playing.
 	let tl = null;
 	let wantOn = false; // the hand-off's state, for if it comes before the split
@@ -641,24 +712,40 @@ function initIntroAccents(splitReady) {
 	};
 	splitReady.then(() => {
 		tl = gsap.timeline({ paused: true });
-		const letters = hireA && getSplitTween(hireA);
-		if (letters) tl.add(letters.paused(false), 0);
-		if (ring) tl.to(ring, { ...RING_SHOWN, ...INTRO_ACCENTS.ring }, INTRO_ACCENTS.ringAt);
-		// Ticker paused for now (Jason, 2026-12-09): the lines stay still and the underline follows the badge.
-		// Uncomment to bring it back.
-		// lines.forEach((el, i) => {
-		// 	const ticker = getSplitTween(el);
-		// 	if (ticker) tl.add(ticker.paused(false), INTRO_ACCENTS.tickerAt + i * INTRO_ACCENTS.lineGap);
-		// });
-		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline });
+		// 1. The badge
+		if (hireA) tl.fromTo(hireA, HIRE_HIDDEN, { ...HIRE_SHOWN, ...INTRO_ACCENTS.hire }, 0);
+		if (ring) tl.fromTo(ring, RING_HIDDEN, { ...RING_SHOWN, ...INTRO_ACCENTS.ring }, 0);
+		const tickerAt = 0; // with the badge
+		// 2. The ticker. The characters the splits made: their own ticker tweens (split-text.js) are left unplayed
+		const charsOf = (els) => els.flatMap((el) => getSplitTween(el)?.targets() ?? []);
+		const oldChars = ticks ? charsOf(solutionLines) : [];
+		const newChars = ticks ? charsOf(lines) : [];
+		let underlineAt = tickerAt;
+		if (oldChars.length && newChars.length) {
+			const { out, in: into, inAt, stagger } = INTRO_TICKER;
+			tl.fromTo(oldChars, { yPercent: 0 }, { yPercent: 130, ...out, stagger }, tickerAt);
+			// fromTo renders its start now: the title's letters wait above their masks until the hand-off
+			tl.fromTo(newChars, { yPercent: -130 }, { yPercent: 0, ...into, stagger }, tickerAt + inAt);
+			underlineAt = tickerAt + (tl.duration() - tickerAt) / 2;
+		}
+		// 3. The underline
+		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline }, underlineAt);
+		// 4. The rest, a beat after it all, timed from here (uspRevealDelay)
+		introRevealEnd = INTRO_ACCENTS.playDelay + tl.duration() + INTRO_ACCENTS.beat;
 		introAccentsEnd = INTRO_ACCENTS.playDelay + tl.duration(); // the phone hold waits for this (introLockTime)
 		apply();
 	});
 
-	onHandOffChange((on) => {
+	// As the hero lands (on phones, the push into the intro done), not at the spin's end: the new copy stays on the
+	// screen all through the zoom. Without the new copy, as #screen takes over at the spin's end, as it used to
+	(ticks ? onHeroActiveChange : onHandOffChange)((on) => {
 		wantOn = on;
 		apply();
 	});
+	if (ticks && heroActive) {
+		wantOn = true;
+		apply();
+	}
 }
 
 // ─── Values parallax ────────────────────────────────────────────────────
@@ -718,10 +805,10 @@ function initHeroReveal() {
 		pushTween = gsap.to(pushProxy, {
 			zoom: to === "in" ? 1 : pushFrom,
 			...(to === "in" ? PUSH_IN : PUSH_OUT),
-			onUpdate: () => last && update(last),
+			onUpdate: () => last && !heroGone && update(last),
 			onComplete: () => {
 				pushTween = null;
-				if (last) update(last);
+				if (last && !heroGone) update(last);
 			}
 		});
 		// Held there from now until the reveals are done (the hand-off restarts the timer)
@@ -795,6 +882,10 @@ function initHeroReveal() {
 		// Momentum can carry it a little on. Not while the intro is held (lockScroll): it lands on the rest, and stays
 		const past = scrollLock ? 0 : Math.max(0, window.scrollY - mainActiveY());
 		heroGone = true;
+		// A push landing this frame would otherwise call update once more from its onComplete, with the killed
+		// trigger's progress now 0, undoing the hand-off (heroActive off, a blank screen)
+		pushTween?.kill();
+		pushTween = null;
 		heroTimeline.scrollTrigger?.kill();
 		heroSnap.kill();
 		document.documentElement.classList.add("hero-gone");
@@ -807,7 +898,7 @@ function initHeroReveal() {
 		else window.scrollTo(0, past);
 		ScrollTrigger.refresh();
 		// The same snap back to the intro's rest, now the top
-		ScrollTrigger.create({
+		landedSnap = ScrollTrigger.create({
 			start: 0,
 			end: () => window.innerHeight * (INTRO_SNAP_VH / 100),
 			snap: { snapTo: [0], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power1.inOut" }
@@ -816,26 +907,51 @@ function initHeroReveal() {
 
 	finishHero = removeHero;
 
-	const heroTimeline = gsap.timeline({
-		scrollTrigger: {
-			trigger: hero,
-			start: "top top",
-			end: () => "+=" + window.innerHeight * 2, // progress 1 at 200vh, matching #intro's scroll-margin-top
-			scrub: 1,
-			onUpdate: update
-		}
-	});
+	// The logo's reset (resetHero): the hero back, closed, at the top, as on arrival. Its triggers are rebuilt, and
+	// the scrubbed state (spin, zoom, hand-off, title) put back to 0
+	let landedSnap = null;
+	resetHero = () => {
+		scrollLock?.progress(1); // lets the phone hold go now
+		landedSnap?.kill();
+		landedSnap = null;
+		heroGone = false;
+		document.documentElement.classList.remove("hero-gone");
+		if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+		else window.scrollTo(0, 0);
+		pushTween?.kill();
+		pushTween = null;
+		push = null;
+		pushProxy.zoom = 0;
+		shown = 0;
+		buildTriggers();
+		ScrollTrigger.refresh();
+		update({ progress: 0, direction: -1 });
+	};
 
-	// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model.
-	// Snap back to #intro's resting point (hero top + 200vh) from up to INTRO_SNAP_VH past it.
-	// Past side only. Snapping from below auto-played the end of the zoom. Separate trigger so it can run past the timeline.
-	const heroSnap = ScrollTrigger.create({
-		trigger: hero,
-		start: () => "top+=" + window.innerHeight * 2 + " top",
-		end: () => "+=" + window.innerHeight * (INTRO_SNAP_VH / 100),
-		invalidateOnRefresh: true,
-		snap: { snapTo: [0], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power1.inOut" }
-	});
+	let heroTimeline, heroSnap;
+	const buildTriggers = () => {
+		heroTimeline = gsap.timeline({
+			scrollTrigger: {
+				trigger: hero,
+				start: "top top",
+				end: () => "+=" + window.innerHeight * 2, // progress 1 at 200vh, matching #intro's scroll-margin-top
+				scrub: 1,
+				onUpdate: update
+			}
+		});
+
+		// #intro #screen is posed by laptop-3d.js from the same spin progress, so it can't drift from the model.
+		// Snap back to #intro's resting point (hero top + 200vh) from up to INTRO_SNAP_VH past it.
+		// Past side only. Snapping from below auto-played the end of the zoom. Separate trigger so it can run past the timeline.
+		heroSnap = ScrollTrigger.create({
+			trigger: hero,
+			start: () => "top+=" + window.innerHeight * 2 + " top",
+			end: () => "+=" + window.innerHeight * (INTRO_SNAP_VH / 100),
+			invalidateOnRefresh: true,
+			snap: { snapTo: [0], duration: { min: 0.2, max: 0.6 }, delay: 0.1, ease: "power1.inOut" }
+		});
+	};
+	buildTriggers();
 }
 
 // ─── Programmatic scrolling ─────────────────────────────────────────────
@@ -902,6 +1018,7 @@ let heroGone = false;
 // to the intro's rest, no hold, and the hero isn't removed until it lands (removing it moves the scroll)
 let navGlide = false;
 let finishHero = null; // initHeroReveal's removeHero
+let resetHero = null; // and its undo, for the logo
 function mainActiveY() {
 	if (heroGone) return 0;
 	const hero = document.querySelector("#hero");
@@ -970,15 +1087,35 @@ function glideTo(destY, { skip = false } = {}) {
 	requestAnimationFrame(() => requestAnimationFrame(glide));
 }
 
-// On the homepage the logo is a scroll back to #intro (not the closed laptop at the very top), not a reload,
-// which would rerun the preloader. Same landing as the dock's Intro link.
+// On the homepage the logo resets the site to the hero, the closed laptop at the top before it spins: a quick fade
+// out, the hero put back (resetHero), and in again. Not a reload, which would rerun the preloader.
+const HOME_FADE = 0.3;
 function initHomeLink() {
 	const home = document.querySelector("#brand-mark");
-	if (!home) return;
+	if (!home || !document.querySelector("#hero")) return;
+	let busy = false;
 	home.addEventListener("click", (e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab / window stays a real link
 		e.preventDefault();
-		skipTo(LANDINGS["intro-copy"]());
+		if (busy) return;
+		busy = true;
+		const page = document.body;
+		gsap.to(page, {
+			opacity: 0,
+			duration: HOME_FADE,
+			ease: "power1.in",
+			onComplete: () => {
+				resetHero?.();
+				gsap.to(page, {
+					opacity: 1,
+					duration: HOME_FADE * 1.5,
+					ease: "power1.out",
+					delay: 0.05,
+					clearProps: "opacity", // any opacity makes body a backdrop root, blanking the glass
+					onComplete: () => { busy = false; }
+				});
+			}
+		});
 	});
 }
 
@@ -986,7 +1123,8 @@ function initHomeLink() {
 const HASH_LANDINGS = { "#intro": "intro-copy" };
 
 function initNavScroll() {
-	document.querySelectorAll('#hero-nav a[href^="#"]').forEach((link) => {
+	// The header's "Let's connect" Email pill too (data-scroll="skip", as Contact)
+	document.querySelectorAll('#hero-nav a[href^="#"], #screen .header .connect a[href^="#"]').forEach((link) => {
 		const section = document.querySelector(link.getAttribute("href"));
 		if (!section) return;
 		link.addEventListener("click", (e) => {

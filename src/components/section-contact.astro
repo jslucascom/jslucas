@@ -38,7 +38,9 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 	<!-- The skill hill, under the form (homepage only). Decorative: the skills are in the portfolio and case studies, so screen readers skip it -->
 	{hill && (
 		<div class="skill-hill" data-skill-hill aria-hidden="true">
-			{hillSkills.map(([name, category]) => <span class="skill-hill__pill" data-category={category}>{name}</span>)}
+			<!-- The mound the pills land on and slide off (skill-hill.js gives it the same shape in the physics) -->
+			<img class="skill-hill__mound" src="/jslucas/images/skill-hill-mound.svg" alt="" width="200" height="64" data-skill-hill-mound />
+			{hillSkills.map(([name, category]) => <div class="skill-hill__pill" data-category={category}><span>{name}</span></div>)}
 		</div>
 	)}
 
@@ -86,6 +88,8 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 		</div>
 	</div>
 </section>
+
+<section class="dock-holder"></section>
 
 {hill && (
 	<script type="module" is:inline>

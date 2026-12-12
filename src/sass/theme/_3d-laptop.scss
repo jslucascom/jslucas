@@ -32,8 +32,9 @@ html.laptop-hover * {
 	top: 67vh; // just under the laptop, centred in the viewport (laptop-3d.js REST_RAISE)
 	z-index: -1;
 	mix-blend-mode: soft-light;
-	// The SVG's artwork only spans x 0–614 of its 1000 canvas, so anchor on the artwork's centre (30.7%), not the canvas's
+	// The shadow only spans the left 61.4% of its canvas (x 0–1228 of the PNG's 2000), so anchor on its centre (30.7%), not the canvas's
 	transform: translate(-30.7%, -50%) scale(1);
+	translate: var(--laptop-magnet-x, 0px) 0; // follows the laptop's lean towards the cursor (laptop-3d.js MAGNET)
 	width: vw(1000);
 	aspect-ratio: 1000 / 100;
 }

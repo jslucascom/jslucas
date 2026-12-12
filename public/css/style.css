@@ -227,7 +227,7 @@ ul ol {
 }
 
 dt {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 dd {
@@ -6291,7 +6291,7 @@ fieldset:disabled .wpcf7 input[type=submit],
     --bs-badge-padding-x: 0.65em;
     --bs-badge-padding-y: 0.35em;
     --bs-badge-font-size: 0.75em;
-    --bs-badge-font-weight: 700;
+    --bs-badge-font-weight: 600;
     --bs-badge-color: #fff;
     --bs-badge-border-radius: 0.375rem;
     display: inline-block;
@@ -6339,7 +6339,7 @@ fieldset:disabled .wpcf7 input[type=submit],
 }
 
 .alert-link {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .alert-dismissible {
