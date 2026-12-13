@@ -607,14 +607,14 @@ $cs-hero-height: max(100svh, 800px);
 
 // Swipe reveal. Both sheets are clipped to complementary halves, so
 // transparent areas never show the other brand. Edge travels right to left.
+// The sheet fits the page's width at every size (Jason, 2026-12-13): on phones it no longer runs 56rem wide and
+// scrolls sideways
 .cs-ds {
 	flex: 1 0 100%;
 	margin-top: 8px;
-	overflow-x: auto;
 
 	&__stage {
 		display: grid;
-		min-width: 56rem;
 	}
 
 	// Layers hold the shadow, so the clip on the image cuts it too.
@@ -866,12 +866,25 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 // the overline and the copy. "H1/Mobile" 48, "H4/Mobile" 22 / 1.4, title and paragraph 8 apart.
 // Overview rows: 1px Graphite rule, 12 above the text.
 @include media-breakpoint-down(md) {
+	// "#hero": 96 down to the phones, which span the 24 gutters (345 × 431 at 393), 40 under them to the overview.
+	// The phones' own placing inside (68.8% and 55.8% wide, bottom left and top right) is the same as Figma's
+	.cs-hero {
+		height: vw(96);
+	}
+
+	.cs-phones {
+		width: auto;
+		aspect-ratio: 345 / 431.25;
+		margin: 0 24px vw(40);
+	}
+
 	.case-study .cs-main.container {
 		--bs-gutter-x: 48px;
 	}
 
 	.cs-stack {
 		gap: 24px;
+		padding-bottom: 40px; // #main ends 40 under its last block
 
 		> .cs-overview + * {
 			margin-top: 16px; // 24 + 16 = 40
@@ -898,6 +911,21 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 		text-transform: none;
 	}
 
+	// Skills: beside the label there's room for one tag a row, so the label sits above and the tags wrap across the
+	// full width under it, two or three a row (Jason, 2026-12-13)
+	.cs-facts__row:has(.cs-skills) {
+		flex-direction: column;
+		gap: 12px;
+
+		.cs-facts__value {
+			width: 100%;
+		}
+
+		.cs-skills {
+			justify-content: flex-start;
+		}
+	}
+
 	// "Image container": 345 × 265 at 393, kept in proportion on wider phones
 	.cs-shot--wide:not(.cs-shot--static) {
 		aspect-ratio: 345 / 265;
@@ -922,5 +950,38 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	// "4 columns": the columns 20 apart
 	.cs-panel > .row:has(> .cs-decision) {
 		--bs-gutter-y: 20px;
+	}
+
+	// "#portfolio" (2021:12849): 24 all round and between the two, the heading on the left 16 over the thumbnail,
+	// in "H3" at 40
+	.cs-pager {
+		padding-block: 24px;
+
+		> .container {
+			--bs-gutter-x: 48px;
+		}
+
+		.row {
+			--bs-gutter-y: 24px;
+		}
+
+		&__link {
+			align-items: flex-start !important; // over Bootstrap's align-items-center utility
+		}
+
+		&__dir {
+			margin-bottom: vw(16);
+			font-size: vw(40);
+			text-align: left;
+		}
+
+		&__card {
+			max-width: none;
+		}
+
+		&__name {
+			font-size: vw(22);
+			line-height: 1.4;
+		}
 	}
 }

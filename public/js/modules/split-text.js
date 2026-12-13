@@ -6,13 +6,13 @@
 
 // Ticker (after GreenSock's SplitText ticker pen, codepen.io/GreenSock/pen/WNaEBNo): shown at rest. Each character
 // drops out of its mask and back in from above, one after another, like a departure board ticking over to the same
-// text. Out on expo.in, back on expo.out: together an expo.inOut, a touch slower than the pen's one second.
+// text. Out on expo.in, back on expo.out: together an expo.inOut, about twice the pen's one second.
 const ticker = (chars, stagger) =>
 	gsap.to(chars, {
 		keyframes: [
-			{ yPercent: 130, duration: 0.65, ease: "expo.in" }, // past 100: the masks have room for tall glyphs (_split-text.scss)
+			{ yPercent: 130, duration: 1, ease: "expo.in" }, // past 100: the masks have room for tall glyphs (_split-text.scss)
 			{ yPercent: -130, duration: 0 },
-			{ yPercent: 0, duration: 0.65, ease: "expo.out" }
+			{ yPercent: 0, duration: 1, ease: "expo.out" }
 		],
 		stagger,
 		paused: true
@@ -23,7 +23,7 @@ const splitConfigs = [
 	{ attr: "lines-skew-up", type: "lines", mask: "lines", autoSplit: true, linesClass: "line", stagger: 0.12, from: { yPercent: 100, scaleY: ".2", skewX: "-60deg", skewY: "10deg", transformOrigin: "left", duration: 1.2, ease: "expo.out" } },
 	{ attr: "chars-scroll-reveal", type: "chars", smartWrap: true, charsClass: "char", stagger: 0.025, from: { opacity: 0.1 } },
 	{ attr: "letters-slide-up", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: { amount: 0.2 }, from: { yPercent: 100, duration: 1, ease: "expo.inOut" } },
-	{ attr: "ticker-line", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: 0.01, tween: ticker, kern: true }
+	{ attr: "ticker-line", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: 0.015, tween: ticker, kern: true }
 ];
 
 // Where each visible character of element starts, in reading order, as laid out with the font's kerning.

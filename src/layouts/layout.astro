@@ -1,6 +1,7 @@
 ---
 import "../sass/style.scss";
 import SocialMeta from "../components/social-meta.astro";
+import SiteIcons from "../components/site-icons.astro";
 
 export interface Props {
 	title?: string;
@@ -56,6 +57,7 @@ const {
 		<meta name="description" content={description} />
 		<title>{title}</title>
 		<SocialMeta title={title} description={description} />
+		<SiteIcons />
 
 		<!-- Three.js import map — required by main bundle and laptop animation module -->
 		<script type="importmap" is:inline>

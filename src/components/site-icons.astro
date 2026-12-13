@@ -1,0 +1,12 @@
+---
+// Favicons and home-screen icons for both layouts, all made from public/images/favicon.png (1024 × 1024, opaque,
+// so iOS adds no fill of its own). Re-export the sizes in public/images/icons/ if that image changes
+const icons = `${import.meta.env.BASE_URL}images/icons/`;
+---
+
+<link rel="icon" href={`${icons}favicon.ico`} sizes="48x48" />
+<link rel="icon" href={`${icons}favicon-32.png`} type="image/png" sizes="32x32" />
+<link rel="icon" href={`${icons}icon-192.png`} type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href={`${icons}apple-touch-icon.png`} />
+<link rel="manifest" href={`${import.meta.env.BASE_URL}manifest.webmanifest`} />
+<meta name="apple-mobile-web-app-title" content="Jslucas" />

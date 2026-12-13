@@ -413,8 +413,10 @@ section {
 			color: $off-black;
 		}
 
-		// Figma's gradient, faded in over the flat --screen-color once the hero hands over (the laptop
-		// model's screen is painted that flat colour, so the zoom still meets it seamlessly)
+		// The intro's background, on once the hero hands over (the laptop model's screen is painted the flat
+		// --screen-color, so the zoom still meets it seamlessly). Snaps on, no fade: while its opacity animates,
+		// #brand-mark's glass (_components.scss) doesn't see it and paints the oval grey until it's done. It
+		// faded in when it was a sand gradient; now it's Linen, as --screen-color is, so there's nothing to fade
 		&::before {
 			content: "";
 			position: absolute;
@@ -422,7 +424,6 @@ section {
 			z-index: -1;
 			background: $linen; // Figma #intro: flat Jsl Linen (was a sand gradient)
 			opacity: 0;
-			transition: opacity .6s;
 			pointer-events: none;
 
 			.hero-active & {

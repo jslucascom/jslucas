@@ -35,8 +35,9 @@ $gutter-m: var(--gutter-m);
 		width: vw(120);
 	}
 
-	// Not on the laptop's screen through the spin and zoom: wiped in once the hero hands over (scroll-controls.js)
-	body:not(.hero-active) #brand-mark {
+	// Not on the laptop's screen through the spin and zoom: wiped in once the hero hands over (scroll-controls.js).
+	// The homepage's only: the case studies have no hero, so they never gain .hero-active and the logo stayed wiped out
+	body:not(.hero-active, .case-study) #brand-mark {
 		clip-path: inset(-50% 100% -50% -10%);
 	}
 
@@ -597,7 +598,7 @@ $gutter-m: var(--gutter-m);
 	.site-footer {
 		gap: vw(16);
 		padding: #{vw(24)} $gutter-m calc(#{vw(24)} + env(safe-area-inset-bottom, 0px));
-		font-size: vw(10);
+		font-size: max(12px, #{vw(10)}); // never under 12 (Jason, 2026-12-13)
 	}
 
 	// The links join the © line as items of the row, so all five spread evenly

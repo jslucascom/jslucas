@@ -134,6 +134,26 @@
 				@include visually-hidden;
 			}
 		}
+
+		// Its rule in the icon's colour, Linen over dark and Off Black over light (Jason, 2026-12-13). A border can't
+		// take the band's gradient, so it's drawn as a 1px ring of it: a ::before masked down to its own padding.
+		// The pill carries data-invert for the band (connect-button.astro)
+		.header & > .connect__pill[data-invert] {
+			border-color: transparent;
+
+			&::before {
+				content: "";
+				position: absolute;
+				inset: -1px;
+				padding: 1px;
+				border-radius: inherit;
+				background: linear-gradient(to bottom,
+						$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
+						$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
+				mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+				pointer-events: none;
+			}
+		}
 	}
 
 	// In the fixed header the toggle's icons track the .dark band behind them, as its label does (header-invert.js

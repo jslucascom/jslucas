@@ -23,9 +23,11 @@
 // char-mask only needs to clip top/bottom (the reveal is vertical) — freeing the horizontal axis means
 // leaning/italic chars aren't cut off sideways, so it doesn't need the line/word padding hack above.
 // SplitText sets overflow: clip inline on this element, so !important is required to win over it.
+// Physical axes, not overflow-block/-inline: Safari has no logical overflow, so there the inline clip held on every
+// side and trimmed the italics' overhang ("W", "C", "!") and the serifs at the edges
 .char-mask {
-	overflow-block: clip !important;
-	overflow-inline: visible !important;
+	overflow-x: visible !important;
+	overflow-y: clip !important;
 }
 
 // ticker-line: the title's glyphs stand taller than their 1em line (_section.scss), so the masks get room above and

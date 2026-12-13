@@ -165,17 +165,8 @@ body {
 		}
 	}
 
-	// One header everywhere, blended (difference) with whatever passes under it: Back and "Let's connect" are Linen,
-	// so they read light over dark, dark over light, and shift with images. Their invert bands (header-invert.js) are
-	// held fully light, as the blend does the switching
-	.header:not(.header--brand) {
-		mix-blend-mode: difference;
-
-		[data-invert] {
-			--inv-a: 0px !important;
-			--inv-b: 100% !important;
-		}
-	}
+	// No blend on the header (Jason, 2026-12-13: it was mix-blend-mode: difference): Back and "Let's connect" switch
+	// at the .dark band edge as the logo does (header-invert.js), Linen over dark, Off Black over light
 
 	// The logo's own bar over it (navbar.astro): not blended, so the logo switches dark/light at the .dark band edge
 	// and keeps its glass. Clicks pass through to Back and "Let's connect" underneath

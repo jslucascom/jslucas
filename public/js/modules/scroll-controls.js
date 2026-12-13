@@ -677,11 +677,12 @@ const INTRO_ACCENTS = {
 	playDelay: 0.2, // s after the hand-off
 	reverseTime: 0.2 // s to run back from fully shown (less from part way)
 };
+// Slowed by about half again (Jason, 2026-12-13): was out 0.5, in 0.65, inAt 0.4, stagger 0.012
 const INTRO_TICKER = {
-	out: { duration: 0.5, ease: "expo.in" },
-	in: { duration: 0.65, ease: "expo.out" },
-	inAt: 0.4, // s in: the title's first letters start in as the last of the old copy leave
-	stagger: 0.012
+	out: { duration: 0.75, ease: "expo.in" },
+	in: { duration: 1, ease: "expo.out" },
+	inAt: 0.6, // s in: the title's first letters start in as the last of the old copy leave
+	stagger: 0.018
 };
 let introRevealEnd = 0; // s after the hand-off that step 4 starts: the tagline, logo and cards wait for it
 

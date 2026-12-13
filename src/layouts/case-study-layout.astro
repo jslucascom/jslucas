@@ -1,5 +1,6 @@
 ---
 import SocialMeta from "../components/social-meta.astro";
+import SiteIcons from "../components/site-icons.astro";
 import "../sass/style.scss";
 import Navbar from "../components/navbar.astro";
 import SectionContact from "../components/section-contact.astro";
@@ -25,6 +26,7 @@ const {
 		<meta name="description" content={description} />
 		<title>{title}</title>
 		<SocialMeta title={title} description={description} />
+		<SiteIcons />
 		<!-- Page transitions: as layout.astro, the logo is named site-logo only while a transition runs -->
 		<script is:inline>
 			const nameLogo = (vt) => {
