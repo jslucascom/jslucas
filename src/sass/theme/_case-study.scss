@@ -1,11 +1,8 @@
-// CASE STUDY PAGES
-// Scoped to .case-study. Sizes are px/rem, not vw(), so mobile stays readable.
 
-// Figma "Textblock": 1px Graphite, 16 round. Image rows: 12 round
 $cs-rule: 1px solid $graphite;
 $cs-radius: 16px;
 $cs-shot-radius: 12px;
-$cs-parallax: 30%; // how much taller than its frame each shot's image/video is (room for the scroll parallax)
+$cs-parallax: 30%;
 
 .case-study {
 	background-color: $off-black;
@@ -19,10 +16,9 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	}
 
 	.container {
-		--bs-gutter-x: clamp(2.5rem, 6.35vw, 6rem); // Figma #main: 48 a side at 1512, the rows 1416 wide
+		--bs-gutter-x: clamp(2.5rem, 6.35vw, 6rem);
 		max-width: 1512px;
 
-		// Phones: 20 a side, as the header (Figma 2021:10949)
 		@media (max-width: $mobile-max) {
 			--bs-gutter-x: 40px;
 		}
@@ -30,7 +26,6 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 
 }
 
-// Zero-specificity resets. Undo sitewide rules built for the one-page layout.
 :where(.case-study) {
 	section {
 		display: block;
@@ -69,16 +64,12 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	overflow-x: clip;
 }
 
-// The page and its contact form (case-study-layout.astro), over the footer: the footer is pinned to the screen's
-// foot (_footer.scss) and shows as this lifts off it, as #main does on the homepage
 .cs-cover {
 	position: relative;
 	z-index: 1;
 	background-color: $off-black;
 }
 
-// The homepage's contact section (_section.scss), without the skill hill. The resets below make case-study sections
-// plain blocks; it gets its own centred column back
 .case-study section#contact {
 	display: flex;
 	flex-direction: column;
@@ -87,10 +78,9 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	font-size: 2rem;
 
 	.contact-box {
-		padding-bottom: 0; // the homepage's room under the form is for the hill
+		padding-bottom: 0;
 	}
 
-	// Without the hill, no need to fill the screen: just the section's own padding around the form
 	&.section-contact--no-hill {
 		min-height: 0;
 	}
@@ -99,14 +89,11 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 .cs-accent {
 	color: $accent-des-sys;
 
-	// Figma overline: number and label 8 apart (Astro trims the space between the two spans)
 	+ .overline__italic {
 		margin-left: 8px;
 	}
 }
 
-// LAYOUT
-// Figma #main: rows 48 apart, 80 above the first (under the overview) and below the last
 .cs-stack {
 	display: flex;
 	flex-direction: column;
@@ -114,7 +101,7 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	padding-bottom: clamp(3rem, 5.3vw, 5rem);
 
 	> .cs-overview + * {
-		margin-top: clamp(1rem, 2.1vw, 2rem); // 48 + 32 = 80
+		margin-top: clamp(1rem, 2.1vw, 2rem);
 	}
 }
 
@@ -147,9 +134,6 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 	}
 }
 
-// HERO
-// An empty band at the top of the page, no gradient (dropped Dec 2026). On small screens it holds the room the
-// phones overlap into; from xl it's out of flow, so the overview fills the first screen (Figma 2021:12420)
 $cs-hero-height: max(100svh, 800px);
 
 .cs-hero {
@@ -164,8 +148,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// PHONES
-// In flow on small screens, overlaps hero and overview from xl.
 .cs-phones {
 	position: relative;
 	z-index: 3;
@@ -190,7 +172,6 @@ $cs-hero-height: max(100svh, 800px);
 		width: 55.4%;
 	}
 
-	// Centred in the first screen, 32 below its middle
 	@include media-breakpoint-up(xl) {
 		position: absolute;
 		left: 50%;
@@ -202,8 +183,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// OVERVIEW
-// Small screens: under the phones. From xl it fills the first screen, copy and table on its bottom edge, 40 up
 .cs-overview {
 	padding-top: 0;
 
@@ -214,7 +193,6 @@ $cs-hero-height: max(100svh, 800px);
 		min-height: $cs-hero-height;
 		padding-bottom: 40px;
 
-		// Figma: 88 in from the page edges, copy and table 411 wide at either end
 		> .row {
 			--bs-gutter-x: 0;
 			justify-content: space-between;
@@ -244,7 +222,6 @@ $cs-hero-height: max(100svh, 800px);
 		color: $linen;
 	}
 
-	// Figma "Paragraph/MD" in Pebble (2021:11550)
 	.body {
 		font-size: vw(16);
 		color: $pebble;
@@ -269,7 +246,6 @@ $cs-hero-height: max(100svh, 800px);
 		color: $linen;
 	}
 
-	// Figma "Paragraph/SM"
 	&__value {
 		@include font-body;
 		font-size: vw(14);
@@ -287,7 +263,6 @@ $cs-hero-height: max(100svh, 800px);
 	gap: 8px;
 }
 
-// Figma "Skill" (805:3536): Carbon pill, Graphite rule, Pebble label in "Tag" (General Sans Medium 16 / 1)
 .cs-skill {
 	font-weight: 500;
 	display: inline-flex;
@@ -304,15 +279,12 @@ $cs-hero-height: max(100svh, 800px);
 	color: $pebble;
 }
 
-// SHOTS
 .cs-shot {
 	overflow: hidden;
 	margin: 0;
 	border-radius: $cs-shot-radius;
 	background: linear-gradient(132deg, #4D5544 0%, #20261D 100%);
 
-	// Taller than the frame by $cs-parallax and centred, so case-study.js has room to slide it.
-	// top % is of the figure's height. GSAP owns transform.
 	img,
 	video {
 		position: relative;
@@ -325,14 +297,12 @@ $cs-hero-height: max(100svh, 800px);
 		will-change: transform;
 	}
 
-	// Figma's thumbnail gradients (Gradient / Blue, / Dark Teal…) at the shots' own angle: .cs-shot--blue etc.
 	@each $name, $stops in $thumb-gradients {
 		&--#{$name} {
 			background: linear-gradient(132deg, nth($stops, 1) 0%, nth($stops, 2) 100%);
 		}
 	}
 
-	// A flat image shown as it is: no backdrop, no parallax (case-study.js skips it), its own height
 	&--static {
 		aspect-ratio: auto;
 		background: none;
@@ -348,7 +318,6 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
-	// Figma "image row": 1416 × 720 at 1512
 	&--wide {
 		aspect-ratio: 4 / 3;
 
@@ -362,7 +331,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// CARDS
 .cs-card {
 	position: relative;
 	display: flex;
@@ -373,7 +341,6 @@ $cs-hero-height: max(100svh, 800px);
 	border: $cs-rule;
 	border-radius: $cs-radius;
 
-	// Figma "Textblock": 32 in, at least 400 tall
 	@include media-breakpoint-up(md) {
 		padding: 32px;
 	}
@@ -391,7 +358,6 @@ $cs-hero-height: max(100svh, 800px);
 		border-bottom: $cs-rule;
 	}
 
-	// Figma "Textblock": "H4/Desktop" title in Linen over "Paragraph/MD" in Pebble, 12 apart
 	&__copy {
 		display: flex;
 		flex-direction: column;
@@ -407,8 +373,6 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
-	// Figma: a thin Flint connector from each story card to the next, in the 40px gutter between them (lg up, where
-	// the cards sit side by side and staggered)
 	&__arrow {
 		display: none;
 		position: absolute;
@@ -424,8 +388,6 @@ $cs-hero-height: max(100svh, 800px);
 
 }
 
-// Stagger the story cards down the page from lg.
-// Offsets add the row gutter, which .row > * already applies.
 .cs-stagger-1 {
 	@include media-breakpoint-up(lg) {
 		margin-top: calc(var(--bs-gutter-y) + 80px);
@@ -438,7 +400,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// PANEL (01 context, 05 decisions). Figma "Textblock", full width: 32 in, its head and content 32 apart
 .cs-panel {
 	display: flex;
 	flex-direction: column;
@@ -466,7 +427,6 @@ $cs-hero-height: max(100svh, 800px);
 		justify-content: flex-start;
 	}
 
-	// "4 columns" (decisions): 40 in
 	&:has(.cs-decision) {
 		@include media-breakpoint-up(md) {
 			padding: 40px;
@@ -474,9 +434,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// SYSTEM DIAGRAM (Fiskars 04, Primark 04). Figma Textblock "text + diagram" (2185:26954): 40 in, the head and
-// the row 40 apart; copy and image in two equal columns, 40 between. The copy column is 80 in, its blocks 40
-// apart and centred down it: "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
 .cs-panel--tall:has(.cs-system) {
 	@include media-breakpoint-up(md) {
 		gap: 40px;
@@ -529,7 +486,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// BRAND TOGGLE
 .cs-switch {
 	display: flex;
 	flex-wrap: wrap;
@@ -546,12 +502,11 @@ $cs-hero-height: max(100svh, 800px);
 	&__track {
 		position: relative;
 		display: flex;
-		cursor: pointer; // one switch: a click anywhere flips it (fiskars.astro)
+		cursor: pointer;
 		padding: 8px;
 		border-radius: 100px;
 		background-image: linear-gradient(155deg, #B4B2B1 0%, #9E9994 100%);
 
-		// Sliding thumb. Moves when Fiskars is checked.
 		&::before {
 			content: '';
 			position: absolute;
@@ -574,7 +529,7 @@ $cs-hero-height: max(100svh, 800px);
 		height: 36px;
 		border-radius: 64px;
 		font-size: vw(12);
-		font-style: italic; // as the "Toggle brand:" overline beside it
+		font-style: italic;
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		line-height: 1;
@@ -583,7 +538,6 @@ $cs-hero-height: max(100svh, 800px);
 		cursor: pointer;
 	}
 
-	// Keyboard focus lands on the hidden radio, so ring the label.
 	#brand-core:focus-visible~.cs-switch__track label[for='brand-core'],
 	#brand-fiskars:focus-visible~.cs-switch__track label[for='brand-fiskars'] {
 		outline: 2px solid $accent-branding;
@@ -601,10 +555,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// Swipe reveal. Both sheets are clipped to complementary halves, so
-// transparent areas never show the other brand. Edge travels right to left.
-// The sheet fits the page's width at every size (Jason, 2026-12-13): on phones it no longer runs 56rem wide and
-// scrolls sideways
 .cs-ds {
 	flex: 1 0 100%;
 	margin-top: 8px;
@@ -613,12 +563,10 @@ $cs-hero-height: max(100svh, 800px);
 		display: grid;
 	}
 
-	// Layers hold the shadow, so the clip on the image cuts it too.
 	&__layer {
 		grid-area: 1 / 1;
 	}
 
-	// Core is always the left half, so it sits on top and shades the divide.
 	&__layer--core {
 		z-index: 1;
 		filter: drop-shadow(10px 0 14px rgba(0, 0, 0, 0.45));
@@ -653,7 +601,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// Figma "Textblock", 4 columns: plain columns 40 apart, "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
 .cs-panel > .row:has(> .cs-decision) {
 	--bs-gutter-x: 40px;
 	--bs-gutter-y: 32px;
@@ -671,19 +618,16 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// PAGER (case-study-pager.astro, Figma 1558:32410)
-// Bootstrap lays it out (row / col-md-6, d-flex utilities); these set the type, the 414-wide card and the thumbnail.
 .cs-pager {
 	padding-block: 64px;
 	background-color: $linen;
 	color: $off-black;
 
-	// Figma "H3/Desktop" (Dec 2026): IvyPresto Thin 40 / 1.2, all one face. 24 above the card
 	&__dir {
 		@include font-display-serif;
 		margin-bottom: vw(24);
 		font-size: vw(40);
-		font-weight: 200; // the one face it's set in (3520ca5)
+		font-weight: 200;
 		line-height: 1.2;
 		text-align: center;
 	}
@@ -707,7 +651,6 @@ $cs-hero-height: max(100svh, 800px);
 		}
 	}
 
-	// Figma "H4/Desktop": General Sans Regular 24 / 1.6
 	&__name {
 		@include font-display-sans;
 		font-size: vw(24);
@@ -727,7 +670,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// Figma context copy: full width, 120 in and 40 down, "H4/Desktop" in Linen over "Paragraph/MD" in Pebble, 12 apart
 .cs-panel__intro {
 	@include media-breakpoint-up(lg) {
 		padding: 40px 120px;
@@ -743,7 +685,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// Exported roadmap PNG. Scrolls sideways on small screens.
 .cs-roadmap {
 	overflow-x: auto;
 
@@ -756,12 +697,8 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-// ENTRANCE
 $cs-drop-time: 2.2s;
-$cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft settle
-// The homepage clears #portfolio to black before coming here (page-exit.js), so there's no page wipe
-// (Page transitions, _global.scss): the case study builds itself in over the same black. The phones rise in,
-// then the overview copy follows. Same on a direct visit.
+$cs-drop-ease: cubic-bezier(.22, 1, .36, 1);
 @media (prefers-reduced-motion: no-preference) {
 	.case-study {
 		.cs-overview .title,
@@ -771,10 +708,6 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 			animation: cs-rise 1.1s cubic-bezier(.16, 1, .3, 1) both;
 		}
 
-		// The phones drop in from above the screen at full opacity, land softly, then float. Drop on translate and
-		// float on transform, so the two run on separate properties and add up: the float picks up during the drop's
-		// slow tail, so the landing flows into it. Same rhythm, a beat apart (the drops' .15s stagger carries
-		// through), so they move together without being locked.
 		.cs-phones__left {
 			animation:
 				cs-drop $cs-drop-time $cs-drop-ease .25s both,
@@ -805,15 +738,12 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
-// From above the top of the screen: past its own height and the viewport's, whatever its place on the page
 @keyframes cs-drop {
 	from {
 		translate: 0 calc(-100vh - 100%);
 	}
 }
 
-// A few px up and a hair of tilt, and back. --parallax is each phone's scroll lag (case-study.js), carried in the
-// float's own transform since the running animation would override a transform set any other way
 @keyframes cs-float {
 	0%,
 	100% {
@@ -825,8 +755,6 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
-// PLACEHOLDER
-// Stands in for an image that isn't exported yet. Sized by its container, or by an inline aspect-ratio.
 .cs-placeholder {
 	display: flex;
 	align-items: center;
@@ -856,14 +784,7 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 	}
 }
 
-
-// PHONES (Figma 2021:12627, "Learn Win — Mobile 393px")
-// #main 24 a side, its rows 24 apart, 40 under the overview. Textblocks: 1px Graphite, 8 round, 20 in, 20 between
-// the overline and the copy. "H1/Mobile" 48, "H4/Mobile" 22 / 1.4, title and paragraph 8 apart.
-// Overview rows: 1px Graphite rule, 12 above the text.
 @include media-breakpoint-down(md) {
-	// "#hero": 96 down to the phones, which span the 24 gutters (345 × 431 at 393), 40 under them to the overview.
-	// The phones' own placing inside (68.8% and 55.8% wide, bottom left and top right) is the same as Figma's
 	.cs-hero {
 		height: vw(96);
 	}
@@ -880,10 +801,10 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 
 	.cs-stack {
 		gap: 24px;
-		padding-bottom: 40px; // #main ends 40 under its last block
+		padding-bottom: 40px;
 
 		> .cs-overview + * {
-			margin-top: 16px; // 24 + 16 = 40
+			margin-top: 16px;
 		}
 	}
 
@@ -899,16 +820,12 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 
 	.cs-facts__row {
 		padding-top: 12px;
-		// border-top: $cs-rule;
 	}
 
-	// "Role", "Scope"…: as written, not in caps
 	.cs-facts dt {
 		text-transform: none;
 	}
 
-	// Skills: beside the label there's room for one tag a row, so the label sits above and the tags wrap across the
-	// full width under it, two or three a row (Jason, 2026-12-13)
 	.cs-facts__row:has(.cs-skills) {
 		flex-direction: column;
 		gap: 12px;
@@ -922,7 +839,6 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 		}
 	}
 
-	// "Image container": 345 × 265 at 393, kept in proportion on wider phones
 	.cs-shot--wide:not(.cs-shot--static) {
 		aspect-ratio: 345 / 265;
 	}
@@ -943,13 +859,10 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 		margin-top: 8px;
 	}
 
-	// "4 columns": the columns 20 apart
 	.cs-panel > .row:has(> .cs-decision) {
 		--bs-gutter-y: 20px;
 	}
 
-	// "#portfolio" (2021:12849): 24 all round and between the two, the heading on the left 16 over the thumbnail,
-	// in "H3" at 40
 	.cs-pager {
 		padding-block: 24px;
 
@@ -962,7 +875,7 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1); // fast out of the top, a long soft
 		}
 
 		&__link {
-			align-items: flex-start !important; // over Bootstrap's align-items-center utility
+			align-items: flex-start !important;
 		}
 
 		&__dir {

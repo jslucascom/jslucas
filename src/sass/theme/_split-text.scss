@@ -1,9 +1,6 @@
-// Split Text Effects — GSAP SplitText's own `mask` option now handles clipping/wrapping,
-// so this is just the pre-split FOUC guard. See split-text.js's splitConfigs for the selector list.
 [split-text] {
-	opacity: 0; // prevent flash of unsplit content before initTextSplit() runs
+	opacity: 0;
 
-	// Phones and tablets don't split outside #screen (split-text.js), so there's nothing to wait for
 	@media (max-width: $mobile-max) {
 		&:not(#screen *) {
 			opacity: 1;
@@ -11,27 +8,17 @@
 	}
 }
 
-// Italic glyphs lean past their own line/word mask box, so the mask's overflow: clip cuts them off.
-// Padding gives the clip box extra room; the matching negative margin cancels the width so layout doesn't shift.
-
 .line-mask,
 .word-mask {
 	padding-right: 0.15em;
 	margin-right: -0.15em;
 }
 
-// char-mask only needs to clip top/bottom (the reveal is vertical) — freeing the horizontal axis means
-// leaning/italic chars aren't cut off sideways, so it doesn't need the line/word padding hack above.
-// SplitText sets overflow: clip inline on this element, so !important is required to win over it.
-// Physical axes, not overflow-block/-inline: Safari has no logical overflow, so there the inline clip held on every
-// side and trimmed the italics' overhang ("W", "C", "!") and the serifs at the edges
 .char-mask {
 	overflow-x: visible !important;
 	overflow-y: clip !important;
 }
 
-// ticker-line: the title's glyphs stand taller than their 1em line (_section.scss), so the masks get room above and
-// below, and the roll goes past 100% to clear it (split-text.js)
 [ticker-line] .char-mask {
 	padding-block: .25em;
 	margin-block: -.25em;

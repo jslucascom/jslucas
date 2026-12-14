@@ -1,13 +1,8 @@
-// "Let's connect" (connect-button.astro, Figma 1983:12292): a pill that opens WhatsApp and Email pills below it.
-// The pills drop out from under the toggle one after the other, and fold back up in reverse on close.
 .connect {
 	position: relative;
-	display: flex; // not a line box: the inline pill sat on the text baseline, padding the wrapper below it and pushing it off-centre against its neighbours
+	display: flex;
 	flex: 0 0 auto;
 
-	// Figma "cta" (1983:12292, Dec 2026): 32 tall, 4 round, no rule, and no fill (Jason, 2026-12-13); "Nav" (General
-	// Sans Semibold 14 / 1, -2%) in Linen, 4 from its icon, 12 in before the label and 8 after the icon. The WhatsApp and
-	// Email pills under it keep their Linen fill (below)
 	&__pill {
 		@include font-display-sans;
 		position: relative;
@@ -25,7 +20,7 @@
 		font-weight: 600;
 		line-height: 1;
 		letter-spacing: -.02em;
-		color: $linen; // Figma "Jsl Linen"
+		color: $linen;
 		text-decoration: none;
 		transition: opacity .2s;
 
@@ -41,7 +36,6 @@
 		color: currentColor;
 	}
 
-	// Toggle icon: bubble when closed, X when open, crossfading with a quarter turn
 	> .connect__pill {
 		.connect__icon {
 			transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
@@ -67,7 +61,6 @@
 		}
 	}
 
-	// Open: WhatsApp and Email 8 under it and 8 apart
 	&__menu {
 		position: absolute;
 		top: calc(100% + 8px);
@@ -82,8 +75,6 @@
 		list-style: none;
 		pointer-events: none;
 
-		// Flex rows, so each is exactly the pill's 32px whatever line-height the page around it sets
-		// (the hero's 48px pushed them 59 apart instead of 44)
 		li {
 			display: flex;
 			opacity: 0;
@@ -92,12 +83,10 @@
 			transition: opacity .2s ease, transform .3s cubic-bezier(.4, 0, .2, 1);
 		}
 
-		// Closing: last pill goes first
 		li:nth-child(1) { transition-delay: .05s; }
 		li:nth-child(2) { transform: translateY(calc(-200% - 16px)) scale(.9); transition-delay: 0s; }
 	}
 
-	// WhatsApp and Email: Linen pills with Ink Black type. Email is 12 in on both sides (Figma)
 	&__menu .connect__pill {
 		background-color: $linen;
 		color: $off-black;
@@ -121,14 +110,10 @@
 			transition: opacity .25s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1);
 		}
 
-		// Opening: first pill leads
 		li:nth-child(1) { transition-delay: 0s; }
 		li:nth-child(2) { transition-delay: .07s; }
 	}
 
-	// The fixed header's phone row has ~100px beside the centred 134px logo, too narrow for the full pill
-	// (146 at 375 wide): there it's just the bubble (Figma header 2021:10949). Agreed with Jason, 2026-12-08.
-	// Figma "cta" Kind=icon (Dec 2026): the bubble at 24, 4 all round, so still 32 square; its 1.6 stroke at that size
 	@media (max-width: $mobile-max) {
 		.header & > .connect__pill {
 			padding: 0 4px;
@@ -138,7 +123,7 @@
 				height: 24px;
 
 				path {
-					stroke-width: 1.0667; // 1.6 at 24, in the 16 viewBox
+					stroke-width: 1.0667;
 				}
 			}
 

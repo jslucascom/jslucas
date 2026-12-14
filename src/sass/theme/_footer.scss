@@ -1,15 +1,9 @@
-/* FOOTER */
-// Figma "Footer Section" (1733:6336), 1512 wide: vw() px map one to one. 32 / 48 padding, the wordmark
-// (1416 × 240) 24 above the links row, in "Tag": General Sans Medium 14 / 1.
-// Revealed rather than scrolled in: pinned to the viewport's foot, under #main (z 240), whose bottom edge
-// lifts off it over the last screen. Sticky, not fixed, so it keeps its place in the flow and the page's height.
-// z 0: over the page's plain blocks, so its links stay clickable; #hero (z 1, _section.scss) still covers it.
 .site-footer {
 	position: sticky;
 	bottom: 0;
 	z-index: 0;
 	isolation: isolate;
-	overflow: clip; // the parallax starts the mark and text low (scroll-controls.js): they mustn't stretch the page
+	overflow: clip;
 	display: flex;
 	flex-direction: column;
 	gap: vw(24);
@@ -22,15 +16,13 @@
 	font-weight: 500;
 	line-height: 1;
 
-	// Grain over the gradient, under the mark and links: public/images/grain.png, a 256 tile of black and white
-	// specks at varying alpha, so it adds texture without colour. drawn at 80%, so a speck is 0.8 CSS px
 	&::before {
 		content: "";
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		background: url('/jslucas/images/grain.png') 0 0 / 204.8px 204.8px; // the 256 tile at 80%: finer specks
-		opacity: .3; // the strength: up for more grain, down for less
+		background: url('/jslucas/images/grain.png') 0 0 / 204.8px 204.8px;
+		opacity: .3;
 		pointer-events: none;
 	}
 }
@@ -52,7 +44,7 @@
 .site-footer__copy {
 	position: relative;
 	margin: 0;
-	font-size: inherit; // the global p size (vw(18), _typography.scss) made it bigger than the links beside it
+	font-size: inherit;
 	line-height: inherit;
 }
 

@@ -1,16 +1,12 @@
-// Google Fonts. Steal Deal is self-hosted via _typography.scss.
 
-@import "theme/mixins"; // functions first: theme/variables calls vw()
+@import "theme/mixins";
 @import "theme/variables";
 
-// Bootstrap: only the parts the site uses. Add a component back here if the markup starts using it.
 @import "assets/bootstrap5/functions";
 @import "assets/bootstrap5/variables";
 @import "assets/bootstrap5/maps";
 @import "assets/bootstrap5/mixins";
 @import "assets/bootstrap5/utilities";
-// Utility classes generated: only these groups (d-flex, flex-column, gap-5, mb-0, ms-lg-auto, justify-content-*,
-// align-items-*, w-100). Add a group's key from assets/bootstrap5/_utilities.scss to use more.
 $utilities: map-get-multiple($utilities, ("display", "flex-direction", "gap", "margin-bottom", "margin-start", "justify-content", "align-items", "width"));
 
 @import "assets/bootstrap5/root";
@@ -35,4 +31,4 @@ $utilities: map-get-multiple($utilities, ("display", "flex-direction", "gap", "m
 @import "theme/case-study";
 @import "theme/footer";
 @import "theme/split-text";
-@import "theme/mobile"; // last: phone/tablet overrides
+@import "theme/mobile";

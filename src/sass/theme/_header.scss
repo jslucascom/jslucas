@@ -1,6 +1,3 @@
-// The site header's side controls, wherever they sit: the fixed header (navbar.astro: the case studies' back link
-// and "Let's connect") and the homepage hero's own row (section-hero.astro: "View my work" and "Let's connect").
-// One set of classes, so the buttons sit the same distance apart everywhere.
 
 .header-back,
 .header-actions {
@@ -8,8 +5,6 @@
 	align-items: center;
 }
 
-// "Back" (Figma "cta", Kind=closed, 1983:12291): the arrow, 4 apart, "Back", 32 tall, 4 round. No fill (Jason,
-// 2026-12-13). "Nav" type (General Sans Semibold 14 / 1, -2%) in Linen, as "Let's connect" (_connect.scss)
 .header-link {
 	@include font-display-sans;
 	height: 32px;
@@ -21,7 +16,7 @@
 	line-height: 1;
 	letter-spacing: -.02em;
 	white-space: nowrap;
-	color: $linen; // Figma "Jsl Linen"
+	color: $linen;
 	text-decoration: none;
 	transition: opacity .2s;
 
@@ -32,8 +27,6 @@
 	}
 }
 
-// No fill, so in the fixed header the buttons follow what's behind them: Ink Black over the light sections, Linen
-// over the .dark ones (header-invert.js .is-on-dark). The hero's own row is always on black, so stays Linen
 .header .header-link,
 .header .connect > .connect__pill {
 	color: $off-black;
@@ -51,9 +44,6 @@
 	}
 }
 
-// The back link fades in place round the shared logo on page transitions, rather than wiping up with the page
-// (_global.scss). The actions' name is set by navbar.astro, as the hero has its own .header-actions
-// Figma "cta" Kind=closed (Dec 2026): 4 in round its 20px arrow, 8 after "Back", so 28 tall
 .header-back {
 	view-transition-name: header-back;
 	gap: 4px;
@@ -66,7 +56,6 @@
 	}
 }
 
-// Figma 1862:8998: 24 between "View my work" and "Let's connect"; 12 on phones (1983:10877)
 .header-actions {
 	justify-content: flex-end;
 	gap: 24px;
@@ -75,5 +64,4 @@
 		gap: 12px;
 	}
 }
-
 

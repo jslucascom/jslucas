@@ -1,4 +1,3 @@
-/* GLOBAL */
 *,
 *::before,
 *::after {
@@ -9,14 +8,11 @@
 
 html {
 	font-size: 100%;
-	-webkit-text-size-adjust: 100%; // no iOS text inflation in landscape
+	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
-	// No sideways scroll. On html, which hands it to the viewport: iOS Safari ignores it on body alone and lets the
-	// whole page pan (the tag and gallery strips scroll in their own boxes)
 	overflow-x: hidden;
 }
 
-// See vw() (_mixins.scss)
 :root {
 	--px: calc(100vw / 1512);
 
@@ -25,8 +21,6 @@ html {
 	}
 }
 
-// Lenis (scroll-controls.js) puts its classes on <html>. Native smooth scroll off while it drives, or the two
-// stack; no scrolling while it's stopped (page-exit.js)
 html.lenis,
 html.lenis body {
 	height: auto;
@@ -49,31 +43,24 @@ body {
 	-moz-osx-font-smoothing: grayscale;
 	background-color: $off-black;
 	cursor: default;
-	overflow-x: clip; // not hidden: with html's above, hidden would make body its own scroller and break sticky
+	overflow-x: clip;
 
 	&.hero-active {
 
 		#screen {
 			opacity: 1;
-			filter: none; // not blur(0). Any filter breaks position: fixed on #brand-mark/#dock
+			filter: none;
 			background-color: $linen;
-			// Filter and opacity snap rather than fade in: while either is mid-transition #screen is a
-			// backdrop root, so #brand-mark's glass (on from this same moment) samples #screen's
-			// half-transparent background alone and paints the oval dark for .4s.
 			transition: background-color .4s;
 		}
 	}
 
-	// The homepage until the hero hands over. Case studies show the dock from the start (no hero there)
 	&:not(.hero-active):not(.case-study) {
 
-		// The logo, not on the laptop's screen through the spin and zoom: wiped in just after the hand-off, with
-		// "Let's connect" (scroll-controls.js initDock). Homepage only (see above)
 		#brand-mark {
 			clip-path: inset(-50% 100% -50% -10%);
 		}
 
-		// "Let's connect" comes in with the logo, just after the hand-off (scroll-controls.js initDock)
 		#screen #header-connect {
 			clip-path: inset(-50% 100% -50% -10%);
 			pointer-events: none;
@@ -100,11 +87,9 @@ body {
 
 	.sticky-screen-container {
 		position: relative;
-		height: 350vh; // 200vh hero reveal, then 150vh of #intro (initIntroScroll), as #portfolio rises over it
+		height: 350vh;
 	}
 
-	// Landed: the hero and the 200vh it ran over are gone for good, so #intro is the top of the page
-	// (scroll-controls.js initHeroReveal). Over _mobile.scss's .intro-fits height too.
 	html.hero-gone & {
 
 		#hero {
@@ -140,18 +125,12 @@ body {
 		position: fixed;
 		top: 0;
 		left: 0;
-		// In #screen, down to the top of the part shown on the laptop's screen, back up as the zoom opens it out
-		// (laptop-3d.js, poseDomScreen). 0 everywhere else
 		translate: 0 var(--screen-band-top, 0px);
-		// The logo 24 from the top and 40 tall (Jason, 2026-12-13). Both bars (the buttons' and the logo's own,
-		// navbar.astro) are a row of the logo's height, so Back and "Let's connect" sit centred on it
 		--logo-h: #{vw(40)};
 		padding-top: 24px;
 		padding-bottom: 0;
-		z-index: 10; // above the case studies' phones (z 3), which ride up under it
+		z-index: 10;
 
-		// The logo centred, with the case studies' back link and "Let's connect" either side (navbar.astro):
-		// equal side columns, however wide what's in them
 		> .row {
 			flex-wrap: nowrap;
 			align-items: center;
@@ -176,11 +155,6 @@ body {
 		}
 	}
 
-	// No blend on the header (Jason, 2026-12-13: it was mix-blend-mode: difference): Back and "Let's connect" switch
-	// at the .dark band edge as the logo does (header-invert.js), Linen over dark, Off Black over light
-
-	// The logo's own bar over it (navbar.astro): not blended, so the logo switches dark/light at the .dark band edge
-	// and keeps its glass. Clicks pass through to Back and "Let's connect" underneath
 	.header--brand {
 		pointer-events: none;
 
@@ -190,12 +164,10 @@ body {
 	}
 
 	#brand-mark {
-		width: calc(var(--logo-h, #{vw(40)}) * 10 / 3); // --logo-h tall (.header)
-		aspect-ratio: 1000 / 300; // matches logo SVG's own viewBox
+		width: calc(var(--logo-h, #{vw(40)}) * 10 / 3);
+		aspect-ratio: 1000 / 300;
 		display: block;
 		position: relative;
-		// No view-transition-name here: a named element is a backdrop root, which blanks the glass lens
-		// (.svg-ellipse) inside it. layout.astro names it site-logo only while a page transition runs.
 
 		.site-logo {
 			position: relative;
@@ -204,18 +176,15 @@ body {
 			width: 100%;
 			height: 100%;
 			overflow: hidden;
-			border-radius: 50%; // clips the glass (.svg-ellipse's backdrop-filter) to the oval; the SVG draws the border
+			border-radius: 50%;
 		}
 
-		// The dark logo, cut away inside the .dark band, where the light one stands in. Left under it, its anti-aliased
-		// edges showed round the light letters and oval as a thin black rim (Jason, 2026-12-13)
 		.site-logo > img {
 			mask-image: linear-gradient(to bottom,
 					#000 var(--inv-a, 0px), transparent var(--inv-a, 0px),
 					transparent var(--inv-b, 0px), #000 var(--inv-b, 0px));
 		}
 
-		// Light oval border, painted over the dark one only inside the .dark band
 		&::after {
 			content: "";
 			position: absolute;
@@ -226,7 +195,6 @@ body {
 			mask-image: $inv-band;
 		}
 
-		// Light logo, same box as the <img> (padding-box height, centred, SVG aspect)
 		.site-logo__light {
 			position: absolute;
 			top: 0;
@@ -245,10 +213,6 @@ body {
 
 }
 
-// ─── Page transitions ───────────────────────────────────────────────────
-// Cross-document view transitions between the homepage and the case studies (both layouts load this
-// stylesheet). The page you're leaving sinks back and fades; the next one wipes up over it from the bottom.
-// Browsers without support just navigate as normal.
 @view-transition {
 	navigation: auto;
 }
@@ -266,35 +230,26 @@ body {
 		animation: page-in .9s cubic-bezier(.16, 1, .3, 1) .2s both;
 	}
 
-	// Into a case study the homepage has already cleared itself to black (page-exit.js), so no wipe: the
-	// pages swap on the spot and the case study's own entrance does the reveal (_case-study.scss, Entrance)
 	html:has(body.case-study)::view-transition-old(root),
 	html:has(body.case-study)::view-transition-new(root) {
 		animation: none;
 	}
 
-	// Arriving with a section link (the case studies' Back, the logo's #intro): the page starts at the top,
-	// where #screen hides the header, and jumps once set up. Showing the logo meanwhile gives the outgoing
-	// page's logo its match, so it holds still instead of fading out and popping back (layout.astro)
 	html.is-arriving {
 		.header {
-			translate: none; // at the top it rides down into the laptop's screen (poseDomScreen); hold it where it lands
+			translate: none;
 		}
 
 		#brand-mark {
 			visibility: visible;
 		}
 
-		// The dock too: it was on the case study we came from, in the same place, so it stays rather than going
-		// and wiping back in when the hero hands over (scroll-controls.js maskRevealOnHeroActive)
 		body #dock,
 		body #brand-mark,
 		body #screen #header-connect {
-			clip-path: none !important; // over body:not(.hero-active):not(.case-study)'s hidden state, more specific
+			clip-path: none !important;
 		}
 
-		// Light, as it is on the case study we came from: header-invert.js hasn't measured the dark band yet (and
-		// at the top it would measure the hero), and the dark logo on the black page reads as the logo fading out
 		#brand-mark,
 		#brand-mark .site-logo__light {
 			--inv-a: 0px !important;
@@ -302,23 +257,14 @@ body {
 		}
 	}
 
-	// The header is the same on both pages, so it stays put above the moving pages: the logo holds still
-	// (site-logo: #brand-mark, the one navbar.astro on both), and the case study's own links fade in and
-	// out around it in place
 	::view-transition-group(site-logo) {
 		animation-duration: .6s;
 	}
 
-	// The dock holds still too (site-dock, layout.astro and case-study-layout.astro). The case studies' project tabs
-	// fade in and out on its top edge, the rest of it the same on both pages
 	::view-transition-group(site-dock) {
 		animation-duration: .6s;
 	}
 
-	// Back and "Let's connect" hold still where both pages have them (case study to case study, and "Let's connect"
-	// to the homepage), as the logo does: the browser's own cross-fade of two identical buttons, so they don't fade
-	// out and back in (Jason, 2026-12-14). One on just one page fades: Back, going to the homepage (out) or coming
-	// from it (in)
 	::view-transition-group(header-back),
 	::view-transition-group(header-actions) {
 		animation-duration: .6s;

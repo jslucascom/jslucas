@@ -5,9 +5,6 @@ export interface Props {
 const { CustomClass = "section section-values dark" } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
-// Figma #about (467:206): "Love code" intro over the metal Jsl mark, then three value cards.
-// Card titles are two lines of IvyPresto Display italic. The first card's copy is Figma's (1971:10689); the
-// other two aren't drawn there yet, so keep their earlier copy.
 const values = [
 	{ lines: ["Precision &", "care by design."], text: "I’m quite particular about the little things. A slightly awkward interaction or an inconsistent bit of typography might seem insignificant on its own, but those things soon add up." },
 	{ lines: ["The broad strokes", "make the painting."], text: "There’s little point perfecting a screen if we’re solving the wrong problem. I like to establish what we’re actually trying to achieve before getting too precious about how it looks." },
@@ -26,7 +23,6 @@ const values = [
 		loading="lazy"
 	/>
 
-	<!-- Text scrubs in, character by character, as it passes through the viewport (initTextRevealInline) -->
 	<div class="values-intro" data-text-reveal>
 		<div class="values-intro__copy">
 			<h2 split-text chars-scroll-reveal class="values-title">Love code,<br />love design.</h2>
@@ -38,8 +34,6 @@ const values = [
 		</div>
 	</div>
 
-	<!-- Figma 1971:10439 (idle) / 1971:10689 (active). Each card is an outlined idle placeholder with the filled
-	     card laid over it. The filled cards rise into place, in turn, once #values is 50vh in (initValueCards). -->
 	<ol class="values-cards">
 		{values.map((value, i) => {
 			const n = String(i + 1).padStart(2, "0");

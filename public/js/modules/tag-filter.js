@@ -1,15 +1,8 @@
-/**
- * Portfolio tag filter. Single-select: one skill or "All".
- * Cards load in and out the same way: the thumbnail grows from nothing to full height (clip, top-anchored, as
- * height 0 → auto without the reflow), the title rises and fades in (unmasked), and the tag dots pop in. Out is the same,
- * reversed and quicker. Each click plays the current cards out, then the matches in. The cards also load in the
- * first time the row scrolls into view, and tuck away again if you scroll back above it.
- */
 
 import { scrollToPortfolio } from "/jslucas/js/modules/scroll-controls.js";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
-const SHUT = "inset(0% 0% 100% 0%)"; // thumbnail at zero height, from its top edge
+const SHUT = "inset(0% 0% 100% 0%)";
 const OPEN = "inset(0% 0% 0% 0%)";
 
 const parts = (cards) => ({
@@ -25,7 +18,6 @@ function hideCards(cards) {
 	gsap.set(dots, { scale: 0 });
 }
 
-// Staggered per card, so each card's thumbnail, title and dots run together, one card after the next.
 function cardsIn(cards, speed) {
 	const tl = gsap.timeline();
 	cards.forEach((card, i) => {
@@ -64,7 +56,6 @@ export function initTagFilter() {
 	let tl = null;
 	const visible = () => items.filter((item) => item.classList.contains("is-visible"));
 
-	// First load in, when the row scrolls into view. Out again (quickly) if you scroll back above it.
 	if (!REDUCED_MOTION.matches) {
 		hideCards(items);
 		ScrollTrigger.create({
@@ -86,13 +77,12 @@ export function initTagFilter() {
 		const showAll = !selected || selected.id === "all";
 		const matches = showAll ? items : items.filter((item) => item.classList.contains(selected.id));
 
-		tl?.kill(); // rapid clicks. Newest wins.
+		tl?.kill();
 		tl = gsap.timeline()
 			.add(cardsOut(visible(), speed()))
 			.add(() => {
 				items.forEach((item) => item.classList.toggle("is-visible", matches.includes(item)));
 				hideCards(matches);
-				// Track width changed. Re-measure before scrolling, never mid Lenis-scroll.
 				ScrollTrigger.refresh();
 				scrollToPortfolio();
 			})

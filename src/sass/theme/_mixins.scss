@@ -1,35 +1,21 @@
-// MIXINS & FUNCTIONS
 
-// Design px to screen. One design px is --px (_global.scss): 1512 design px across the viewport on desktop,
-// close to a real px on phones and tablets, where the layout switches (_mobile.scss). A block can set its own
-// --px to scale its insides as one piece (eg. the intro title keeps its desktop composition, sized to the width).
 @function vw($value) {
 	@return calc(#{$value} * var(--px));
 }
 
-// The old fixed scale, for the few values Sass does arithmetic on (Bootstrap's gutter, padding, nav size). A
-// var() can't be multiplied at build time
 @function vw-static($value) {
 	@return calc($value / 1512 * 100vw);
 }
 
-// Below this the site uses its phone/tablet layout (_mobile.scss) and --px stops tracking the viewport width
 $mobile-max: 1023.98px;
 
-// Figma type (Dec 2026): General Sans for body copy, UI and sans headings ("Paragraph", "H4"/"H5", "Nav", "Tag"),
-// IvyPresto Display for serif headings ("H1 Jumbo", "H1", "H2"). Overlines, labels and buttons are General Sans
-// Semibold caps too: Roboto Flex is gone (Dec 2026).
 $font-general-sans: 'General Sans', system-ui, sans-serif;
-// IvyPresto Display comes from Adobe Fonts (layout.astro, ADOBE_FONTS_KIT), whose family name is ivypresto-display.
-// Until the kit is linked it falls back to NeoForma Serif, the old display serif.
 $font-ivypresto: 'ivypresto-display', 'IvyPresto Display', 'NeoForma Serif', Georgia, serif;
 
-// Base face for body copy.
 @mixin font-body {
 	font-family: $font-general-sans;
 }
 
-// Caps labels: overlines, buttons, the cursor label. Same face as the body, set semibold caps where it's used
 @mixin font-sans {
 	font-family: $font-general-sans;
 }

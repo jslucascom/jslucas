@@ -1,6 +1,4 @@
-// COMPONENT
 
-/* Filter SVG */
 .filter {
 	width: 100%;
 	height: 100%;
@@ -13,23 +11,17 @@
 	}
 }
 
-// #brand-mark lives outside #main, so it keys off body.hero-active (scroll-controls.js). The case
-// studies have no hero to wait for, so the logo's lens is on from the start there
 body.case-study .svg-ellipse,
 body.hero-active .svg-ellipse {
 	backdrop-filter: url(#ellipse-filter);
 }
 
-// Thumbnail gradient backgrounds. Sets --thumb-bg; the element decides where to paint it.
 @each $name, $stops in $thumb-gradients {
 	.thumb-bg--#{$name} {
 		--thumb-bg: linear-gradient(#{$thumb-gradient-angle}, #{nth($stops, 1)}, #{nth($stops, 2)});
 	}
 }
 
-// Section dock (Figma 1983:439): 90% Carbon glass over a 5px blur. Fixed to the viewport bottom until #main ends, then .unstuck parks it
-// at --dock-unstuck-top (document px, set by scroll-controls.js) so it scrolls away with the page.
-// Px rather than vw(): 10px nav type can't shrink any further on smaller screens.
 #dock {
 	@include font-display-sans;
 	position: fixed;
@@ -38,15 +30,15 @@ body.hero-active .svg-ellipse {
 	z-index: 999;
 	display: flex;
 	gap: 8px;
-	width: 380px; // four links, 8 apart, 8 in from each side
+	width: 380px;
 	padding: 8px;
 	transform: translateX(-50%);
 	background-color: rgba($carbon, .9);
 	-webkit-backdrop-filter: blur(5px);
 	backdrop-filter: blur(5px);
 	box-shadow:
-		inset 0 0 0 .5px $graphite, // Figma's inside stroke, without adding to the height
-		0 2px 2px rgba(0, 0, 0, .1); // a box-shadow, not filter: drop-shadow, which would cut the backdrop blur
+		inset 0 0 0 .5px $graphite,
+		0 2px 2px rgba(0, 0, 0, .1);
 	border-radius: 8px;
 
 	&.unstuck {
@@ -56,15 +48,14 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// --progress (0 to 1, the section's scroll progress) is written by scroll-controls.js (initDock)
 .dock-link {
 	--progress: 0;
 	position: relative;
 	flex: 1 0 0;
 	min-width: 0;
 	display: flex;
-	align-items: center; // label centred in what the padding leaves: top at 16.5, as Figma's nav items
-	height: 40px; // 56 tall dock less its padding
+	align-items: center;
+	height: 40px;
 	padding: 12px 0 8px;
 	border-top: 1px solid $flint;
 	text-align: center;
@@ -80,12 +71,12 @@ body.hero-active .svg-ellipse {
 
 .dock-link__text {
 	display: block;
-	flex: 1; // full width, so text-align centres it
-	font-size: 14px; // Figma "Nav": General Sans Semibold 14 / 1, -2%
+	flex: 1;
+	font-size: 14px;
 	font-weight: 600;
 	line-height: 1;
 	letter-spacing: -.02em;
-	opacity: .8; // inactive labels, as Figma
+	opacity: .8;
 	transition: opacity .3s;
 
 	.dock-link:hover &,
@@ -94,7 +85,6 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// Laid over the top rule, filled to --progress, with a dot riding its leading end
 .dock-link__progress {
 	position: absolute;
 	top: -1px;
@@ -132,23 +122,18 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// Case studies' "Next project" / "Previous project" (Figma 2234:23801): Graphite tabs on the dock's top edge, 16 in
-// from either end, 24 tall, "Medium 12 / 1" in Linen (the "cta" component's next / previous), 4 round on the outer corner, and a sloped ear on the inner side
-// (Figma's 19 × 24 vector, drawn here as a clip-path)
-// Figma "cta" Type=previous / Type=next (2234:23481, 2234:23534; dock 1983:439): 33 tall, the text 14 in from
-// its outer end, then a 23 × 33 sloped ear on the inner side
 .dock-tab {
 	position: absolute;
 	bottom: 100%;
 	display: flex;
 	text-decoration: none;
-	color: $chalk; // Figma "Jsl Chalk"
+	color: $chalk;
 	transition: opacity .2s;
 
 	&:hover,
 	&:focus-visible {
 		color: $chalk;
-		opacity: .7; // as the header's buttons
+		opacity: .7;
 	}
 
 	&::after {
@@ -156,7 +141,7 @@ body.hero-active .svg-ellipse {
 		flex: none;
 		width: 23px;
 		height: 33px;
-		margin-left: -1px; // overlaps the text by a hair, so no seam shows between them
+		margin-left: -1px;
 		background-color: $graphite;
 		clip-path: path("M23 33L13.3675 4.10263C12.5509 1.65258 10.258 0 7.67544 0H0V33Z");
 	}
@@ -165,7 +150,6 @@ body.hero-active .svg-ellipse {
 		left: 16px;
 	}
 
-	// Mirrored: the ear on its left, the text on the right
 	&--next {
 		right: 16px;
 		flex-direction: row-reverse;
@@ -177,7 +161,6 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// General Sans Medium 12 / 1.1, 10 above and below
 .dock-tab__text {
 	padding: 10px 0 10px 14px;
 	border-radius: 4px 0 0 0;
@@ -193,7 +176,6 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// Skill colour dot: portfolio cards, case-study skill pills and pager tags. Size it where it sits
 .skill-dot {
 	display: inline-block;
 	flex: none;
@@ -208,7 +190,6 @@ body.hero-active .svg-ellipse {
 	}
 }
 
-// Keyboard focus ring for plain links. Zero-specificity, so components with their own ring (_ctas.scss) keep it
 :where(a):focus-visible {
 	outline: 2px solid $accent-branding;
 	outline-offset: 3px;

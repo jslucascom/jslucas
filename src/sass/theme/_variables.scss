@@ -1,6 +1,3 @@
-// Use this file to overwrite the basic Bootstrap variables and add your own variables
-// To overwrite a Bootstrap variable you don´t have to touch the Bootstrap folder.
-// Just copy a variable from src/sass/assets/bootstrap5/_variables.scss, paste it here and edit the value.
 
 $accent-ux-ui: 			#DE5487;
 $accent-branding:		#0BADBF;
@@ -20,7 +17,6 @@ $skill-colours: (
 $off-black: 		#0A0A0A;
 $off-black-3: 		#333333;
 $dark-grey: 		#55504D;
-// Figma "Jsl" greys (dock, skill pills)
 $carbon:			#121212;
 $graphite:			#2A2A2A;
 $flint:				$dark-grey;
@@ -30,7 +26,6 @@ $pebble:			#B5B1B0;
 
 $screen:			$linen;
 
-// Skill categories: the dots on the skill hill's pills (muted so the pile stays in the background)
 $skill-colours: (
 	"ux":       #DE5487,
 	"ui":       #0BADBF,
@@ -39,9 +34,7 @@ $skill-colours: (
 	"branding": #6F7DFF,
 );
 
-// Thumbnail background gradients (Figma "Gradient" variables: Start -> End).
-// Thumbnails are transparent; .thumb-bg--{name} paints the gradient behind them in CSS.
-$thumb-gradient-angle: 120.55deg; // Figma's thumbnail gradient angle
+$thumb-gradient-angle: 120.55deg;
 $thumb-gradients: (
 	"yellow":    (#E8B45A, #C77A18),
 	"taupe":     (#CCAEA3, #795B53),
@@ -57,25 +50,20 @@ $thumb-gradients: (
 	"pebble":    (#B4B2B1, #9E9994),
 	"salmon":    (#C6605D, #782629),
 	"plum":      (#BB88BF, #6A2F6F),
-	"dark-teal": (#224848, #010505), // widened from Figma's #0E1F1F → #030909 (11–22 colour steps): ~35–65 steps, so it blends without banding or dither
+	"dark-teal": (#224848, #010505),
 );
 
-$primary: $off-black-3; // Once we've changed the value, we'll also make it the primary brand color.
+$primary: $off-black-3;
 
-// Header reversal mask: opaque between --inv-a and --inv-b (the .dark band behind the element,
-// set per element by header-invert.js), transparent elsewhere.
 $inv-band: linear-gradient(to bottom,
 		transparent var(--inv-a, 0px), #000 var(--inv-a, 0px),
 		#000 var(--inv-b, 0px), transparent var(--inv-b, 0px));
 
-// Grid gutter width
 $grid-gutter-width: vw-static(40);
 
-// Container padding (this affects the horizontal margins)
 $container-padding-x: vw-static(96);
 
-// Or if you want to control spacing more granularly:
-$spacer: 1rem; // Base spacer unit
+$spacer: 1rem;
 $spacers: (
 	0: 0,
 	1: $spacer * .25,
@@ -83,12 +71,11 @@ $spacers: (
 	3: $spacer,
 	4: $spacer * 1.5,
 	5: $spacer * 3,
-	6: 64px // Add custom spacer if needed
+	6: 64px
 );
 
 $container-max-widths: (
 	sm: 1320px
 );
 
-// Bootstrap nav override (must load before bootstrap)
 $nav-link-font-size: vw-static(10);

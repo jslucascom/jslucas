@@ -1,21 +1,16 @@
-// 3D LAPTOP ANIMATION
 #laptop {
-	transform: translate(var(--laptop-zoom-x, 0), var(--laptop-zoom-y, 0)) scale(var(--laptop-zoom, 1)); // laptop-3d.js. Zooms until the screen covers the viewport
+	transform: translate(var(--laptop-zoom-x, 0), var(--laptop-zoom-y, 0)) scale(var(--laptop-zoom, 1));
 }
 
-// Mouse over the resting laptop (laptop-3d.js). Page-wide, as the canvas takes no pointer events. Clicking scrolls in.
 html.laptop-hover,
 html.laptop-hover * {
 	cursor: pointer !important;
 }
 
-// Zoom complete: everything in #hero is behind the DOM screen, so stop painting it. Comes back on scroll-up.
-// visibility, not display: ScrollTrigger still measures #hero
 #hero.is-zoomed {
 	visibility: hidden;
 }
 
-// Rides #hero's .sticky-inner, already pinned for the whole 200vh scrub. No track of its own.
 #laptop-3d-canvas {
 	width: 100%;
 	height: 100%;
@@ -28,18 +23,16 @@ html.laptop-hover * {
 
 .laptop-shadow {
 	position: absolute;
-	left: 50vw; // under the laptop (laptop-3d.js REST_SHIFT)
-	top: 67vh; // just under the laptop, centred in the viewport (laptop-3d.js REST_RAISE)
+	left: 50vw;
+	top: 67vh;
 	z-index: -1;
 	mix-blend-mode: soft-light;
-	// The shadow only spans the left 61.4% of its canvas (x 0–1228 of the PNG's 2000), so anchor on its centre (30.7%), not the canvas's
 	transform: translate(-30.7%, -50%) scale(1);
-	translate: var(--laptop-magnet-x, 0px) 0; // follows the laptop's lean towards the cursor (laptop-3d.js MAGNET)
+	translate: var(--laptop-magnet-x, 0px) 0;
 	width: vw(1000);
 	aspect-ratio: 1000 / 100;
 }
 
-// Hidden unless the model is still loading after a beat (laptop-3d.js LOADING_NOTE_DELAY)
 #laptop-3d-loading {
 	display: none;
 	position: fixed;

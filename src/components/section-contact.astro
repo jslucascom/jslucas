@@ -1,22 +1,17 @@
 ---
 export interface Props {
 	CustomClass?: string;
-	hill?: boolean; // the skill hill under the form: the homepage's. Case studies leave it out
+	hill?: boolean;
 }
 const { CustomClass = "section section-contact dark", hill = true } = Astro.props;
 
-// Formspree form ID: formspree.io → New form → copy the ID from its endpoint (https://formspree.io/f/<id>).
-// Your email address lives in the Formspree dashboard only; this ID is safe to publish.
 const FORMSPREE_ID = "xdegqavy";
 
-// CV: drop the PDF at public/cv/Jason-Lucas-CV.pdf and it's published with the site, at /jslucas/cv/Jason-Lucas-CV.pdf.
-// Until that file exists, the link keeps pointing at the old hosted copy.
 import { existsSync } from "node:fs";
 const CV_FILE = "Jason-Lucas-CV.pdf";
 const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
 const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${import.meta.env.BASE_URL}cv/${CV_FILE}` : OLD_CV_URL;
 
-// The skill hill: pills that drop and pile up under the form (skill-hill.js). Category keys colour the dots (_section.scss).
 const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"],
 	["Conversion Optimisation", "ux"], ["Interaction Design", "ux"], ["Stakeholder Management", "ux"],
@@ -35,16 +30,13 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 ---
 
 <section class:list={[CustomClass, { "section-contact--no-hill": !hill }]} id="contact" data-section="contact">
-	<!-- The skill hill, under the form (homepage only). Decorative: the skills are in the portfolio and case studies, so screen readers skip it -->
 	{hill && (
 		<div class="skill-hill" data-skill-hill aria-hidden="true">
-			<!-- The mound the pills land on and slide off (skill-hill.js gives it the same shape in the physics) -->
 			<img class="skill-hill__mound" src="/jslucas/images/skill-hill-mound.svg" alt="" width="200" height="64" data-skill-hill-mound />
 			{hillSkills.map(([name, category]) => <div class="skill-hill__pill" data-category={category}><span>{name}</span></div>)}
 		</div>
 	)}
 
-	<!-- Figma Contact (2233:15116): a 692-wide column, 88 from the top; the pile gathers below it -->
 	<div class="contact-box">
 		<div class="contact">
 			<div class="contact__head">
@@ -74,7 +66,6 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 					<textarea name="message" rows="6" required maxlength="5000"></textarea>
 				</label>
 
-				<!-- Spam traps. Formspree drops any submission that fills _gotcha; people never see it. -->
 				<input type="text" name="_gotcha" class="contact-form__hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 				<input type="hidden" name="_subject" value="New message from jslucas portfolio" />
 
@@ -102,8 +93,6 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 )}
 
 <script type="module" is:inline>
-	// Posts in the background so visitors stay on the page instead of landing on Formspree's thank-you page.
-	// The submit event only fires once the browser's own required/email validation has passed.
 	const form = document.querySelector("[data-contact-form]");
 	if (form) {
 		const button = form.querySelector('button[type="submit"]');

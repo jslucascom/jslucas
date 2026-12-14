@@ -1,6 +1,4 @@
 ---
-// Figma "Footer Section" (1733:6336): the metal Jslucas wordmark across the full width, over a © line and social
-// links, on a grained gradient (_footer.scss).
 import { existsSync } from "node:fs";
 
 export interface Props {
@@ -9,7 +7,6 @@ export interface Props {
 const { CustomClass = "site-footer" } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
-// Same CV as section-contact.astro: the local PDF once it's in public/cv/, the old hosted copy until then
 const CV_FILE = "Jason-Lucas-CV.pdf";
 const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
 const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${base}cv/${CV_FILE}` : OLD_CV_URL;

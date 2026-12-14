@@ -10,10 +10,6 @@ const { customClass = "section section-hero sticky-container" } = Astro.props;
 
 <section class={`${customClass}`} id="hero">
 	<div class="sticky-inner hero">
-		<!-- Figma 1862:8998 (desktop) and 1983:10877 (phones). Desktop: the logo, then the nav, along the top; the heading
-		     and scroll cue between; name and role along the foot. The laptop (#laptop) sits over the middle.
-		     Phones (Figma 2233:15505): logo and nav, then the laptop (placed on .hero__laptop-slot, laptop-3d.js restSlot)
-		     with the scroll cue as a ring over it, then the heading, then name and role (_mobile.scss) -->
 		<div class="hero__top">
 			<a class="hero__logo-link" href="#intro" aria-label="Jslucas, to the intro">
 				<img class="hero__logo" src="images/logo/jslucas-logo-light-ellipse-flat.svg" alt="" width="96" height="70" />
@@ -26,7 +22,6 @@ const { customClass = "section section-hero sticky-container" } = Astro.props;
 		</div>
 
 		<div class="hero__main">
-			<!-- Two lines on desktop, three on phones: each <br> shows on one only (_mobile.scss) -->
 			<p class="hero__heading">
 				Ready to take your <br class="hero__br hero__br--m" />users <br class="hero__br hero__br--d" />
 				from <em>intrigued</em> <br class="hero__br hero__br--m" />to <em>invested?</em>

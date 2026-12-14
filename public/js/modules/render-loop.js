@@ -1,7 +1,3 @@
-/**
- * Shared rAF loop for the WebGL canvases. Runs only while the canvas is on screen, the tab is
- * visible and shouldRender() agrees. start() is safe to call on every input event.
- */
 
 export function createRenderLoop(container, { render, shouldRender = () => true }) {
 	let onScreen = false;
@@ -30,7 +26,7 @@ export function createRenderLoop(container, { render, shouldRender = () => true 
 	new IntersectionObserver(([entry]) => {
 		onScreen = entry.isIntersecting;
 		sync();
-	}, { threshold: 0 }).observe(container); // any of it: zoomed canvases can be mostly off screen and still showing
+	}, { threshold: 0 }).observe(container);
 
 	document.addEventListener("visibilitychange", () => {
 		tabVisible = !document.hidden;

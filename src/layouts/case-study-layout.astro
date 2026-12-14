@@ -11,7 +11,7 @@ import type { PagerItem } from "../components/case-study-pager.astro";
 export interface Props {
 	title: string;
 	description?: string;
-	pager?: PagerItem[]; // the page's own "More projects": its Next and Previous become the dock's tabs
+	pager?: PagerItem[];
 }
 
 const base = import.meta.env.BASE_URL;
@@ -21,7 +21,6 @@ const {
 	pager = [],
 } = Astro.props;
 
-// The homepage's dock, in the same place, its links back to the homepage's sections (as the header's Back link)
 const dockLinks = [
 	{ href: `${base}#intro`, label: "Intro" },
 	{ href: `${base}#portfolio`, label: "Work" },
@@ -43,7 +42,6 @@ const tab = (dir: PagerItem["dir"]) => {
 		<title>{title}</title>
 		<SocialMeta title={title} description={description} />
 		<SiteIcons />
-		<!-- Page transitions: as layout.astro, the logo and the dock are named only while a transition runs -->
 		<script is:inline>
 			const nameLogo = (vt) => {
 				if (!vt) return;
@@ -51,7 +49,7 @@ const tab = (dir: PagerItem["dir"]) => {
 					const el = document.getElementById(id);
 					if (!el) return;
 					el.style.viewTransitionName = name;
-					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {}); // an aborted transition rejects
+					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {});
 				});
 			};
 			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
@@ -61,13 +59,8 @@ const tab = (dir: PagerItem["dir"]) => {
 
 	<body class="case-study">
 		<a class="visually-hidden-focusable" href="#main">Skip to content</a>
-		<!-- The homepage's header, plus a back link and "Let's connect" (this page's contact form, below, which keeps
-		     the address out of the HTML). It carries the logo's and the cursor's lens filters too -->
 		<Navbar back={`${base}#portfolio`} connect="#contact" />
 
-		<!-- The page, then the homepage's contact form (no skill hill: Jason, 2026-12-13), over the footer: the footer
-		     is pinned to the screen's foot and revealed as this lifts off it, as on the homepage
-		     (_case-study.scss .cs-cover) -->
 		<div class="cs-cover">
 			<slot />
 			<SectionContact hill={false} />
@@ -75,7 +68,6 @@ const tab = (dir: PagerItem["dir"]) => {
 		<Footer />
 		<Dock links={dockLinks} next={tab("Next")} prev={tab("Previous")} />
 
-		<!-- GSAP + ScrollTrigger, same versions as the homepage: the cursor and the shots' parallax -->
 		<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"></script>
 		<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js"></script>
 		<script type="module" is:inline>

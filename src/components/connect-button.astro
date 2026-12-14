@@ -1,8 +1,6 @@
 ---
-// "Let's connect" contact button (Figma 1983:12292: 1983:12291 closed, 1983:12293 open).
-// Opens WhatsApp and Email pills below it. Used in the homepage hero and the case study header.
 export interface Props {
-	emailHref?: string; // "#contact" on the homepage (skip-scrolls there), the homepage's #contact elsewhere
+	emailHref?: string;
 	id?: string;
 	class?: string;
 }
@@ -45,7 +43,6 @@ const whatsappUrl = "https://wa.me/447896007994";
 </div>
 
 <script>
-	// "Let's connect": toggles the WhatsApp / Email pills. Closes on outside click, Escape or picking a link.
 	document.querySelectorAll<HTMLElement>("[data-connect]").forEach((root) => {
 		const toggle = root.querySelector<HTMLButtonElement>("[data-connect-toggle]")!;
 		const menu = root.querySelector<HTMLElement>(".connect__menu")!;

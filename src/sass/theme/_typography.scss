@@ -1,6 +1,4 @@
-/* FONTS */
 
-// All self-hosted except IvyPresto Display, which comes from Adobe Fonts (layout.astro).
 @font-face {
 	font-family: 'SFC Steal Deal';
 	src: url('/jslucas/fonts/SFCStealDeal.woff2') format('woff2'),
@@ -10,7 +8,6 @@
 	font-display: swap;
 }
 
-// General Sans (Fontshare, free licence): variable, wght 200–700. Body copy, UI and sans headings.
 @font-face {
 	font-family: 'General Sans';
 	src: url('/jslucas/fonts/GeneralSans-Variable.woff2') format('woff2-variations'),
@@ -29,7 +26,6 @@
 	font-display: swap;
 }
 
-// ZT Nature: variable (wght 100–900). No longer the body face (General Sans is); kept for anything still naming it.
 @font-face {
 	font-family: 'ZT Nature Variable';
 	src: url('/jslucas/fonts/ZTNatureVariable-VF.ttf') format('truetype-variations'),
@@ -125,9 +121,6 @@
 	color: $off-black;
 }
 
-/* TYPOGRAPHY */
-// Figma type styles (Dec 2026, revised 10 Dec). Serif headings (H1 Jumbo–H3) are IvyPresto Display, H4–H6 and
-// copy General Sans, all upright.
 h1,
 .h1,
 h2,
@@ -144,7 +137,7 @@ h6,
 	font-style: normal;
 	font-weight: 500;
 	line-height: 1.2;
-	text-wrap: balance; // no orphans: lines evened out, so never a single word left on the last (pretty misses long last words)
+	text-wrap: balance;
 
 	i,
 	em {
@@ -160,7 +153,6 @@ h6,
 	}
 }
 
-// Figma "H1/Desktop": IvyPresto 64 / 1.2
 h1,
 .h1 {
 	@include font-display-serif;
@@ -169,7 +161,6 @@ h1,
 	line-height: 1.2;
 }
 
-// Figma "H1 Jumbo/Desktop": IvyPresto Light 160 / 1
 .h1-jumbo {
 	@include font-display-serif;
 	font-size: vw(180);
@@ -177,7 +168,6 @@ h1,
 	line-height: 1;
 }
 
-// Figma "H2/Desktop": IvyPresto Thin 48 / 1.2
 h2,
 .h2 {
 	@include font-display-serif;
@@ -186,7 +176,6 @@ h2,
 	line-height: 1.2;
 }
 
-// Figma "H3/Desktop": IvyPresto Thin 32 / 1.2
 h3,
 .h3 {
 	@include font-display-serif;
@@ -195,16 +184,14 @@ h3,
 	line-height: 1.2;
 }
 
-// Figma "H4/Desktop": General Sans Regular 24 / 1.6
 h4,
 .h4 {
-	@include font-display-sans; // so a heading tag can wear a smaller heading's style (eg. <h3 class="h4">)
+	@include font-display-sans;
 	font-size: vw(24);
 	font-weight: 400;
 	line-height: 1.2;
 }
 
-// Figma "H5/Desktop": General Sans Semibold 20 / 1.6
 h5,
 .h5 {
 	@include font-display-sans;
@@ -213,7 +200,6 @@ h5,
 	line-height: 1.6;
 }
 
-// Figma "H6/Sans LG": General Sans Medium 14 / 1.6
 h6,
 .h6 {
 	@include font-display-sans;
@@ -222,19 +208,17 @@ h6,
 	line-height: 1.6;
 }
 
-// Figma "Paragraph/MD": General Sans 16 / 1.6. --lg / --sm / --xs are "Paragraph/LG" 18, "/SM" 14, "/XS" 12
 p,
 .p {
 	font-size: vw(16);
 	line-height: 1.6;
-	text-wrap: pretty; // never leaves a single word on the last line
+	text-wrap: pretty;
 }
 
 .p-lg { font-size: vw(18); line-height: 1.6; }
 .p-sm { font-size: vw(14); line-height: 1.6; }
 .p-xs { font-size: vw(12); line-height: 1.6; }
 
-// Figma "Nav": General Sans Semibold 12 / 1
 .nav-text {
 	@include font-display-sans;
 	font-size: vw(12);
@@ -242,7 +226,6 @@ p,
 	line-height: 1;
 }
 
-// Figma "Tag": General Sans Medium 14 / 1
 .tag-text {
 	@include font-display-sans;
 	font-size: vw(14);
@@ -250,9 +233,6 @@ p,
 	line-height: 1;
 }
 
-// Text styles shared by both templates (the case studies use them throughout). Scale with the page via vw(),
-// as everything else; on phones vw() is about a real px (--px, _global.scss)
-// Headings styled by class rather than tag (and the pager's "Previous project"): no orphans either
 .title,
 .lead,
 .subhead,
@@ -262,7 +242,6 @@ p,
 	text-wrap: balance;
 }
 
-// Figma "H1/Desktop": IvyPresto 64 / 1.2
 .title {
 	@include font-display-serif;
 	font-size: vw(64);
@@ -276,7 +255,6 @@ p,
 	}
 }
 
-// Figma "H4/Desktop": General Sans Regular 24 / 1.4
 .lead {
 	@include font-display-sans;
 	font-size: vw(24);
@@ -285,7 +263,6 @@ p,
 	letter-spacing: 0;
 }
 
-// Case-study card and decision titles. Figma "H4/Desktop": General Sans Regular 24 / 1.4
 .subhead {
 	@include font-display-sans;
 	font-size: vw(24);
@@ -296,7 +273,6 @@ p,
 	text-transform: none;
 }
 
-// Figma "Paragraph" (--sm: "Paragraph/SM")
 .body {
 	@include font-body;
 	font-size: vw(16);
@@ -308,12 +284,6 @@ p,
 	}
 }
 
-// .title + .lead,
-// .lead + .body {
-// 	margin-top: 1rem;
-// }
-
-// Figma "Overline/SM": General Sans Medium Italic, 14 / 1.8
 .overline {
 	@include font-sans;
 	font-size: vw(14);
@@ -322,7 +292,6 @@ p,
 	line-height: 1.8;
 	color: $linen;
 
-	// Figma "Overline/MD": Semibold 16 / 1.8, +2%, not caps. "Overline/LG": Semibold 20 / 1.8, +2%, caps
 	&--md,
 	&--lg {
 		font-style: normal;

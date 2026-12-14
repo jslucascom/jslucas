@@ -5,7 +5,6 @@ import CaseStudyPager, { type PagerItem } from "../../components/case-study-page
 const base = import.meta.env.BASE_URL;
 const img = (file: string) => `${base}images/portfolio/fiskars/${file}`;
 
-
 const overview = [
 	{ label: "Role", text: "Lead Design Systems Designer" },
 	{ label: "Scope", text: "Multi-brand design system architecture" },
@@ -96,7 +95,6 @@ const outcome = [
 	},
 ];
 
-// Placeholder links until those case studies exist.
 const pager: PagerItem[] = [
 	{
 		dir: "Previous",
@@ -123,7 +121,6 @@ const pager: PagerItem[] = [
 	pager={pager}
 >
 	<div class="cs-page dark">
-		<!-- Spacer at the top of the page: holds the phones' room on small screens. The header itself is the site's own (navbar.astro, case-study-layout.astro) -->
 		<div class="cs-hero" aria-hidden="true"></div>
 
 		<div class="cs-phones">
@@ -379,8 +376,6 @@ const pager: PagerItem[] = [
 		<CaseStudyPager items={pager} />
 	</div>
 
-	<!-- A click anywhere on the track flips the brand, so it works as one switch rather than two buttons. The radios
-	     stay underneath for the keyboard and the CSS (:has(#brand-fiskars:checked)) -->
 	<script is:inline>
 		document.querySelectorAll(".cs-switch__track").forEach((track) => {
 			track.addEventListener("click", (e) => {

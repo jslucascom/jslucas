@@ -11,20 +11,11 @@ const { CustomClass = "section section-screen" } = Astro.props;
 <div class="sticky-screen-container" id="intro">
 	<section class={CustomClass} id="screen" data-section="screen">
 		<Navbar connect="#contact" />
-		<!-- 150vh of content in the 100vh sticky #screen: the title centred in the first 100vh, the tagline in the
-		     50vh below. Scrolled up by the page after the hero lands (scroll-controls.js, initIntroScroll). -->
 		<div class="intro-scroll">
 		<div class="container-fluid intro-heading">
-			<!-- Figma #intro (583:1179): IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. "Hire a" in an
-			     orange ring over "Product", an orange stroke under "Codes!" -->
 			<div class="intro-title-wrap">
 			<h1 class="h1-jumbo intro-title" id="h1" aria-label="Hire a Product Designer Who Codes!">
 				<span class="intro-title__badge">
-					<!-- The ring (Dec 2026 export, 297 × 142; Figma 2139:18572), a brush stroke: thick (11) at its right-hand end,
-					     thinning (to 6) as it goes round anticlockwise. Inline so it can draw in from that end: the mask's stroke
-					     runs along the brush's centre line (traced from this outline: midway between its outer and inner edges,
-					     from the thick end to the thin one), 14 wide to cover it, and scroll-controls.js (initIntroAccents) runs
-					     its dash from 1.02 (hidden) to 0 -->
 					<svg class="intro-title__ring" viewBox="0 0 297 142" width="297" height="142" aria-hidden="true">
 						<defs>
 							<mask id="intro-ring-draw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="317" height="162">
@@ -33,9 +24,9 @@ const { CustomClass = "section section-screen" } = Astro.props;
 						</defs>
 						<path mask="url(#intro-ring-draw)" fill="#F2911B" d="M285.63 78.8457C285.795 80.295 286.529 81.6173 287.674 82.5211C288.819 83.4249 290.281 83.8364 291.736 83.6653C293.19 83.4941 294.516 82.7546 295.42 81.6097C296.324 80.4648 296.731 79.0083 296.555 77.5602C295.154 65.517 289.973 54.0514 282.518 44.8C245.346 3.29116 187.812 -2.26089 137.412 0.649226C109.445 2.84849 81.5658 8.63845 55.5525 19.8502C31.1686 31.1869 0.0215827 47.9642 -0.000380265 81.5375C4.69383 114.72 37.9355 126.587 63.5694 134.034C90.8157 141.124 119.067 142.571 146.841 140.498C184.613 137.287 222.692 126.822 253.645 103.567C262.483 96.5388 270.93 88.1151 275.193 76.81C275.463 76.0649 275.426 75.2414 275.091 74.5213C274.757 73.8012 274.151 73.2434 273.407 72.97C272.663 72.6967 271.841 72.73 271.12 73.062C270.398 73.3941 269.837 73.9978 269.561 74.7408C269.561 74.7408 269.561 74.7408 269.561 74.7408C265.954 84.2146 258.2 92.1089 249.805 98.6354C220.352 120.482 182.957 130.634 146.324 133.416C119.204 135.243 91.6484 133.579 65.5686 126.573C40.7387 119.659 10.8888 106.209 8.32961 80.9788C7.76667 55.6013 35.4427 38.3669 59.1031 28.093C83.9711 17.5869 111.029 12.1399 138.11 10.225C186.643 7.40526 242.521 14.9502 274.094 51.4778C280.415 59.4716 284.535 68.8913 285.63 78.8457Z" />
 					</svg>
-					<span class="font-display intro-title__hire">Hire a</span><!-- slides in from the left with the ring (initIntroAccents) -->
+					<span class="font-display intro-title__hire">Hire a</span>
 				</span>
-				{" "}<!-- word gaps in the heading's text for search; whitespace in its flex column doesn't show -->
+				{" "}
 				<span split-text ticker-line class="intro-title__line">Product Designer</span>{" "}
 				<span split-text ticker-line class="intro-title__line intro-title__line--italic">
 					Who Codes!
@@ -44,17 +35,12 @@ const { CustomClass = "section section-screen" } = Astro.props;
 					</svg>
 				</span>
 			</h1>
-			<!-- Figma 2167:10703: the laptop's screen says this instead of the title, over the title's two lines,
-			     until the hero lands; then it ticks over to them (scroll-controls.js, initIntroAccents). Out of the
-			     <h1>, so the page's heading is the title alone; styled as it (.intro-title), laid over it -->
 			<p class="h1-jumbo intro-title intro-solution" aria-hidden="true">
 				<span split-text ticker-line class="intro-solution__line">My solution</span>
 				<span split-text ticker-line class="intro-solution__line">is simple.</span>
 			</p>
 			</div>
 		</div>
-		<!-- Revealed as it scrolls into view (scroll-controls.js, initUspReveal). The skill cards that used to follow
-		     are their own dark band now (section-usps.astro) -->
 		<div class="container-fluid intro-tagline" id="usp">
 			<div class="intro-tagline__copy">
 				<p split-text lines-skew-up class="intro-tagline__lead">Thoughtful product decisions, from idea to release.</p>
@@ -62,6 +48,5 @@ const { CustomClass = "section section-screen" } = Astro.props;
 			</div>
 		</div>
 		</div>
-		<!-- <SvgSpinningText /> -->
 	</section>
 </div>

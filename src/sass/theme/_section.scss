@@ -1,4 +1,3 @@
-/* SECTION */
 section {
 	display: flex;
 	flex-direction: column;
@@ -11,8 +10,6 @@ section {
 	padding-top: calc(var(--bs-gutter-x) * 0.5);
 	padding-bottom: calc(var(--bs-gutter-x) * 0.5);
 
-	// Dark mode. Text inherits $linen; pill borders are $dark-grey. The fixed header reverses over
-	// these sections too (header-invert.js).
 	&.dark {
 		background-color: $off-black;
 		color: $linen;
@@ -23,20 +20,13 @@ section {
 		justify-content: flex-start;
 		position: absolute;
 		top: 0;
-		z-index: 1; // over the footer, pinned to the viewport's foot under everything (_footer.scss)
+		z-index: 1;
 		min-height: 300vh;
-		overflow-x: clip; // the zooming #laptop overflows it sideways
+		overflow-x: clip;
 
 		background-color: $off-black;
 		color: $linen;
 
-		// Figma 1862:8998 (hero / intrigued-to-invested / v1): logo + nav along the top, the heading and scroll cue
-		// filling the middle, name + role along the foot. 40 all round, 40 between rows.
-		// Fixed, not sticky. WebKit (Safari, every iPhone browser, the Mac app) re-places a stuck box on the main
-		// thread, which the live laptop keeps busy every frame, so it landed a frame late, a few px off each time:
-		// the whole stage quaked against the scroll. A fixed box doesn't move with the scroll at all. #hero (300vh)
-		// still makes the scroll the reveal runs over; once #main takes over (body.hero-active) the stage is hidden,
-		// as it's covered by then and mustn't sit over the footer at the foot of the page.
 		.hero {
 			position: fixed;
 			top: 0;
@@ -54,7 +44,6 @@ section {
 			visibility: hidden;
 		}
 
-		// Text rows sit under #laptop (z 1), which sweeps over them as it spins and zooms. #laptop takes no pointer events
 		.hero__top,
 		.hero__main,
 		.hero__bottom {
@@ -62,20 +51,17 @@ section {
 			z-index: 0;
 		}
 
-		// Three equal columns: the logo in the first, the nav across the other two
 		.hero__top {
 			display: grid;
 			grid-template-columns: 1fr 2fr;
 			align-items: start;
-			min-height: vw(72); // the logo's 96 × 72 frame
+			min-height: vw(72);
 			width: 100%;
 			@include font-display-sans;
 			font-size: vw(12);
 			line-height: 1.6;
 		}
 
-		// Figma "Paragraph/XS", along the foot (72 tall, as the logo's row): name in bold Linen at the left, the
-		// role in Pebble at the right
 		.hero__id {
 			display: flex;
 			align-items: flex-end;
@@ -98,7 +84,6 @@ section {
 			font-weight: 400;
 		}
 
-		// Figma "navbar": "Work" in the first of two equal columns, "Values" in the second, "Contact" at the right edge
 		.hero__nav {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
@@ -114,7 +99,6 @@ section {
 				opacity: .7;
 			}
 
-			// Figma 1862:8998: Work starts the first 477 column, Values the second, Contact ends it
 			&--mid,
 			&--end {
 				grid-row: 1;
@@ -122,7 +106,7 @@ section {
 			}
 
 			&--mid {
-				justify-self: start; // only as wide as the word, so it doesn't sit under Contact
+				justify-self: start;
 			}
 
 			&--end {
@@ -139,7 +123,6 @@ section {
 			min-height: 0;
 		}
 
-		// IvyPresto Display Thin 96 / 1.2, with "intrigued" and "invested?" in Bold Italic. White, per the frame
 		.hero__heading {
 			align-self: stretch;
 			margin: 0;
@@ -150,7 +133,6 @@ section {
 			color: #fff;
 			text-wrap: initial;
 
-			// SemiBold Italic on desktop (Bold on phones, _mobile.scss)
 			em {
 				font-style: italic;
 				font-weight: 500;
@@ -159,10 +141,9 @@ section {
 
 		.hero__br--m,
 		.hero__laptop-slot {
-			display: none; // phones only (_mobile.scss)
+			display: none;
 		}
 
-		// Figma "Tag": General Sans Medium 14 / 1, chevrons 16 below
 		.hero__scroll {
 			display: flex;
 			flex-direction: column;
@@ -174,7 +155,6 @@ section {
 			line-height: 1;
 			color: $linen;
 			text-decoration: none;
-			// Figma's block is just the label: the chevrons (16 + 24) hang into the gap under it
 			margin-bottom: vw(-40);
 
 			&:hover .hero__chevrons {
@@ -186,19 +166,16 @@ section {
 			transition: transform .3s ease;
 		}
 
-		// "Tap to view": the phones' ring only (_mobile.scss)
 		.hero__scroll-tap {
 			display: none;
 		}
 
-		// A link to #intro, through the hero reveal (scroll-controls.js initSimpleSolutionScroll)
 		.hero__logo-link {
 			display: block;
 			justify-self: start;
 			width: fit-content;
 		}
 
-		// Figma "Logo Light", 96 × 72
 		.hero__logo {
 			display: block;
 			width: 96px;
@@ -221,55 +198,38 @@ section {
 		position: sticky;
 		top: 0;
 		z-index: 9999;
-		// Exactly the viewport, not 16:10: a fixed ratio overflowed narrower viewports and clipped the hero.
-		// laptop-3d.js fits whatever ratio this is into the model's screen, which --screen-color fills round.
 		width: 100vw;
 		height: 100vh;
-		--screen-color: #{$screen}; // laptop-3d.js paints the model's screen this too, filling round #screen's fit
-		// Clear until the hero hands over (body.hero-active, _global.scss): the model's own screen, painted
-		// --screen-color, is the only cream behind the text, so the two never show as offset layers
+		--screen-color: #{$screen};
 		background-color: transparent;
 		transition: opacity .4s, background-color .6s, filter .4s;
 		transform-origin: 0 0;
-		scroll-margin-top: -200vh; // #intro sits at the page top from load — this offsets the dock's anchor jump to land where the hero reveal finishes instead
-		overflow: hidden; // .intro-scroll runs 50vh past the bottom
+		scroll-margin-top: -200vh;
+		overflow: hidden;
 		opacity: .96;
 		filter: blur(.5px);
 		justify-content: center;
 
-		// Figma #intro (583:1179) is a 1512-wide frame, so vw() px map one to one.
 		.intro-heading,
 		.intro-tagline {
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			padding-block: 0; // spacing is the frame's own: #screen centres, gap below comes from .intro-tagline
+			padding-block: 0;
 		}
 
-		// Taller than the 100vh #screen, so #screen clips it; initUspReveal scrolls it up until the title and
-		// tagline sit centred together
 		.intro-scroll {
 			position: absolute;
-			// Like .header: held down to the part shown on the laptop's screen, and brought up with the logo
-			// as the zoom opens it out. Top, not translate: GSAP writes translate: none here with its y.
 			top: var(--screen-band-top, 0px);
 			left: 0;
 			width: 100%;
 			will-change: transform;
 		}
 
-		// The title centred in the first 100vh: its box is 432 tall (80 padding for the badge + two 160 lines
-		// + 16 gap), centred as if it had 80 below too, so it starts 256 above the middle. Centred in the whole
-		// screen, however tall: where only a landscape band shows on the laptop (taller windows, below 1512 wide at
-		// 982), laptop-3d.js holds it centred in that band through the spin (--screen-band-top) and the zoom carries
-		// it to here. It used to rest centred in the band too, high on the screen (Jason, 2026-12-14). Phones set
-		// their own (_mobile.scss)
 		.intro-heading {
 			padding-top: calc(50vh - #{vw(256)});
 		}
 
-		// Figma "H1 Jumbo/Desktop": IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. Each line's box
-		// is 1em, so positions inside measure from the letters' em box
 		.intro-title {
 			position: relative;
 			display: flex;
@@ -287,7 +247,7 @@ section {
 		}
 
 		.intro-title__line {
-			position: relative; // paints over the badge
+			position: relative;
 			display: block;
 			height: 1.1em;
 
@@ -296,7 +256,6 @@ section {
 			}
 		}
 
-		// The title and "My solution / is simple." laid over it (.intro-title too, so it's set the same)
 		.intro-title-wrap {
 			position: relative;
 			display: flex;
@@ -305,8 +264,6 @@ section {
 			width: 100%;
 		}
 
-		// What the laptop's screen says until the hero lands, then it ticks over to the title (scroll-controls.js):
-		// on the title's two lines, at its width, centred
 		.intro-title.intro-solution {
 			position: absolute;
 			top: 0;
@@ -323,24 +280,17 @@ section {
 			height: 1em;
 		}
 
-		// Figma 2139:18570 (Dec 2026): "Hire a" (SFC Steal Deal 80) in an orange brush ring, in a 296 × 150 frame turned
-		// -4° about its centre. That centre is 392.18 left of the title's middle and 15.77 below its first line's top.
-		// The title here is 180, not Figma's 160, so everything in it is Figma's px × 1.125 ($intro-k) to stay on
-		// the letters (Figma's "C" of "Codes!" at 720 lands on the site's 715)
 		$intro-k: 180 / 160;
 
 		.intro-title__badge {
 			position: absolute;
-			top: vw(-80 * $intro-k); // 80: the title's padding-top, above its first line
-			left: vw(30 * $intro-k); // 630: the middle of the 1260 title
+			top: vw(-80 * $intro-k);
+			left: vw(30 * $intro-k);
 			width: vw(296 * $intro-k);
 			height: vw(150 * $intro-k);
 			transform: rotate(-4deg);
 		}
 
-		// The ring's Dec 2026 export (297 × 142) is a little bigger than Figma's 276 × 120 ellipse (9.15, 15.27 into
-		// the frame), so it's centred where that ellipse's last export (286.46 × 128.9, bleeding 4.44 left, 5.21 up) was:
-		// 147.94, 74.51 into the frame
 		.intro-title__ring {
 			position: absolute;
 			top: vw((74.51 - 142 / 2) * $intro-k);
@@ -350,13 +300,12 @@ section {
 			overflow: visible;
 		}
 
-		// Text box 160 wide, its middle 141.13 across the frame and its top 38.38 down
 		.intro-title__badge .font-display {
 			position: absolute;
 			top: vw(38.38 * $intro-k);
 			left: vw((141.13 - 80) * $intro-k);
 			width: vw(160 * $intro-k);
-			display: block; // not flex: its split letters would be flex items, losing the space in "Hire a"
+			display: block;
 			text-align: center;
 			font-size: vw(80 * $intro-k);
 			font-weight: 400;
@@ -365,20 +314,15 @@ section {
 			color: $off-black;
 		}
 
-		// Figma 2139:18515: 411 × 11, from under the "C" of "Codes!", 15 under the line (175 down from its top, 36
-		// left of the middle). Its export bled 7.48 left; the Dec 2026 one (407 × 24) starts at the same thick, round
-		// left end, so it's placed by that. Placed in the italic line's box
 		.intro-title__underline {
 			position: absolute;
 			top: vw(180 * $intro-k);
 			left: vw(630 - (36 + 7.48) * $intro-k);
 			width: vw(407 * $intro-k);
 			height: vw(24 * $intro-k);
-			max-width: none; // wiped in from the left once the laptop zoom ends (scroll-controls.js, initIntroAccents)
+			max-width: none;
 		}
 
-		// Figma 1946:9600, 64 under the title (× $intro-k, as the title): the H4 lead, then the role 8 under it, both
-		// Ink Black. Any less and the underline, 15 under "Codes!", runs into the lead
 		.intro-tagline {
 			gap: vw(32);
 			width: 100%;
@@ -399,7 +343,6 @@ section {
 			gap: vw(8);
 		}
 
-		// Figma "H5/Desktop": General Sans Semibold 20 / 1.6
 		.intro-tagline__lead {
 			@include font-display-sans;
 			max-width: vw(720);
@@ -408,7 +351,6 @@ section {
 			line-height: 1.6;
 		}
 
-		// Figma "Paragraph/SM": General Sans 14 / 1.6
 		.intro-tagline__sub {
 			@include font-body;
 			font-size: vw(14);
@@ -416,16 +358,12 @@ section {
 			color: $off-black;
 		}
 
-		// The intro's background, on once the hero hands over (the laptop model's screen is painted the flat
-		// --screen-color, so the zoom still meets it seamlessly). Snaps on, no fade: while its opacity animates,
-		// #brand-mark's glass (_components.scss) doesn't see it and paints the oval grey until it's done. It
-		// faded in when it was a sand gradient; now it's Linen, as --screen-color is, so there's nothing to fade
 		&::before {
 			content: "";
 			position: absolute;
 			inset: 0;
 			z-index: -1;
-			background: $linen; // Figma #intro: flat Jsl Linen (was a sand gradient)
+			background: $linen;
 			opacity: 0;
 			pointer-events: none;
 
@@ -435,14 +373,11 @@ section {
 		}
 	}
 
-	// Figma #about (467:206), 1512 wide: vw() px map one to one
-	// Figma #values (467:206, Dec 2026): 88 above, 48 sides; the intro, then the cards 80 under it
 	&#values {
 		gap: vw(80);
 		padding: vw(88) vw(48) 0;
-		overflow: hidden; // the Jsl mark bleeds off the left edge
+		overflow: hidden;
 
-		// Figma "Logo Light" (1971:10679): 800 × 580 at (-132, 70)
 		.values-logo {
 			position: absolute;
 			top: vw(70);
@@ -453,7 +388,6 @@ section {
 			pointer-events: none;
 		}
 
-		// 1416 wide, 80 above and below, the copy right-aligned 360 in from the right
 		.values-intro {
 			position: relative;
 			width: vw(1416);
@@ -468,7 +402,6 @@ section {
 			margin-left: vw(726);
 		}
 
-		// Figma "H2/Desktop" (Dec 2026): IvyPresto Display Thin 56 / 1.3
 		.values-title {
 			@include font-display-serif;
 			margin: 0;
@@ -481,17 +414,16 @@ section {
 			color: $linen;
 		}
 
-		// Figma "Paragraph/MD": General Sans 16 / 1.6, Pebble, 20 between paragraphs
 		.values-intro__text {
 			@include font-body;
 			font-size: vw(16);
 			line-height: 1.6;
-			text-align: left; // as Figma, not justified
+			text-align: left;
 			color: $pebble;
 
 			p {
 				margin: 0 0 vw(20);
-				font-size: inherit; // global p is 16
+				font-size: inherit;
 				line-height: inherit;
 
 				&:last-child {
@@ -499,7 +431,6 @@ section {
 				}
 			}
 
-			// SplitText makes nested inline elements inline-block, which boxes off their lines so they won't wrap mid-phrase
 			i {
 				display: inline !important;
 			}
@@ -514,7 +445,6 @@ section {
 			list-style: none;
 		}
 
-		// 320 × 460. The idle placeholder fills it; the active card sits over it and rises into place.
 		.value-card {
 			position: relative;
 			width: vw(320);
@@ -530,7 +460,6 @@ section {
 			border-radius: vw(8);
 		}
 
-		// Idle (Figma 1971:10439): a faint 10px frame round the number and "Values", in Graphite
 		.value-card__idle {
 			align-items: center;
 			justify-content: center;
@@ -544,7 +473,6 @@ section {
 			}
 		}
 
-		// Figma "H1/Desktop" (Dec 2026): IvyPresto Display Light 64 / 1.2
 		.value-card__idle-number {
 			@include font-display-serif;
 			font-size: vw(64);
@@ -553,7 +481,6 @@ section {
 			line-height: 1.2;
 		}
 
-		// Figma "Overline/MD": General Sans Medium Italic 16 / 1.8
 		.value-card__idle-label {
 			@include font-display-sans;
 			font-size: vw(16);
@@ -562,13 +489,12 @@ section {
 			line-height: 1.8;
 		}
 
-		// Active (Figma 1971:10689): 80% Carbon over a 5px backdrop blur. Title and copy at the top, the number at the foot
 		.value-card__active {
 			justify-content: space-between;
 			padding: vw(40) vw(24) vw(20);
 			background-color: rgba($carbon, .8);
 			-webkit-backdrop-filter: blur(5px);
-			backdrop-filter: blur(5px); // the idle card shows through, softened
+			backdrop-filter: blur(5px);
 			will-change: transform;
 		}
 
@@ -578,7 +504,6 @@ section {
 			gap: vw(24);
 		}
 
-		// Figma "H3/Desktop" (Dec 2026): IvyPresto Display Thin 40 / 1.2
 		.value-card__title {
 			@include font-display-serif;
 			display: flex;
@@ -593,7 +518,6 @@ section {
 			color: $linen;
 		}
 
-		// Figma "Paragraph/MD" (Dec 2026): 16 / 1.6, Pebble
 		.value-card__text {
 			@include font-body;
 			margin: 0;
@@ -602,7 +526,6 @@ section {
 			color: $pebble;
 		}
 
-		// "VALUES ........ 01 / 03" on a Graphite rule, 12 above the words. Figma "Overline/SM"
 		.value-card__number {
 			display: flex;
 			align-items: baseline;
@@ -611,8 +534,6 @@ section {
 			border-top: 1px solid $graphite;
 		}
 
-		// Figma (Dec 2026): "Values" and the "01" in "Overline/MD" (General Sans Medium Italic 16 / 1.8, Linen), the
-		// " / 03" after it in "Overline/SM" (14 / 1.6, Flint)
 		.value-card__label,
 		.value-card__count {
 			@include font-sans;
@@ -635,19 +556,13 @@ section {
 		}
 	}
 
-	// Figma Contact (2233:15116, Dec 2026): 88 above a 692-wide column; the column has 96 under it and runs 200 down
-	// over the skill hill, which is 347 tall at the foot. So 243 under the column (96 - 200 + 347)
-	// At least the screen less the dock-holder: with the section's top at the top of the screen, the hill's foot (its
-	// bottom edge) sits just above the dock (76 up: 56 tall, 20 off the bottom), the holder's 86 filling in under it.
-	// The column stays 88 from the top; any extra height goes under it, between the column and the hill
 	&#contact {
 		min-height: calc(100vh - 90px);
 		justify-content: flex-start;
 		padding: vw(80) vw(48);
-		background-color: $off-black; // Figma contact-section: Ink Black
-		overflow: clip; // the pile's bounds; pills never spill into the footer
+		background-color: $off-black;
+		overflow: clip;
 
-		// No hill (the case studies): just the column's own 96 under it
 		&.section-contact--no-hill {
 			min-height: 0;
 			padding-bottom: vw(96);
@@ -655,14 +570,13 @@ section {
 
 		.contact-box {
 			position: relative;
-			z-index: 1; // over the pile
+			z-index: 1;
 			display: flex;
 			justify-content: center;
 			width: 100%;
-			pointer-events: none; // the pile stays tappable either side of the column
+			pointer-events: none;
 		}
 
-		// Figma "cta" Kind=submit: Linen, 40 tall, at least 120 wide, 24 in, 4 round, "Nav" (Semibold 14 / 1, -2%)
 		.btn {
 			min-height: 40px;
 			min-width: 120px;
@@ -683,7 +597,6 @@ section {
 			}
 		}
 
-		// The heading and copy, then 32 to the form
 		.contact {
 			display: flex;
 			flex-direction: column;
@@ -693,7 +606,6 @@ section {
 			pointer-events: auto;
 		}
 
-		// "Hi, I'm Jason.": Figma "H2/Desktop", IvyPresto Display Thin 56 / 1.3
 		.contact__title {
 			@include font-display-serif;
 			margin: 0;
@@ -704,7 +616,6 @@ section {
 			color: $linen;
 		}
 
-		// Figma "Paragraph/MD" in Pebble, 8 under the title, its links in Linen
 		.contact__intro {
 			margin: vw(8) 0 0;
 			@include font-body;
@@ -712,7 +623,6 @@ section {
 			line-height: 1.6;
 			color: $pebble;
 
-			// No rule until hovered or focused
 			.link {
 				color: $linen;
 				text-decoration: none;
@@ -725,7 +635,6 @@ section {
 			}
 		}
 
-		// Name and Email side by side, 24 apart, then 20 to Message and 20 to the button
 		.contact-form {
 			display: flex;
 			flex-direction: column;
@@ -750,14 +659,12 @@ section {
 				}
 			}
 
-			// The label 12 over its field
 			&__field {
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
 			}
 
-			// Figma "Tag": General Sans Regular 14 / 1, Linen
 			&__label {
 				@include font-body;
 				font-size: max(14px, #{vw(14)});
@@ -766,7 +673,6 @@ section {
 				color: $linen;
 			}
 
-			// Figma "Value": no fill, a Flint rule, 8 round, over a 5px blur, so the pile shows softly behind
 			input,
 			textarea {
 				width: 100%;
@@ -778,7 +684,7 @@ section {
 				backdrop-filter: blur(5px);
 				color: $linen;
 				font: inherit;
-				font-size: max(16px, #{vw(16)}); // 16px floor stops iOS zooming in on focus
+				font-size: max(16px, #{vw(16)});
 				transition: border-color .15s ease;
 
 				&:hover {
@@ -792,17 +698,16 @@ section {
 			}
 
 			input {
-				height: max(44px, #{vw(48)}); // Figma 48
+				height: max(44px, #{vw(48)});
 			}
 
 			textarea {
 				display: block;
-				height: max(120px, #{vw(144)}); // Figma 144
+				height: max(120px, #{vw(144)});
 				padding-block: 16px;
 				resize: vertical;
 			}
 
-			// Honeypot: off-screen rather than display:none, which some bots skip
 			&__hp {
 				position: absolute;
 				left: -9999px;
@@ -838,8 +743,6 @@ section {
 		background-color: $carbon;
 	}
 
-	// Figma "usps" (2137:18242, Dec 2026): four cards in a row, 24 apart, 48 above and either side, none under them.
-	// Each a Graphite hairline, 8 round, 24 in: "H5/Desktop" title in Linen over "Paragraph/SM" in Pebble
 	&#usps {
 		display: block;
 		padding: vw(48) vw(48) 0;
@@ -867,30 +770,26 @@ section {
 			margin: 0;
 			font-size: vw(20);
 			font-weight: 500;
-			line-height: 1.4; // Figma "H5/Desktop": General Sans Medium 20 / 1.4
+			line-height: 1.4;
 			color: $linen;
 		}
 
 		.usp__text {
 			@include font-body;
 			margin: 0;
-			font-size: vw(14); // Figma "Paragraph/SM": 14 / 1.6
+			font-size: vw(14);
 			line-height: 1.6;
 			color: $pebble;
 		}
 	}
 
-	// Figma #portfolio (471:367), 1512 wide, so vw() px map one to one.
 	&#portfolio {
 		--card-gap: #{vw(32)};
 
-		// Centred in .sticky-inner: equal space above the title and below the cards
 		.horizontal-scroll {
 			display: flex;
 			flex-direction: column;
-			gap: vw(32); // heading to cards (Figma 471:367)
-			// Sideways only, for the card track. Clipping vertically too cropped the title: its box is trimmed to cap
-			// height (text-box), and its letters-slide-up masks reach above that, more so in Safari
+			gap: vw(32);
 			overflow-x: clip;
 			overflow-y: visible;
 			width: 100vw;
@@ -899,18 +798,17 @@ section {
 			padding-right: vw(48);
 
 			> * {
-				padding-inline: 0; // .row would gutter each child
+				padding-inline: 0;
 			}
 		}
 
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(12); // title to filters (Figma 471:371), from the title's whole 56 / 1.3 line
+			gap: vw(12);
 			color: $linen;
 		}
 
-		// Figma "H2/Desktop" (Dec 2026): IvyPresto Display Thin 56 / 1.3, Linen
 		.portfolio-title {
 			@include font-display-serif;
 			margin: 0;
@@ -919,7 +817,6 @@ section {
 			font-weight: 100;
 			line-height: 1.3;
 			text-transform: none;
-			// Untrimmed: the whole line, as "Hi, I'm Jason." and the other H2s, and as Figma measures from
 		}
 
 		.skills {
@@ -932,31 +829,28 @@ section {
 			display: flex;
 			flex-wrap: wrap;
 			gap: vw(12);
-			overflow: clip; // masks the pills' skew-up (initPillReveal), as lines-skew-up's line masks
-			overflow-clip-margin: 4px; // room for the focus ring
+			overflow: clip;
+			overflow-clip-margin: 4px;
 
-			// "All" picked: every pill shows as picked
 			&:has(#all:checked) .tag-button {
 				color: $linen;
 				border-color: $pebble;
 			}
 		}
 
-		// Figma "Skill" (805:3322): Carbon pill, Pebble text on a Graphite rule until picked, then Linen
-		// text on a Pebble rule. With "All" picked, every pill shows as picked.
 		.tag-button {
 			@include font-display-sans;
 			position: relative;
 			display: flex;
 			align-items: center;
 			gap: vw(6);
-			height: vw(32); // Figma "Skill" in the filters (471:371): 38 tall. The hairline border sits inside, as Figma
+			height: vw(32);
 			padding: 0 vw(12) 0 vw(8);
 			background-color: $carbon;
 			border: .5px solid $graphite;
 			border-radius: 50px;
 			font-size: vw(14);
-			font-weight: 400; // Figma "Tag": General Sans Medium 14 / 1
+			font-weight: 400;
 			line-height: 1;
 			color: $pebble;
 			transition: color .3s, border-color .3s;
@@ -975,7 +869,7 @@ section {
 				position: absolute;
 				inset: 0;
 				opacity: 0;
-				cursor: pointer; // it covers the whole pill, so it's what the pointer is actually over
+				cursor: pointer;
 			}
 
 			&[for="all"] { --tag-colour: #{$linen}; }
@@ -1010,8 +904,8 @@ section {
 			width: max-content;
 			will-change: transform;
 			transform-origin: top;
-			touch-action: pan-y; // sideways swipes across the cards are scroll-controls.js's (initSidewaysScroll)
-			min-height: vw(534); // Flip absolute:true pulls every card out of flow. Holds track height so the row's overflow doesn't clip them
+			touch-action: pan-y;
+			min-height: vw(534);
 		}
 
 		.gallery-card {
@@ -1019,7 +913,7 @@ section {
 			flex: 0 0 auto;
 			flex-direction: column;
 			gap: vw(8);
-			width: vw(360); // Figma's thumbnail (2044:13066): 360 × 480, then the name 16 under it; 32 apart
+			width: vw(360);
 			color: $linen;
 			text-decoration: none;
 
@@ -1027,23 +921,21 @@ section {
 				display: none;
 			}
 
-			// Middle of Figma's 714×538 frame. The img's inline styles place it (section-portfolio.astro)
 			&__media {
 				position: relative;
 				height: vw(480);
 				overflow: hidden;
 				border-radius: vw(8);
 				background-color: $off-black-3;
-				background-image: var(--thumb-bg, none); // gradient from .thumb-bg--{name}
+				background-image: var(--thumb-bg, none);
 
-				// Dead centre. 1600×1205 frames, at the size Figma drew the hand photos (588 tall on the old 537.6 card)
 				img {
 					position: absolute;
 					top: 50%;
 					left: 50%;
 					width: auto;
 					height: vw(588 * 480 / 537.6);
-					aspect-ratio: 1600 / 1205; // sized before the lazy image loads
+					aspect-ratio: 1600 / 1205;
 					max-width: none;
 					translate: -50% -50%;
 				}
@@ -1066,7 +958,6 @@ section {
 				justify-content: space-between;
 			}
 
-			// Figma "H4/Desktop": General Sans Regular 24 / 1.6
 			&__title {
 				@include font-display-sans;
 				margin: 0;
@@ -1095,7 +986,6 @@ section {
 	}
 }
 
-/* Scroll stage — any element, not just <section>. CSS holds, ScrollTrigger only scrubs. */
 .sticky-container {
 	--scroll-distance: 100vh;
 	min-height: calc(100vh + var(--scroll-distance));

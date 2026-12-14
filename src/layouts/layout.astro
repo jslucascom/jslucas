@@ -8,8 +8,6 @@ export interface Props {
 	description?: string;
 }
 
-// Adobe Fonts (Typekit) project ID serving IvyPresto Display, the serif headings' face (_mixins.scss). Empty: no
-// kit is linked and those headings fall back to NeoForma Serif
 const ADOBE_FONTS_KIT = "vkl0imw";
 
 const {
@@ -21,33 +19,22 @@ const {
 <!doctype html>
 <html lang="en-GB">
 	<head>
-		<!-- Dev only (production has no toolbar): on iPhone Safari the Astro dev toolbar left an empty stretch to
-			 scroll into under the footer. Hidden on touch phones; desktop keeps it, and the comment mode with it. -->
 		{import.meta.env.DEV && <style is:inline>@media (hover: none) and (pointer: coarse) { astro-dev-toolbar { display: none !important; } }</style>}
-		<!-- Deep-linking straight to a section (e.g. #portfolio) makes the browser jump there
-			 before ScrollTrigger/SplitText finish setup, freezing smartWrap's line-wraps against the wrong width. Stash the hash and strip it here,
-			 before the browser gets a chance to act on it — scroll-controls.js jumps to it once ready. -->
 		<script is:inline>
 			if (location.hash) {
 				window.__pendingHash = location.hash;
-				// Until the jump: keeps #brand-mark showing from the first frame (it sits in #screen, hidden at the
-				// top of the page), so the case study's logo has its match to hold still against (_global.scss)
 				document.documentElement.classList.add("is-arriving");
 				history.replaceState(null, "", location.pathname + location.search);
 			}
 			if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-			// The preloader shows once per visit (preloader.js sets this as it finishes)
 			try { if (sessionStorage.getItem("jsl-preloaded")) document.documentElement.classList.add("is-preloaded"); } catch {}
-			// Page transitions: the logo is named site-logo (held still against the case study's .cs-logo) only while
-			// a transition runs, out or in. Named all the time it's a backdrop root, and its glass lens shows nothing.
-			// The dock too (site-dock): it's in the same place on the case studies, so it holds still across the change
 			const nameLogo = (vt) => {
 				if (!vt) return;
 				[["brand-mark", "site-logo"], ["dock", "site-dock"]].forEach(([id, name]) => {
 					const el = document.getElementById(id);
 					if (!el) return;
 					el.style.viewTransitionName = name;
-					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {}); // an aborted transition rejects
+					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {});
 				});
 			};
 			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
@@ -63,7 +50,6 @@ const {
 		<SocialMeta title={title} description={description} />
 		<SiteIcons />
 
-		<!-- Three.js import map — required by main bundle and laptop animation module -->
 		<script type="importmap" is:inline>
 			{
 				"imports": {
@@ -73,14 +59,11 @@ const {
 			}
 		</script>
 
-		<!-- IvyPresto Display (serif headings), from Adobe Fonts -->
 		{ADOBE_FONTS_KIT && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
 		{ADOBE_FONTS_KIT && <link rel="stylesheet" href={`https://use.typekit.net/${ADOBE_FONTS_KIT}.css`} />}
 
-		<!-- Body face, fetched early so the page doesn't paint in a fallback first -->
 		<link rel="preload" href="/jslucas/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
-		<!-- Preloader critical styles, inline so they apply on first paint before the stylesheet arrives -->
 		<style is:inline>
 			#preloader {
 				position: fixed;
@@ -93,9 +76,6 @@ const {
 				background: #0a0a0a;
 				color: #f4e9e0;
 			}
-			/* Pulsing ring (after codepen.io/Laniakea_SuperCluster/pen/NyExoM, after Oleg Frolov): an ivory disc with a
-			   preloader-black disc over it. The outer swells and glows, then the inner grows past it and swallows the ring.
-			   Scaled, not resized, so it stays on the compositor. 150px outer, 110px inner, as the pen. */
 			.preloader__ring {
 				position: absolute;
 				top: 50%;
@@ -143,15 +123,12 @@ const {
 				font-variant-numeric: tabular-nums;
 			}
 		</style>
-		<!-- Repeat loads: just the black cover, no ring or count, until the page is ready (preloader.js) -->
 		<style is:inline>.is-preloaded #preloader > * { visibility: hidden; }</style>
 		<noscript><style is:inline>#preloader { display: none; }</style></noscript>
 	</head>
 
 	<body>
-		<!-- Pulsing ring, and a 0–100% count while the page, fonts and laptop model load. preloader.js runs and removes it -->
 		<div id="preloader" aria-hidden="true"><span class="preloader__ring"></span><span class="preloader__count">0%</span></div>
-		<!-- Fallback if scripts fail (eg. GSAP CDN down), so the page is never stuck behind it -->
 		<script is:inline>setTimeout(() => window.__preloaderStarted || document.getElementById("preloader")?.remove(), 15000);</script>
 
 		<div class="site" id="page">
@@ -160,7 +137,6 @@ const {
 
 		<slot name="fixed" />
 
-		<!-- GSAP — 3.15.0, since SplitText only ships free from 3.13.0 onward -->
 		<script
 			is:inline
 			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"
@@ -170,19 +146,16 @@ const {
 			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js"
 		></script>
 
-		<!-- Lenis smooth scroll. Eases native window scroll, so position:sticky/fixed keep working -->
 		<script
 			is:inline
 			src="https://cdn.jsdelivr.net/npm/lenis@1.3/dist/lenis.min.js"
 		></script>
 
-		<!-- SplitText — used by split-text.js's reveal -->
 		<script
 			is:inline
 			src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/SplitText.min.js"
 		></script>
 
-		<!-- Single home for every GSAP/ScrollTrigger effect: hero reveal, scroll stages, dock, anchor scroll -->
 		<script type="module" is:inline>
 			import { initScrollControls } from "/jslucas/js/modules/scroll-controls.js";
 

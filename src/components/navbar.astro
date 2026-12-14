@@ -1,13 +1,10 @@
 ---
-// The one site header, on the homepage and the case studies (case-study-layout.astro): the fixed #brand-mark
-// (glass lens, light over .dark sections). Figma header (823:3795) is logo only; section links live in the dock
-// (dock.astro). The case studies add a back link on the left and "Let's connect" on the right.
 import BrandMark from "./brand-mark.astro";
 import ConnectButton from "./connect-button.astro";
 
 export interface Props {
-	back?: string; // href for "Back to homepage", left
-	connect?: string; // the Email pill's href for "Let's connect", right
+	back?: string;
+	connect?: string;
 }
 const { back, connect } = Astro.props;
 ---
@@ -15,7 +12,6 @@ const { back, connect } = Astro.props;
 <header class="header container-fluid">
 	<div class="row">
 		<div class="col header__start">
-			<!-- Figma "cta" 1983:12291: the arrow and "Back" on an Ink Black pill, to the homepage's work -->
 			{back && (
 				<a class="header-link header-back" href={back} aria-label="Back to work" data-invert>
 					<svg class="header-back__arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -35,9 +31,6 @@ const { back, connect } = Astro.props;
 		</div>
 	</div>
 </header>
-<!-- The logo, in a bar of its own over the header, laid out by the same .header rules so it lands in the same place.
-     The CTAs are solid pills; the logo switches dark/light at the .dark band edge (header-invert.js), and keeps its
-     glass lens, which a blended or translucent ancestor would blank -->
 <div class="header header--brand container-fluid">
 	<div class="row">
 		<div class="col header__start"></div>
@@ -50,8 +43,6 @@ const { back, connect } = Astro.props;
 	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";
 	initHeaderInvert();
 
-	// Back: "Back" fades out where it is, then we go. The homepage has none. The logo, "Let's connect" and the dock
-	// are on both pages, so they stay put through the page transition (_global.scss)
 	const back = document.querySelector(".header-back");
 	const ctas = [back].filter(Boolean);
 	let fades = [];
@@ -59,11 +50,10 @@ const { back, connect } = Astro.props;
 		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		e.preventDefault();
-		if (fades.length) return; // already leaving
+		if (fades.length) return;
 		fades = ctas.map((el) => el.animate({ opacity: 0 }, { duration: 300, easing: "ease-in", fill: "forwards" }));
 		Promise.all(fades.map((a) => a.finished)).then(() => location.assign(back.href));
 	});
-	// Back again via the back-forward cache: put them back
 	addEventListener("pageshow", (e) => {
 		if (!e.persisted) return;
 		fades.forEach((a) => a.cancel());
