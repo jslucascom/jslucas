@@ -3,7 +3,8 @@ const MATTER_SRC = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matt
 const HILL_SPREAD = 0.2;
 const DROP_EVERY = 70;
 const WALL = 200;
-const SETTLE_MS = 10000;
+const SETTLE_MS = 6000;
+const RELAX_MS = 1500;
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const MOUND = { width: 200, base: 64, curves: [
@@ -75,8 +76,9 @@ function startHill(hill, section) {
 
 	const pills = shuffle(allPills.slice());
 
-	const engine = Engine.create({ enableSleeping: true });
-	engine.gravity.y = 1.5;
+	const engine = Engine.create({ enableSleeping: true, positionIterations: 20, velocityIterations: 12 });
+	const GRAVITY = 1.5;
+	engine.gravity.y = GRAVITY;
 
 	const ground = Bodies.rectangle(0, 0, 1, WALL, { isStatic: true, friction: 1, frictionStatic: 10 });
 	const leftWall = Bodies.rectangle(0, 0, WALL, 1, { isStatic: true });
@@ -172,14 +174,21 @@ function startHill(hill, section) {
 		simTime += dt;
 		draw();
 		stillFrames = dropped === bodies.length && bodies.every((b) => b.isSleeping || b.speed < 0.4) ? stillFrames + 1 : 0;
-		if (onScreen && stillFrames < 60 && simTime < SETTLE_MS) {
+		const limit = bodies.length * DROP_EVERY + SETTLE_MS;
+		if (engine.gravity.y && dropped === bodies.length && (stillFrames >= 20 || simTime > limit - RELAX_MS)) relax();
+		if (onScreen && stillFrames < 60 && simTime < limit) {
 			requestAnimationFrame(tick);
 		} else {
 			running = false;
 		}
 	}
+	function relax() {
+		engine.gravity.y = 0;
+		bodies.forEach((b) => Sleeping.set(b, false));
+	}
 	function run() {
 		if (running || REDUCED_MOTION.matches) return;
+		engine.gravity.y = GRAVITY;
 		running = true;
 		last = 0;
 		stillFrames = 0;
@@ -197,6 +206,8 @@ function startHill(hill, section) {
 			dropDue(1000 / 60);
 			Engine.update(engine, 1000 / 60);
 		}
+		relax();
+		for (let i = 0; i < 120; i++) Engine.update(engine, 1000 / 60);
 		draw();
 	} else {
 		draw();
