@@ -32,26 +32,26 @@ const overview = [
 	},
 ];
 
-const context = {
-	title: "Designing for people affected by cancer",
-	body: "At Greenlight Digital, we worked with Pfizer to create Cancer and Me, a new oncology hub for patients and their families. The platform was intended to make educational content and resources accessible during a particularly difficult time.",
-};
+// const context = {
+// 	title: "Designing for people affected by cancer",
+// 	body: "At Greenlight Digital, we worked with Pfizer to create Cancer and Me, a new oncology hub for patients and their families. The platform was intended to make educational content and resources accessible during a particularly difficult time.",
+// };
 
 const story = [
 	{
-		n: "02",
+		n: "01",
 		label: "Challenge",
 		title: "Making complex information approachable",
-		body: "Medical information needed to be presented with objective clarity, without overwhelming readers. Working with researchers, copywriters and medical specialists, we considered how the experience could support patients and their families.",
+		body: "We worked with Pfizer to create Cancer and Me, a new oncology hub providing educational content and resources for patients and their families during a particularly difficult time. Working alongside researchers, copywriters and medical specialists, we explored how complex medical information could be presented with clarity and sensitivity, without overwhelming those navigating the realities of cancer.",
 	},
 	{
-		n: "03",
+		n: "02",
 		label: "Tension",
 		title: "Hope without diminishing reality",
 		body: "The central challenge was to communicate hope without downplaying the difficult realities of cancer. The visual identity needed to balance clinical credibility with warmth, compassion and sensitivity.",
 	},
 	{
-		n: "04",
+		n: "03",
 		label: "Solution",
 		title: "A warmer approach to healthcare",
 		body: "Working alongside a UX specialist and fellow senior designer, I developed interface designs, prototypes and a component library for the new platform, refining the experience through regular client communication and stakeholder presentations.",
@@ -79,7 +79,7 @@ const decisions = [
 
 const outcome = [
 	{
-		n: "06",
+		n: "05",
 		label: "Roadblocks",
 		title: "Navigating medical and legal review",
 		body: [
@@ -87,7 +87,7 @@ const outcome = [
 		],
 	},
 	{
-		n: "07",
+		n: "06",
 		label: "Result",
 		title: "A considered experience, not a live launch",
 		body: [
@@ -149,7 +149,7 @@ const pager: PagerItem[] = [
 						<div class="col-lg-6 col-xl-4 cs-inset-start">
 							<h1 id="cs-title" class="title">{"Pfizer"}</h1>
 							<p class="lead">{"Inform with clarity. Communicate with compassion."}</p>
-							<p class="body body--md">{"An oncology platform supporting those living with and affected by cancer."}</p>
+							<p class="body body--md">{"An oncology platform supporting those living with and affected by cancer. I led the visual design and development of a component library, balancing clinical credibility with a compassionate, accessible experience for patients and families."}</p>
 						</div>
 
 						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
@@ -189,7 +189,7 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel lone-panel" aria-labelledby="cs-context">
+				<!-- <section class="cs-panel lone-panel" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
 						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>
@@ -199,17 +199,7 @@ const pager: PagerItem[] = [
 						<h3 class="subhead">{context.title}</h3>
 						<p class="body body--md">{context.body}</p>
 					</div>
-				</section>
-
-				<figure class="cs-shot cs-shot--wide cs-shot--blue">
-					<img
-						src={img("pfizer-cancer-and-me-oncology-hub-designing-for-people-affected-by-cancer.png")}
-						alt="Cancer and Me mobile screens: understanding cancer, a guided 'we're here to help' menu and related news"
-						width="1600"
-						height="1200"
-						loading="lazy"
-					/>
-				</figure>
+				</section> -->
 
 				<section class="cs-cards" aria-label="Challenge, tension and solution">
 					<div class="row cs-row">
@@ -233,6 +223,33 @@ const pager: PagerItem[] = [
 											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("pfizer-cancer-and-me-oncology-hub-designing-for-people-affected-by-cancer.png")}
+						alt="Cancer and Me mobile screens: understanding cancer, a guided 'we're here to help' menu and related news"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">04</span>
+						<span class="overline__italic">Key Decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -264,33 +281,6 @@ const pager: PagerItem[] = [
 					</div>
 				</div>
 
-				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
-					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05</span>
-						<span class="overline__italic">Key Decisions</span>
-					</h2>
-					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
-						{
-							decisions.map((d) => (
-								<div class="col cs-decision">
-									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--md">{d.body}</p>
-								</div>
-							))
-						}
-					</div>
-				</section>
-
-				<figure class="cs-shot cs-shot--wide cs-shot--blue">
-					<img
-						src={img("pfizer-cancer-and-me-oncology-hub-design-system.png")}
-						alt="Cancer and Me design system sheets in perspective: colour palettes, typography, cards and tiles"
-						width="1600"
-						height="1200"
-						loading="lazy"
-					/>
-				</figure>
-
 				<section class="cs-cards" aria-label="Roadblocks and result">
 					<div class="row cs-row">
 						{
@@ -313,6 +303,16 @@ const pager: PagerItem[] = [
 						}
 					</div>
 				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("pfizer-cancer-and-me-oncology-hub-design-system.png")}
+						alt="Cancer and Me design system sheets in perspective: colour palettes, typography, cards and tiles"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
 			</div>
 		</main>
 

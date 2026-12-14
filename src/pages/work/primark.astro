@@ -28,7 +28,7 @@ const overview = [
 const story = [
 	{
 		n: "01",
-		label: "Context",
+		label: "Challenge",
 		title: "Taking a store-first retailer online",
 		body: "Primark had built its success around physical stores, but moving into digital retail presented a new opportunity. Whilst at Brave Bison, I developed a mobile app proposal exploring how Primark could extend its relationship with customers beyond the high street, without undermining the stores at the heart of its business.",
 	},
@@ -188,6 +188,34 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
+				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-journey">
+					<h2 id="cs-journey" class="overline cs-panel__head">
+						<span class="cs-accent">04</span>
+						<span class="overline__italic">Customer Journey</span>
+					</h2>
+
+					<div class="cs-system">
+						<div class="cs-system__tiers">
+							{
+								journey.map((part) => (
+									<div class="cs-tier__copy">
+										<h3 class="subhead">{part.title}</h3>
+										<p class="body body--md">{part.copy}</p>
+									</div>
+								))
+							}
+						</div>
+						<img
+							class="cs-system__img"
+							src={img("primark-mobile-app-wireframes-grid-entry-discovery-purchase.png")}
+							alt="Wireframes of the customer journey: welcome, registration, log in, home, account, cart, favourites, checkout and product details"
+							width="1127"
+							height="1000"
+							loading="lazy"
+						/>
+					</div>
+				</section>
+
 				<figure class="cs-shot cs-shot--wide cs-shot--blue">
 					<img
 						src={img("primark-mobile-app-reimagining-the-primark-experience.png")}
@@ -235,34 +263,6 @@ const pager: PagerItem[] = [
 						loading="lazy"
 					/>
 				</figure>
-
-				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-journey">
-					<h2 id="cs-journey" class="overline cs-panel__head">
-						<span class="cs-accent">04</span>
-						<span class="overline__italic">Customer Journey</span>
-					</h2>
-
-					<div class="cs-system">
-						<div class="cs-system__tiers">
-							{
-								journey.map((part) => (
-									<div class="cs-tier__copy">
-										<h3 class="subhead">{part.title}</h3>
-										<p class="body body--md">{part.copy}</p>
-									</div>
-								))
-							}
-						</div>
-						<img
-							class="cs-system__img"
-							src={img("primark-mobile-app-wireframes-grid-entry-discovery-purchase.png")}
-							alt="Wireframes of the customer journey: welcome, registration, log in, home, account, cart, favourites, checkout and product details"
-							width="1127"
-							height="1000"
-							loading="lazy"
-						/>
-					</div>
-				</section>
 
 				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
 					<h2 id="cs-decisions" class="overline cs-panel__head">

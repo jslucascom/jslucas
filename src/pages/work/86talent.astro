@@ -32,26 +32,26 @@ const overview = [
 	},
 ];
 
-const context = {
-	title: "Understanding the agency behind the talent",
-	body: "86Talent is a multi-award-winning boutique talent management agency. A five-hour discovery session with the CEO established the agency’s commercial objectives, creative direction and operational needs, informing the information architecture and functionality of the redesign.",
-};
+// const context = {
+// 	title: "Understanding the agency behind the talent",
+// 	body: "86Talent is an award-winning boutique talent management agency whose existing WordPress website was bloated and difficult to maintain. With over 40 content creators on its roster, the agency needed a simpler way to manage talent information without manually editing individual pages. A discovery session with the CEO established the agency’s commercial objectives and operational needs, informing the information architecture and functionality of the redesign.",
+// };
 
 const story = [
 	{
-		n: "02",
+		n: "01",
 		label: "Challenge",
 		title: "Untangling an overcomplicated platform",
-		body: "The existing WordPress website was bloated, difficult to navigate and cumbersome to maintain. With over 40 content creators on its roster, the agency needed a simpler way to update talent information without editing individual pages by hand.",
+		body: "86Talent is an award-winning boutique talent management agency whose existing WordPress website was bloated and difficult to maintain. With over 40 content creators on its roster, the agency needed a simpler way to manage talent information without manually editing individual pages. A discovery session with the CEO established the agency’s commercial objectives and operational needs, informing the information architecture and functionality of the redesign.",
 	},
 	{
-		n: "03",
+		n: "02",
 		label: "Tension",
 		title: "Creative expression without unnecessary complexity",
 		body: "The platform needed to reflect the personality of its talent whilst making discovery straightforward for prospective brands. The agency had a clear creative direction but no formal digital brand guidelines or established accessibility checks.",
 	},
 	{
-		n: "04",
+		n: "03",
 		label: "Solution",
 		title: "A platform built around both audiences",
 		body: "I redesigned and developed the platform from the ground up, combining an interactive talent roster with a modular homepage and structured content management. As the sole designer and developer, I maintained ownership from discovery to deployment.",
@@ -79,7 +79,7 @@ const decisions = [
 
 const outcome = [
 	{
-		n: "06",
+		n: "05",
 		label: "Roadblocks",
 		title: "Less bloat. More control.",
 		body: [
@@ -87,7 +87,7 @@ const outcome = [
 		],
 	},
 	{
-		n: "07",
+		n: "06",
 		label: "Result",
 		title: "A simpler platform with measurable results",
 		body: [
@@ -189,7 +189,7 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel lone-panel" aria-labelledby="cs-context">
+				<!-- <section class="cs-panel lone-panel" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
 						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>
@@ -199,17 +199,7 @@ const pager: PagerItem[] = [
 						<h3 class="subhead">{context.title}</h3>
 						<p class="body body--md">{context.body}</p>
 					</div>
-				</section>
-
-				<figure class="cs-shot cs-shot--wide cs-shot--yellow">
-					<img
-						src={img("86talent-understanding-the-agency--behind-the-talent.png")}
-						alt="86Talent mobile screens in perspective: creator profiles, campaign enquiry form, news and services"
-						width="1600"
-						height="1200"
-						loading="lazy"
-					/>
-				</figure>
+				</section> -->
 
 				<section class="cs-cards" aria-label="Challenge, tension and solution">
 					<div class="row cs-row">
@@ -233,6 +223,33 @@ const pager: PagerItem[] = [
 											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--yellow">
+					<img
+						src={img("86talent-understanding-the-agency--behind-the-talent.png")}
+						alt="86Talent mobile screens in perspective: creator profiles, campaign enquiry form, news and services"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">04</span>
+						<span class="overline__italic">Key Decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -263,23 +280,6 @@ const pager: PagerItem[] = [
 						</figure>
 					</div>
 				</div>
-
-				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
-					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05</span>
-						<span class="overline__italic">Key Decisions</span>
-					</h2>
-					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
-						{
-							decisions.map((d) => (
-								<div class="col cs-decision">
-									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--md">{d.body}</p>
-								</div>
-							))
-						}
-					</div>
-				</section>
 
 				<section class="cs-cards" aria-label="Roadblocks and result">
 					<div class="row cs-row">
