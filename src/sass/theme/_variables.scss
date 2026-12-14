@@ -4,14 +4,14 @@ $accent-branding:		#0BADBF;
 $accent-des-sys: 		#F2911B;
 $accent-front-end: 		#B9BF04;
 $skill-user-interface:	#0BADBF;
-$skill-branding:		#6F7DFF;
+$skill-br:				#6F7DFF;
 
 $skill-colours: (
 	ux: $accent-ux-ui,
 	ui: $skill-user-interface,
 	ds: $accent-des-sys,
 	fe: $accent-front-end,
-	branding: $skill-branding,
+	br: $skill-br,
 );
 
 $ink: 		#0A0A0A;
@@ -29,7 +29,7 @@ $skill-colours: (
 	"ui":       #0BADBF,
 	"ds":       #F2911B,
 	"fe":       #B9BF04,
-	"branding": #6F7DFF,
+	"br":		#6F7DFF,
 );
 
 $thumb-gradient-angle: 120.55deg;

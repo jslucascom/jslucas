@@ -1,15 +1,11 @@
 ---
-import { existsSync } from "node:fs";
-
 export interface Props {
 	CustomClass?: string;
 }
 const { CustomClass = "site-footer" } = Astro.props;
 const base = import.meta.env.BASE_URL;
 
-const CV_FILE = "Jason-Lucas-CV.pdf";
-const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
-const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${base}cv/${CV_FILE}` : OLD_CV_URL;
+const cvUrl = `${base}cv/jason-lucas-cv.pdf`;
 
 const links = [
 	{ label: "LinkedIn", href: "https://www.linkedin.com/in/lucasjason/" },

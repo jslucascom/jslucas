@@ -892,7 +892,7 @@ section {
 			&[for="skill-ui"] { --tag-colour: #{$skill-user-interface}; }
 			&[for="skill-ds"] { --tag-colour: #{$accent-des-sys}; }
 			&[for="skill-fe"] { --tag-colour: #{$accent-front-end}; }
-			&[for="skill-branding"] { --tag-colour: #{$skill-branding}; }
+			&[for="skill-br"] { --tag-colour: #{$skill-br}; }
 
 			&:has(input:focus-visible) {
 				outline: 2px solid $linen;

@@ -1,6 +1,6 @@
-export type SkillTag = "ux" | "ui" | "ds" | "fe" | "branding";
+export type SkillTag = "ux" | "ui" | "ds" | "fe" | "br";
 
-const ORDER: SkillTag[] = ["ux", "ui", "ds", "fe", "branding"];
+const ORDER: SkillTag[] = ["ux", "ui", "ds", "fe", "br"];
 
 const sources = import.meta.glob<string>("../pages/work/*.astro", {
 	query: "?raw",

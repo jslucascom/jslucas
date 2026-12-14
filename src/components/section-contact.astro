@@ -7,33 +7,27 @@ const { CustomClass = "section section-contact dark", hill = true } = Astro.prop
 
 const FORMSPREE_ID = "xdegqavy";
 
-import { existsSync } from "node:fs";
-const CV_FILE = "Jason-Lucas-CV.pdf";
-const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
-const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${import.meta.env.BASE_URL}cv/${CV_FILE}` : OLD_CV_URL;
+const cvUrl = `${import.meta.env.BASE_URL}cv/jason-lucas-cv.pdf`;
 
 const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "br"][] = [
 	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"], ["Conversion Optimisation", "ux"],
-	["Interaction Design", "ux"], ["Stakeholder Alignment", "ux"], ["User Research", "ux"], ["Usability Testing", "ux"], ["A/B Testing", "ux"],
-	["Competitive Analysis", "ux"], ["Hotjar", "ux"], ["Personas", "ux"], ["User Flows", "ux"], ["Design Sprints", "ux"],  ["Design Thinking", "ux"],
-	["Product Discovery", "ux"], ["UX Auditing", "ux"], ["Design Workshops", "ux"], ["Analytics", "ux"],
+	["Stakeholder Alignment", "ux"], ["User Research", "ux"], ["Usability Testing", "ux"], ["A/B Testing", "ux"],  ["Design Thinking", "ux"],
+	["Competitive Analysis", "ux"], ["Hotjar", "ux"], ["Personas", "ux"], ["User Flows", "ux"], ["Design Sprints", "ux"], ["UX Auditing", "ux"],
+	["Product Discovery", "ux"], ["Design Workshops", "ux"],
 
-	["Figma", "ui"], ["Visual Design", "ui"], ["Prototyping", "ui"], ["Motion Design", "ui"], ["Microinteractions", "ui"], ["Responsive Design", "ui"],
-	["Typography", "ui"], ["Grid Systems", "ui"], ["Data Visualisation", "ui"], ["Visual Hierarchy", "ui"],
-	["Data-driven Design", "ui"], ["Design Patterns", "ui"], ["Mobile App Design", "ui"],
+	["Figma", "ui"], ["Visual Design", "ui"], ["Prototyping", "ui"], ["Microinteractions", "ui"], ["Responsive Design", "ui"], ["Typography", "ui"],
+	["Grid Systems", "ui"], ["Data Visualisation", "ui"], ["Visual Hierarchy", "ui"], ["Mobile App Design", "ui"],  ["Design Patterns", "ui"],
 
 	["Design Tokens", "ds"], ["Atomic Design", "ds"], ["Figma Variables", "ds"], ["Multi-brand Systems", "ds"], ["Component Libraries", "ds"],
-	["WCAG Accessibility", "ds"], ["Design Governance", "ds"], ["Documentation", "ds"], ["Figma Code Connect", "ds"], ["Design-to-Code", "ds"],
-	["Component Architecture", "ds"], ["Design QA", "ds"], ["Tokens Studio", "ds"], ["Token Architecture", "ds"], ["Theming", "ds"],
+	["WCAG Accessibility", "ds"], ["Design Governance", "ds"], ["Documentation", "ds"], ["Design-to-Code", "ds"], ["Theming", "ds"],
+	["Component Architecture", "ds"], ["Design QA", "ds"], ["Tokens Studio", "ds"], ["Token Architecture", "ds"],
 
-	["Semantic HTML", "fe"], ["CSS", "fe"], ["SCSS", "fe"], ["JavaScript", "fe"], ["GSAP", "fe"], ["Three.js", "fe"], ["Matter.js", "fe"],
-	["WordPress", "fe"], ["Bootstrap", "fe"], ["Git", "fe"], ["Creative Coding", "fe"], ["AI-assisted Development", "fe"], ["Astro", "fe"],
-	["TypeScript", "fe"], ["Webflow", "fe"], ["Core Web Vitals", "fe"], ["ACF Pro", "fe"], ["Web Performance", "fe"], ["SVG", "fe"],
-	["GitHub", "fe"], ["Cross-browser Testing", "fe"], ["PHP", "fe"], ["Squarespace", "fe"],
+	["Semantic HTML", "fe"], ["CSS", "fe"], ["SCSS", "fe"], ["JavaScript", "fe"], ["GSAP", "fe"], ["Three.js", "fe"], ["WordPress", "fe"],
+	["Bootstrap", "fe"], ["AI-assisted Development", "fe"], ["Webflow", "fe"], ["Core Web Vitals", "fe"], ["PHP", "fe"], ["Squarespace", "fe"],
+	["ACF Pro", "fe"], ["Web Performance", "fe"], ["SVG", "fe"], ["GitHub", "fe"], ["Cross-browser Testing", "fe"], ["Framer", "fe"],
 
-	["Brand Identity", "br"], ["Logo Design", "br"], ["Brand Guidelines", "br"], ["Campaign Design", "br"],
-	["Adobe Creative Cloud", "br"],  ["Colour Theory", "br"], ["Creative Direction", "br"], ["Digital Identity", "br"],
-	["Iconography", "br"],
+	["Brand Identity", "br"], ["Logo Design", "br"], ["Brand Guidelines", "br"], ["Campaign Design", "br"], ["Iconography", "br"],
+	["Adobe Creative Cloud", "br"],  ["Colour Theory", "br"], ["Art Direction", "br"],
 ];
 ---
 

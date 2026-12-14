@@ -53,7 +53,7 @@ neutrals = [("Ink Black", "$ink", "#0A0A0A"), ("Carbon", "$carbon", "#121212"), 
             ("Pebble", "$pebble", "#9C9796"), ("Linen", "$linen", "#F4E9E0")]
 accents = [("User Experience", "$accent-ux-ui", "#DE5487"), ("User Interface", "$skill-user-interface", "#0BADBF"),
            ("Design Systems", "$accent-des-sys", "#F2911B"), ("Front-end", "$accent-front-end", "#B9BF04"),
-           ("Branding", "$skill-branding", "#6F7DFF")]
+           ("Branding", "$skill-br", "#6F7DFF")]
 
 
 def swatches(label, items, cols=6):
