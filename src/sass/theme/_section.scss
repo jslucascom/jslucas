@@ -255,16 +255,17 @@ section {
 			margin: 0;
 			padding-top: 0;
 			font-size: vw(180);
-			line-height: 1.2;
+			line-height: 1;
 			letter-spacing: 0;
 			text-align: center;
 			color: $ink;
 		}
 
 		.intro-title__line {
+			--ticker-slot: 1.1em;
 			position: relative;
 			display: block;
-			height: 1.1em;
+			height: var(--ticker-slot);
 
 			&--italic {
 				font-style: italic;
@@ -291,6 +292,7 @@ section {
 		}
 
 		.intro-solution__line {
+			--ticker-slot: 1.1em;
 			display: block;
 			height: 1em;
 		}
@@ -299,7 +301,7 @@ section {
 
 		.intro-title__badge {
 			position: absolute;
-			top: vw(-80 * $intro-k);
+			top: vw(-96 * $intro-k);
 			left: vw(30 * $intro-k);
 			width: vw(296 * $intro-k);
 			height: vw(150 * $intro-k);
@@ -308,8 +310,8 @@ section {
 
 		.intro-title__ring {
 			position: absolute;
-			top: vw((74.51 - 142 / 2) * $intro-k);
-			left: vw((147.94 - 297 / 2) * $intro-k);
+			top: vw((0) * $intro-k);
+			left: vw((0) * $intro-k);
 			width: vw(297 * $intro-k);
 			height: vw(142 * $intro-k);
 			overflow: visible;
@@ -317,12 +319,12 @@ section {
 
 		.intro-title__badge .font-display {
 			position: absolute;
-			top: vw(38.38 * $intro-k);
-			left: vw((141.13 - 80) * $intro-k);
-			width: vw(160 * $intro-k);
+			top: vw(32 * $intro-k);
+			left: vw(48 * $intro-k);
+			width: vw(180 * $intro-k);
 			display: block;
 			text-align: center;
-			font-size: vw(80 * $intro-k);
+			font-size: vw(88 * $intro-k);
 			font-weight: 400;
 			line-height: 1;
 			white-space: nowrap;
@@ -331,7 +333,7 @@ section {
 
 		.intro-title__underline {
 			position: absolute;
-			top: vw(180 * $intro-k);
+			top: vw(160 * $intro-k);
 			left: vw(630 - (36 + 7.48) * $intro-k);
 			width: vw(407 * $intro-k);
 			height: vw(24 * $intro-k);
@@ -819,7 +821,7 @@ section {
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(12);
+			gap: vw(16);
 			color: $linen;
 		}
 
@@ -842,7 +844,7 @@ section {
 		.skills__pills {
 			display: flex;
 			flex-wrap: wrap;
-			gap: vw(12);
+			gap: vw(8);
 			overflow: clip;
 			overflow-clip-margin: 4px;
 
@@ -858,8 +860,7 @@ section {
 			display: flex;
 			align-items: center;
 			gap: vw(6);
-			height: vw(32);
-			padding: 0 vw(12) 0 vw(8);
+			padding: vw(8) vw(8) vw(8);
 			background-color: $carbon;
 			border: .5px solid $graphite;
 			border-radius: 50px;
@@ -901,8 +902,8 @@ section {
 
 		.tag-button__dot {
 			flex: none;
-			width: vw(16);
-			height: vw(16);
+			width: vw(12);
+			height: vw(12);
 			border-radius: 50%;
 			background-color: var(--tag-colour);
 		}
@@ -975,7 +976,7 @@ section {
 			&__title {
 				@include font-display-sans;
 				margin: 0;
-				font-size: vw(24);
+				font-size: vw(20);
 				font-style: normal;
 				font-weight: 400;
 				line-height: 1.6;
@@ -991,8 +992,8 @@ section {
 				list-style: none;
 
 				li {
-					width: vw(16);
-					height: vw(16);
+					width: vw(12);
+					height: vw(12);
 					border-radius: 50%;
 				}
 			}

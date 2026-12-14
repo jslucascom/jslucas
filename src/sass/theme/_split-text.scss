@@ -20,6 +20,7 @@
 }
 
 [ticker-line] .char-mask {
-	padding-block: .25em;
-	margin-block: -.25em;
+	--ticker-shift: .1em;
+	overflow-y: visible !important;
+	clip-path: inset(var(--ticker-shift) -1em calc(1lh - var(--ticker-slot, 1lh) - var(--ticker-shift)) -1em);
 }

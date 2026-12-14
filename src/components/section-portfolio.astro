@@ -5,20 +5,19 @@ export interface Props {
 const { CustomClass = "section section-portfolio sticky-container dark" } =
 	Astro.props;
 
-type Tag = "ux" | "ui" | "ds" | "fe" | "branding";
+import { skillTagsFor, type SkillTag as Tag } from "../data/skill-tags";
 const cards: {
 	title: string;
 	href: string;
 	img: string;
 	bg: string;
-	tags: Tag[];
 }[] = [
-	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-thumbnail.png", bg: "green", tags: ["ux", "ui", "ds", "branding"] },
-	{ title: "Primark", href: "/jslucas/work/primark/", img: "primark/primark-thumbnail.png", bg: "blue", tags: ["ux", "ui", "ds", "branding"] },
-	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon", tags: ["ux", "ui", "ds"] },
-	{ title: "86Talent", href: "/jslucas/work/86talent/", img: "86talent/86talent-thumbnail.png", bg: "yellow", tags: ["ux", "ui", "fe", "branding"] },
-	{ title: "Pfizer", href: "/jslucas/work/pfizer/", img: "pfizer/pfizer-thumbnail.png", bg: "plum", tags: ["ux", "ui", "branding"] },
-	{ title: "Comma & Thread", href: "/jslucas/work/comma-and-thread/", img: "comma-and-thread/comma-and-thread-thumbnail.png", bg: "sandstone", tags: ["ux", "ui", "ds", "fe", "branding"] },
+	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-thumbnail.png", bg: "green" },
+	{ title: "Primark", href: "/jslucas/work/primark/", img: "primark/primark-thumbnail.png", bg: "blue" },
+	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon" },
+	{ title: "86Talent", href: "/jslucas/work/86talent/", img: "86talent/86talent-thumbnail.png", bg: "yellow" },
+	{ title: "Pfizer", href: "/jslucas/work/pfizer/", img: "pfizer/pfizer-thumbnail.png", bg: "plum" },
+	{ title: "Comma & Thread", href: "/jslucas/work/comma-and-thread/", img: "comma-and-thread/comma-and-thread-thumbnail.png", bg: "sandstone" },
 ];
 
 const skills: { id: string; label: string; tag?: Tag }[] = [
@@ -59,7 +58,7 @@ const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interfa
 
 			<div class="horizontal-scroll__track">
 				{cards.map((card) => (
-					<a class:list={["gallery-card", "is-visible", ...card.tags.map((tag) => `skill-${tag}`)]} href={card.href}>
+					<a class:list={["gallery-card", "is-visible", ...skillTagsFor(card.href).map((tag) => `skill-${tag}`)]} href={card.href}>
 						<div class={`gallery-card__media thumb-bg--${card.bg}`}>
 							<img
 								src={`/jslucas/images/portfolio/${card.img}`}
@@ -70,7 +69,7 @@ const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interfa
 						<div class="gallery-card__meta">
 							<h3 class="h4 gallery-card__title">{card.title}</h3>
 							<ul class="gallery-card__tags">
-								{card.tags.map((tag) => (
+								{skillTagsFor(card.href).map((tag) => (
 									<li class={`skill-dot skill-dot--${tag}`}><span class="visually-hidden">{tagNames[tag]}</span></li>
 								))}
 							</ul>

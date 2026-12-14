@@ -1,11 +1,12 @@
 ---
+import { skillTagsFor } from "../data/skill-tags";
+
 export interface PagerItem {
 	dir: "Previous" | "Next";
 	name: string;
 	href: string;
 	thumb: string;
 	thumbBg: string;
-	tags: string[];
 }
 
 const { items } = Astro.props as { items: PagerItem[] };
@@ -26,7 +27,7 @@ const { items } = Astro.props as { items: PagerItem[] };
 								<span class="d-flex align-items-center justify-content-between gap-3">
 									<span class="cs-pager__name">{p.name}</span>
 									<span class="d-flex gap-2">
-										{p.tags.map((t) => (
+										{skillTagsFor(p.href).map((t) => (
 											<span class={`skill-dot skill-dot--${t}`} />
 										))}
 									</span>

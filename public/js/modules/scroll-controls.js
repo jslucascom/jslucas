@@ -546,7 +546,7 @@ const INTRO_TICKER = {
 	out: { duration: 0.75, ease: "expo.in" },
 	in: { duration: 1, ease: "expo.out" },
 	inAt: 0.6,
-	stagger: 0.018
+	stagger: 0.009
 };
 let introRevealEnd = 0;
 

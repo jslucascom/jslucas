@@ -14,7 +14,7 @@ const splitConfigs = [
 	{ attr: "lines-skew-up", type: "lines", mask: "lines", autoSplit: true, linesClass: "line", stagger: 0.12, from: { yPercent: 100, scaleY: ".2", skewX: "-60deg", skewY: "10deg", transformOrigin: "left", duration: 1.2, ease: "expo.out" } },
 	{ attr: "chars-scroll-reveal", type: "chars", smartWrap: true, charsClass: "char", stagger: 0.025, from: { opacity: 0.1 } },
 	{ attr: "letters-slide-up", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: { amount: 0.2 }, from: { yPercent: 100, duration: 1, ease: "expo.inOut" } },
-	{ attr: "ticker-line", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: 0.015, tween: ticker, kern: true }
+	{ attr: "ticker-line", type: "chars", mask: "chars", smartWrap: true, charsClass: "char", stagger: 0.0075, tween: ticker, kern: true }
 ];
 
 function charLefts(element) {

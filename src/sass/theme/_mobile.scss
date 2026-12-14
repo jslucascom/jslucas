@@ -228,7 +228,7 @@ $gutter-m: var(--gutter-m);
 			}
 
 			.intro-title__line {
-				height: 1.2em;
+				--ticker-slot: 1.2em;
 			}
 
 			.intro-tagline {

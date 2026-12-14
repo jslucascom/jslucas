@@ -11,6 +11,8 @@ html {
 	-webkit-text-size-adjust: 100%;
 	text-size-adjust: 100%;
 	overflow-x: hidden;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
 }
 
 :root {
@@ -132,7 +134,7 @@ body {
 		padding-bottom: 0;
 		z-index: 10;
 
-		> .row {
+		>.row {
 			flex-wrap: nowrap;
 			align-items: center;
 			min-height: var(--logo-h);
@@ -150,7 +152,7 @@ body {
 			justify-content: flex-end;
 		}
 
-		.header__start + .col {
+		.header__start+.col {
 			flex: none;
 			width: auto;
 		}
@@ -180,7 +182,7 @@ body {
 			border-radius: 50%;
 		}
 
-		.site-logo > img {
+		.site-logo>img {
 			mask-image: linear-gradient(to bottom,
 					#000 var(--inv-a, 0px), transparent var(--inv-a, 0px),
 					transparent var(--inv-b, 0px), #000 var(--inv-b, 0px));
