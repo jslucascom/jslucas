@@ -12,20 +12,28 @@ const CV_FILE = "Jason-Lucas-CV.pdf";
 const OLD_CV_URL = "https://cdn.prod.website-files.com/6188297bc18f8e34d7cb87c5/67a76613231b77ce76c31bf6_Jason-Lucas-CV.pdf";
 const cvUrl = existsSync(new URL(`../../public/cv/${CV_FILE}`, import.meta.url)) ? `${import.meta.env.BASE_URL}cv/${CV_FILE}` : OLD_CV_URL;
 
-const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
-	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"],
-	["Conversion Optimisation", "ux"], ["Interaction Design", "ux"], ["Stakeholder Management", "ux"],
-	["Figma", "ui"], ["Visual Design", "ui"], ["Typography", "ui"], ["Prototyping", "ui"], ["Motion Design", "ui"],
-	["Micro-interactions", "ui"], ["Responsive Design", "ui"], ["Adobe Creative Cloud", "ui"], ["Iconography", "ui"],
-	["Grid Systems", "ui"], ["Data Visualisation", "ui"], ["Theming", "ui"],
-	["Design Tokens", "ds"], ["Atomic Design", "ds"], ["Figma Variables", "ds"], ["Multi-brand Systems", "ds"],
-	["Component Libraries", "ds"], ["Design Governance", "ds"],
-	["Design Documentation", "ds"], ["Figma Code Connect", "ds"],
-	["Semantic HTML", "fe"], ["CSS", "fe"], ["SCSS", "fe"], ["JavaScript", "fe"], ["GSAP", "fe"], ["Three.js", "fe"],
-	["Matter.js", "fe"], ["WordPress", "fe"], ["Bootstrap", "fe"], ["Git", "fe"], ["Creative Coding", "fe"],
-	["AI-assisted Development", "fe"], ["Astro", "fe"], ["TypeScript", "fe"], ["Webflow", "fe"], ["Core Web Vitals", "fe"],
-	["Brand Identity", "branding"], ["Logo Design", "branding"], ["Brand Guidelines", "branding"],
-	["Campaign Design", "branding"], ["Art Direction", "branding"], ["WCAG Accessibility", "branding"],
+const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "br"][] = [
+	["User Journeys", "ux"], ["Information Architecture", "ux"], ["Wireframing", "ux"], ["UX Writing", "ux"], ["Conversion Optimisation", "ux"],
+	["Interaction Design", "ux"], ["Stakeholder Alignment", "ux"], ["User Research", "ux"], ["Usability Testing", "ux"], ["A/B Testing", "ux"],
+	["Competitive Analysis", "ux"], ["Hotjar", "ux"], ["Personas", "ux"], ["User Flows", "ux"], ["Design Sprints", "ux"],  ["Design Thinking", "ux"],
+	["Product Discovery", "ux"], ["UX Auditing", "ux"], ["Design Workshops", "ux"], ["Analytics", "ux"],
+
+	["Figma", "ui"], ["Visual Design", "ui"], ["Prototyping", "ui"], ["Motion Design", "ui"], ["Microinteractions", "ui"], ["Responsive Design", "ui"],
+	["Typography", "ui"], ["Grid Systems", "ui"], ["Data Visualisation", "ui"], ["Visual Hierarchy", "ui"],
+	["Data-driven Design", "ui"], ["Design Patterns", "ui"], ["Mobile App Design", "ui"],
+
+	["Design Tokens", "ds"], ["Atomic Design", "ds"], ["Figma Variables", "ds"], ["Multi-brand Systems", "ds"], ["Component Libraries", "ds"],
+	["WCAG Accessibility", "ds"], ["Design Governance", "ds"], ["Documentation", "ds"], ["Figma Code Connect", "ds"], ["Design-to-Code", "ds"],
+	["Component Architecture", "ds"], ["Design QA", "ds"], ["Tokens Studio", "ds"], ["Token Architecture", "ds"], ["Theming", "ds"],
+
+	["Semantic HTML", "fe"], ["CSS", "fe"], ["SCSS", "fe"], ["JavaScript", "fe"], ["GSAP", "fe"], ["Three.js", "fe"], ["Matter.js", "fe"],
+	["WordPress", "fe"], ["Bootstrap", "fe"], ["Git", "fe"], ["Creative Coding", "fe"], ["AI-assisted Development", "fe"], ["Astro", "fe"],
+	["TypeScript", "fe"], ["Webflow", "fe"], ["Core Web Vitals", "fe"], ["ACF Pro", "fe"], ["Web Performance", "fe"], ["SVG", "fe"],
+	["GitHub", "fe"], ["Cross-browser Testing", "fe"], ["PHP", "fe"], ["Squarespace", "fe"],
+
+	["Brand Identity", "br"], ["Logo Design", "br"], ["Brand Guidelines", "br"], ["Campaign Design", "br"],
+	["Adobe Creative Cloud", "br"],  ["Colour Theory", "br"], ["Creative Direction", "br"], ["Digital Identity", "br"],
+	["Iconography", "br"],
 ];
 ---
 

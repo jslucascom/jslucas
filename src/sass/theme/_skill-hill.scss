@@ -64,5 +64,9 @@
 				--skill-colour: #{$colour};
 			}
 		}
+
+		&[data-category="br"] {
+			--skill-colour: #{map-get($skill-colours, "branding")};
+		}
 	}
 }
