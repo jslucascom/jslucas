@@ -20,6 +20,7 @@ $gutter-m: var(--gutter-m);
 	// (2021:10949): 24 from the top, 20 in from the sides, the logo between two equal columns, at the
 	// 120 × 36 of the mobile homepage frame (1983:10379)
 	body .header {
+		--logo-h: #{vw(36)}; // the 120 × 36 logo; the row it sets centres the buttons on it
 		padding: vw(24) vw(20) 0;
 
 		> .row {
@@ -29,16 +30,6 @@ $gutter-m: var(--gutter-m);
 		> .row > .col {
 			padding: 0;
 		}
-	}
-
-	body #brand-mark {
-		width: vw(120);
-	}
-
-	// Not on the laptop's screen through the spin and zoom: wiped in once the hero hands over (scroll-controls.js).
-	// The homepage's only: the case studies have no hero, so they never gain .hero-active and the logo stayed wiped out
-	body:not(.hero-active, .case-study) #brand-mark {
-		clip-path: inset(-50% 100% -50% -10%);
 	}
 
 	// 200vh of hero, then #screen's own 100vh, with no hold: a hold would park an empty band between the tagline
@@ -54,15 +45,16 @@ $gutter-m: var(--gutter-m);
 	}
 
 	// The skill cards' dark band follows the intro's cream right under it, so through the push it would lie over the
-	// laptop's keyboard and trackpad. Hidden until the hero lands, then faded in over the laptop; the cards swipe in
-	// after (scroll-controls.js, initUspSwipe)
+	// laptop's keyboard and trackpad. Held down off the screen's foot until the hero lands, then slid up over the
+	// laptop to meet the cream, no fade (Jason, 2026-12-14); the cards swipe in after (scroll-controls.js,
+	// initUspSwipe). --usps-rise is the gap under the cream (setIntroGap)
 	#usps {
-		transition: opacity .7s ease-in-out; // HERO_FADE
+		transition: translate .7s cubic-bezier(.22, 1, .36, 1); // HERO_FADE
 	}
 
 	body:not(.hero-active) #usps {
 		visibility: hidden;
-		opacity: 0;
+		translate: 0 var(--usps-rise, 100vh);
 		transition: none;
 	}
 
@@ -136,22 +128,27 @@ $gutter-m: var(--gutter-m);
 				gap: 0;
 			}
 
-			// Logo left, the links right, 32 apart
+			// Figma 2233:15505: the 80 × 60 logo and the three links spread along the row (space-between), 40 over the
+			// rest. The nav steps aside (display: contents) so its links are the row's own items
 			.hero__top {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
-				min-height: vw(48); // the logo's 64 × 48 frame
-				font-size: vw(12);
+				min-height: vw(60);
+				font-size: max(12px, #{vw(12)});
 			}
 
 			.hero__logo {
-				width: vw(64);
+				width: vw(80);
 			}
 
 			.hero__nav {
-				display: flex;
-				gap: vw(32);
+				display: contents;
+			}
+
+			// Figma: General Sans Bold 12 / 1.6
+			.hero__link {
+				font-weight: 700;
 			}
 
 			.hero__link--mid,
@@ -160,42 +157,78 @@ $gutter-m: var(--gutter-m);
 				grid-column: auto;
 			}
 
-			// Its 24 top padding and the heading's are the least of the two gaps (above the laptop, above the heading),
-			// so on short phones the laptop slot gives up height rather than the copy running together. Taken off the
-			// free space evenly, so the layout at Figma's size doesn't move
+			// Two rows: the laptop and its ring centred in the space the copy leaves, then the heading. Not a stacking
+			// context here, so the ring can sit over the laptop (#laptop, z 1) while the heading stays under it
 			.hero__main {
-				justify-content: flex-start;
+				display: grid;
+				grid-template-rows: minmax(0, 1fr) auto;
+				justify-items: center;
 				align-items: center;
-				padding-top: vw(24);
+				z-index: auto;
+				padding-top: vw(40);
 			}
 
-			// Where the closed laptop rests (laptop-3d.js restSlot sizes and centres the model on it): 210 × 160, 32
-			// above the scroll cue. Gives up height first on short phones, so the foot still fits
+			// Where the closed laptop rests (laptop-3d.js restSlot sizes and centres the model on it): Figma's 320 × 244.
+			// Gives up height first on short phones, so the copy still fits
 			.hero__laptop-slot {
 				display: block;
-				flex: 0 1 vw(160);
-				width: vw(210);
+				grid-area: 1 / 1;
+				width: vw(320);
+				height: vw(244);
+				max-height: 100%;
 				min-height: vw(72);
-				margin: auto 0 vw(32);
 			}
 
-			// Label at the top of a 64 block, chevrons at its foot
+			// Figma "touch": a 200 ring, 1px Linen, over the laptop's middle. "My solution is simple™" in Bold (the ™
+			// Regular) over "Tap to view", 14 / 1.4, 8 apart. The chevrons are desktop's
 			.hero__scroll {
-				gap: vw(27);
-				margin-bottom: 0;
+				grid-area: 1 / 1;
+				position: relative;
+				z-index: 2;
+				justify-content: center;
+				gap: vw(8);
+				width: vw(200);
+				height: vw(200);
+				margin: 0;
+				padding: vw(8);
+				border: 1px solid $linen;
+				border-radius: 50%;
+				@include font-body;
+				font-size: max(12px, #{vw(14)});
+				font-weight: 400;
+				line-height: 1.4;
+				text-align: center;
 			}
 
-			// Three lines, left-aligned: 32 / 1.4, Thin with Bold Italic
+			.hero__scroll-label {
+				font-weight: 700;
+			}
+
+			.hero__tm {
+				font-weight: 400;
+			}
+
+			.hero__scroll-tap {
+				display: block;
+			}
+
+			.hero__chevrons {
+				display: none;
+			}
+
+			// Three lines, left-aligned: Figma "H1/Mobile", IvyPresto Thin 40 / 1.2 with Bold Italic, 40 under the
+			// laptop's row
 			.hero__heading {
-				order: 1;
-				margin: auto 0 0;
-				padding-top: vw(24);
-				font-size: vw(32);
-				line-height: 1.4;
+				grid-area: 2 / 1;
+				justify-self: stretch;
+				margin: 0;
+				padding-top: vw(40);
+				font-size: vw(40);
+				line-height: 1.2;
 				text-align: left;
 
 				em {
-					font-weight: 600;
+					font-weight: 700;
 				}
 			}
 
@@ -207,14 +240,22 @@ $gutter-m: var(--gutter-m);
 				display: inline;
 			}
 
-			// Stacked under the heading, 32 below it
+			// Stacked under the heading, 24 below it: the name in Bold, the role in Regular, both Linen 12 / 1.6
 			.hero__id {
 				flex-direction: column;
 				align-items: flex-start;
 				justify-content: flex-start;
 				height: auto;
-				margin-top: vw(32);
-				font-size: vw(12);
+				margin-top: vw(24);
+				font-size: max(12px, #{vw(12)});
+			}
+
+			.hero__name {
+				font-weight: 700;
+			}
+
+			.hero__role {
+				color: $linen;
 			}
 
 			// Under the fitted laptop (laptop-3d.js placeShadow). The shadow is 61.4% of the PNG's width,
@@ -280,9 +321,10 @@ $gutter-m: var(--gutter-m);
 		}
 
 		// ─── USPs ───────────────────────────────────────────────────────
-		// One column, 16 apart
+		// Figma Homepage Mobile (2238:8639, Dec 2026): one column, 16 apart, 40 above and none below. Each 24 in, the
+		// desktop's type: 20 / 1.4 title over 14 / 1.6 copy
 		&#usps {
-			padding: vw(32) $gutter-m vw(40);
+			padding: vw(40) $gutter-m 0;
 			overflow-x: clip; // the cards swipe in from off the right as the hero lands (scroll-controls.js, initUspSwipe)
 
 			.usps__list {
@@ -292,15 +334,7 @@ $gutter-m: var(--gutter-m);
 
 			.usp {
 				flex: none;
-				padding: vw(16);
-			}
-
-			.usp__title {
-				font-size: vw(16);
-			}
-
-			.usp__text {
-				font-size: vw(12);
+				padding: vw(24);
 			}
 		}
 
@@ -315,39 +349,40 @@ $gutter-m: var(--gutter-m);
 			--card-gap: #{vw(16)};
 			min-height: 0; // no scroll-driven stage on phones: the cards swipe sideways in place (scroll-controls.js)
 
-			// Top-aligned under the fixed logo rather than centred, which put the title under it. Figma 1983:10300
-			// has 32 above the title; the logo's foot is at 56 here, so 40 under that. Not sticky: nothing to hold for
+			// Top-aligned under the fixed logo rather than centred, which put the title under it. Figma Homepage
+			// Mobile (2238:8639, Dec 2026): 80 above the title, 40 under the cards. Not sticky: nothing to hold for
 			.sticky-inner {
 				position: relative;
 				min-height: 0;
 				justify-content: flex-start;
-				padding-top: vw(96);
-				padding-bottom: vw(32);
+				padding-top: vw(80);
+				padding-bottom: vw(40);
 			}
 
-			// 16 from the pills to the cards
+			// 32 from the pills to the cards
 			.horizontal-scroll {
-				gap: vw(16);
+				gap: vw(32);
 				padding-inline: $gutter-m;
 			}
 
-			// 8 from the title to the pills
+			// 16 from the title to the pills
 			.portfolio-header {
-				gap: vw(8);
+				gap: vw(16);
 			}
 
-			// 32 at 1.4. Figma measures the 8 below from the whole 1.4 line, so the box isn't cap-trimmed here
+			// Figma "H2/Mobile": IvyPresto Thin 42 / 1.2. Figma measures the 16 below from the whole line, so the box
+			// isn't cap-trimmed here
 			.portfolio-title {
 				margin-block: 0;
-				font-size: vw(32);
-				line-height: 1.4;
+				font-size: vw(42);
+				line-height: 1.2;
 				text-box: normal;
 			}
 
 			// One row that scrolls sideways, edge to edge, rather than three rows of pills
 			.skills__pills {
 				flex-wrap: nowrap;
-				gap: vw(12);
+				gap: vw(8);
 				margin-inline: calc(-1 * #{$gutter-m});
 				padding-inline: $gutter-m;
 				overflow-x: auto;
@@ -367,24 +402,24 @@ $gutter-m: var(--gutter-m);
 				flex: none;
 			}
 
-			// Figma "Skill": 32 tall, 8 / 12 sides, a 16 dot 6 from 14px type
+			// Figma "Skill" (mobile, Dec 2026): 28 tall, 8 / 12 sides, a 12 dot 6 from 14px type
 			.tag-button {
-				height: vw(32);
+				height: vw(28);
 				padding: 0 vw(12) 0 vw(8);
 				gap: vw(6);
 				font-size: vw(14);
 			}
 
 			.tag-button__dot {
-				width: vw(16);
-				height: vw(16);
+				width: vw(12);
+				height: vw(12);
 			}
 
-			// Cards sized by the screen: Figma's 279.66 at 393 (71.16vw), or less if that won't fit under the
+			// Cards sized by the screen: Figma's 240 at 393 (61.07vw), or less if that won't fit under the
 			// header and above the dock. The image placements follow (section-portfolio.astro reads --px)
 			// Its own sideways scroller, edge to edge, each card snapping to the gutter. Swiped or dragged natively
 			.horizontal-scroll__track {
-				--px: min(calc(71.16vw / 360), calc((100svh - 360px) / 534)); // 360: logo, header, gaps, dock. 360 × 534: card and name
+				--px: min(calc(61.07vw / 360), calc((100svh - 360px) / 534)); // 360: logo, header, gaps, dock. 360 × 534: card and name
 				width: calc(100% + 2 * #{$gutter-m});
 				max-width: none;
 				margin-inline: calc(-1 * #{$gutter-m});
@@ -432,19 +467,20 @@ $gutter-m: var(--gutter-m);
 		}
 
 		// ─── Values ─────────────────────────────────────────────────────
-		// Figma #about (1983:10323): the metal mark, the copy, then the three cards, 32 apart, 32 below
+		// Figma Homepage Mobile #values (2241:8807, Dec 2026): 88 above, the metal mark, the copy, then the three
+		// cards, 32 apart, 24 below
 		&#values {
 			gap: vw(32);
-			padding: vw(96) $gutter-m vw(32);
+			padding: vw(88) $gutter-m vw(24);
 
-			// Its own block above the copy, 240 × 174, centred: not the desktop's backdrop (no parallax on
+			// Its own block above the copy, 248 × 180, centred: not the desktop's backdrop (no parallax on
 			// phones either, scroll-controls.js initValuesParallax)
 			.values-logo {
 				position: relative;
 				top: auto;
 				left: auto;
 				align-self: center;
-				width: vw(240);
+				width: vw(248);
 				mix-blend-mode: exclusion;
 			}
 
@@ -453,26 +489,27 @@ $gutter-m: var(--gutter-m);
 				padding-block: 0;
 			}
 
-			// Title then copy, 8 apart
+			// Title then copy, 24 apart
 			.values-intro__copy {
-				gap: vw(8);
+				gap: vw(24);
 				width: 100%;
 				max-width: vw(520);
 				margin-left: 0;
 			}
 
+			// Figma "H2/Mobile": 42 / 1.2
 			.values-title {
-				font-size: vw(32);
+				font-size: vw(42);
 				line-height: 1.2;
 			}
 
-			// 14 at 1.6, 12 between paragraphs
+			// Figma "Paragraph/MD": 16 at 1.6, 20 between paragraphs
 			.values-intro__text {
 				width: 100%;
-				font-size: vw(14);
+				font-size: vw(16);
 
 				p {
-					margin-bottom: vw(12);
+					margin-bottom: vw(20);
 
 					&:last-child {
 						margin-bottom: 0;
@@ -488,8 +525,8 @@ $gutter-m: var(--gutter-m);
 				max-width: vw(520);
 			}
 
-			// As tall as its content (Figma 367), so the filled card is in the flow and sizes it; the idle
-			// placeholder stays behind it, filling the same box
+			// Figma 460 tall (Dec 2026), or as tall as its content if that's more, so the filled card is in the flow
+			// and sizes it; the idle placeholder stays behind it, filling the same box
 			.value-card {
 				width: 100%;
 				height: auto;
@@ -498,91 +535,67 @@ $gutter-m: var(--gutter-m);
 			.value-card__active {
 				position: relative;
 				inset: auto;
+				min-height: vw(460);
 				gap: vw(24);
-				padding: vw(32) vw(20) vw(16);
+				padding: vw(24) vw(24) vw(20);
 			}
 
 			.value-card__top {
 				gap: vw(16);
 			}
 
+			// Figma "H3/Mobile": IvyPresto Thin Italic 36 / 1.2
 			.value-card__title {
-				font-size: vw(28);
+				font-size: vw(36);
+				font-style: italic;
 			}
 
-			.value-card__text {
-				font-size: vw(14);
-			}
-
-			// "VALUES ....... 01 / 03": 12 and 10, 12 over the rule
+			// The rest as the desktop: 16 / 1.6 copy, "Values" and "01" at 16, " / 03" at 14, 12 over the rule
 			.value-card__number {
 				padding-top: vw(12);
-			}
-
-			.value-card__label {
-				font-size: vw(12);
-			}
-
-			.value-card__count {
-				font-size: vw(10);
-
-				b {
-					font-size: vw(12);
-				}
 			}
 		}
 
 		// ─── Contact ────────────────────────────────────────────────────
+		// Figma Contact, mobile (2233:14847): 24 a side and 40 above and below (Jason, 2026-12-13), no skill hill
+		// (skill-hill.js doesn't start it). The heading and copy 40 over the form, the fields 24 apart, the button
+		// full width and 8 round
 		&#contact {
-			min-height: 0;
-			padding: #{vw(96)} $gutter-m calc(492px + env(safe-area-inset-bottom, 0px)); // the hill's floor (100) plus every pill (a ~390 pile at 375 wide)
+			min-height: 0; // no hill to stand above the dock
+			padding: vw(40) $gutter-m calc(#{vw(40)} + env(safe-area-inset-bottom, 0px));
 
-			// The pile rests on the hill's bottom edge (skill-hill.js): lifted 20 clear of the parked dock (24 off the
-			// bottom, 56 tall), as the lowest pills settle ~15 into the floor, so no pill sits behind it
-			.skill-hill {
-				// bottom: calc(100px + env(safe-area-inset-bottom, 0px));
-
-				&__pill {
-					pointer-events: none;
-				}
-
-				// Smaller than desktop's: at its full 288 it's three quarters of the screen and heaps the pile up past the form
-				&__mound {
-					width: vw(176);
-				}
+			&.section-contact--no-hill {
+				padding-bottom: calc(#{vw(40)} + env(safe-area-inset-bottom, 0px));
 			}
 
-			// A screen tall (less the section's 96 top padding, matched below), with the form centred in it: centred on
-			// the phone's screen when #contact reaches the top, the hill below it. Never closer than 96 to the screen
-			// edges, so it clears the logo on short phones
+			.skill-hill {
+				display: none;
+			}
+
 			.contact-box {
-				align-items: center;
-				min-height: calc(100svh - #{vw(192)});
 				padding: 0;
 			}
 
-			// Case studies: no hill, so 96 below as above, and the form centred in a screen-tall section
-			&.section-contact--no-hill {
-				padding-bottom: calc(#{vw(96)} + env(safe-area-inset-bottom, 0px));
-			}
-
-			// Figma 2033:8969: 32 from the intro to the form; name and email 24 apart, then 20 to the message
-			// and 20 to the button
 			.contact {
-				gap: vw(32);
+				gap: vw(40);
 			}
 
 			.contact-form {
-				gap: vw(20);
+				gap: vw(24);
 			}
 
 			.contact-form__row {
 				gap: vw(24);
 			}
 
+			.contact-form > .contact-form__actions {
+				align-self: stretch;
+			}
+
 			.btn {
-				min-height: vw(48); // a comfortable tap
-				font-size: vw(12);
+				width: 100%;
+				min-height: 40px;
+				border-radius: 8px;
 			}
 		}
 	}
@@ -616,8 +629,8 @@ $gutter-m: var(--gutter-m);
 // Short and wide: sized by height rather than width, and stacks turned into rows.
 @media (max-width: $mobile-max) and (orientation: landscape) and (max-height: 560px) {
 
-	body #brand-mark {
-		width: 88px;
+	body .header {
+		--logo-h: 26.4px; // the logo 88 wide
 	}
 
 	#dock {

@@ -81,9 +81,10 @@ body.hero-active .svg-ellipse {
 .dock-link__text {
 	display: block;
 	flex: 1; // full width, so text-align centres it
-	font-size: 12px; // Figma "Nav": General Sans Semibold 12 / 1
+	font-size: 14px; // Figma "Nav": General Sans Semibold 14 / 1, -2%
 	font-weight: 600;
 	line-height: 1;
+	letter-spacing: -.02em;
 	opacity: .8; // inactive labels, as Figma
 	transition: opacity .3s;
 
@@ -128,6 +129,67 @@ body.hero-active .svg-ellipse {
 		.dock-link.is-filling & {
 			opacity: 1;
 		}
+	}
+}
+
+// Case studies' "Next project" / "Previous project" (Figma 2234:23801): Graphite tabs on the dock's top edge, 16 in
+// from either end, 24 tall, "Medium 12 / 1" in Linen (the "cta" component's next / previous), 4 round on the outer corner, and a sloped ear on the inner side
+// (Figma's 19 × 24 vector, drawn here as a clip-path)
+// Figma "cta" Type=previous / Type=next (2234:23481, 2234:23534; dock 1983:439): 33 tall, the text 14 in from
+// its outer end, then a 23 × 33 sloped ear on the inner side
+.dock-tab {
+	position: absolute;
+	bottom: 100%;
+	display: flex;
+	text-decoration: none;
+	color: $chalk; // Figma "Jsl Chalk"
+	transition: opacity .2s;
+
+	&:hover,
+	&:focus-visible {
+		color: $chalk;
+		opacity: .7; // as the header's buttons
+	}
+
+	&::after {
+		content: "";
+		flex: none;
+		width: 23px;
+		height: 33px;
+		margin-left: -1px; // overlaps the text by a hair, so no seam shows between them
+		background-color: $graphite;
+		clip-path: path("M23 33L13.3675 4.10263C12.5509 1.65258 10.258 0 7.67544 0H0V33Z");
+	}
+
+	&--prev {
+		left: 16px;
+	}
+
+	// Mirrored: the ear on its left, the text on the right
+	&--next {
+		right: 16px;
+		flex-direction: row-reverse;
+
+		&::after {
+			margin: 0 -1px 0 0;
+			transform: scaleX(-1);
+		}
+	}
+}
+
+// General Sans Medium 12 / 1.1, 10 above and below
+.dock-tab__text {
+	padding: 10px 0 10px 14px;
+	border-radius: 4px 0 0 0;
+	background-color: $graphite;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.1;
+	white-space: nowrap;
+
+	.dock-tab--next & {
+		padding: 10px 14px 10px 0;
+		border-radius: 0 4px 0 0;
 	}
 }
 

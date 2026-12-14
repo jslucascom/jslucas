@@ -44,14 +44,12 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 		</div>
 	)}
 
-	<!-- Figma contact-section (2027:21820): a 692-wide column, 88 from the top; the pile gathers below it -->
+	<!-- Figma Contact (2233:15116): a 692-wide column, 88 from the top; the pile gathers below it -->
 	<div class="contact-box">
 		<div class="contact">
 			<div class="contact__head">
-				<h2 class="contact__title">Hi, I’m Jason Lucas.</h2>
-				<p class="contact__intro">
-				If you’ve made it this far, you probably know a fair bit about me. I’d quite like to hear a little about you. You can also <a href={cvUrl} target="_blank" class="link">download my CV</a> or find me on <a href="https://www.linkedin.com/in/lucasjason/" target="_blank" class="link">LinkedIn</a>.
-				</p>
+				<h2 class="contact__title">Hi, I’m Jason.</h2>
+				<p class="contact__intro">You can <a href={cvUrl} target="_blank" class="link">download my CV</a>, connect via <a href="https://www.linkedin.com/in/lucasjason/" target="_blank" class="link">LinkedIn</a>, or maybe you'd prefer to message me directly.</p>
 			</div>
 
 			<form
@@ -62,17 +60,17 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "branding"][] = [
 			>
 				<div class="contact-form__row">
 					<label class="contact-form__field">
-						<span class="contact-form__label">Your name</span>
+						<span class="contact-form__label">Name</span>
 						<input type="text" name="name" autocomplete="name" required maxlength="100" />
 					</label>
 					<label class="contact-form__field">
-						<span class="contact-form__label">Your email</span>
+						<span class="contact-form__label">Email</span>
 						<input type="email" name="email" autocomplete="email" required maxlength="200" />
 					</label>
 				</div>
 
 				<label class="contact-form__field">
-					<span class="contact-form__label">What’s on your mind?</span>
+					<span class="contact-form__label">Message</span>
 					<textarea name="message" rows="6" required maxlength="5000"></textarea>
 				</label>
 

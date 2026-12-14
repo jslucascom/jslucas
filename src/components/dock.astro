@@ -1,8 +1,18 @@
 ---
 // Section dock (Figma 1946:9790). Each link's top rule doubles as its section's scroll progress bar,
-// filled by scroll-controls.js (initDock).
+// filled by scroll-controls.js (initDock) on the homepage.
+// Case studies (Figma 2234:23801): the same dock in the same place, its links back to the homepage's sections, with
+// "Previous project" and "Next project" tabs on its top edge, 16 in from either end (Figma 1983:439, Dec 2026:
+// Previous on the left, Next on the right)
+export interface DockTab {
+	href: string;
+	label: string; // for screen readers: the project's name
+}
+
 export interface Props {
 	links?: { href: string; label: string; scrollTo?: string }[];
+	next?: DockTab;
+	prev?: DockTab;
 }
 
 const {
@@ -12,6 +22,8 @@ const {
 		{ href: "#values", label: "Values" },
 		{ href: "#contact", label: "Contact" },
 	],
+	next,
+	prev,
 } = Astro.props;
 ---
 
@@ -24,4 +36,14 @@ const {
 			</a>
 		))
 	}
+	{prev && (
+		<a href={prev.href} class="dock-tab dock-tab--prev" aria-label={`Previous project: ${prev.label}`}>
+			<span class="dock-tab__text">Previous project</span>
+		</a>
+	)}
+	{next && (
+		<a href={next.href} class="dock-tab dock-tab--next" aria-label={`Next project: ${next.label}`}>
+			<span class="dock-tab__text">Next project</span>
+		</a>
+	)}
 </nav>

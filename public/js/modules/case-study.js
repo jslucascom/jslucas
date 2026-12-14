@@ -6,6 +6,7 @@
  */
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
+import { initDockPark } from "/jslucas/js/modules/dock-park.js";
 
 function initShotParallax() {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -73,4 +74,6 @@ export function initCaseStudy() {
 	initShotParallax();
 	initPhoneParallax();
 	initFooterParallax(document.querySelector(".cs-cover"));
+	// The homepage's dock, parked at the end of the page's content as there, above the footer
+	initDockPark(document.querySelector("#dock"), document.querySelector(".cs-cover"));
 }

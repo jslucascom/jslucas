@@ -3,6 +3,7 @@
  * hero reveal (which also drives the 3D laptop's spin via setLaptopSpinProgress) and the anchor scroll.
  */
 
+import { initDockPark } from "/jslucas/js/modules/dock-park.js";
 import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, laptopSpinFills, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
 import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/jslucas/js/modules/split-text.js";
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
@@ -45,6 +46,13 @@ const MASK_SHOWN = "inset(-50% -10% -50% -10%)";
 // delay (s, a function so it's read at the time): how long after the hand-off the wipe in starts
 function maskRevealOnHeroActive(el, { delay = () => 0, duration = 1, ease = "power3.out" } = {}) {
 	onHeroActiveChange((active) => {
+		// Arriving from a case study with a section link: it was already on screen there (the dock, in the same
+		// place), so it just stays rather than wiping in again (_global.scss, html.is-arriving)
+		if (active && document.documentElement.classList.contains("is-arriving")) {
+			gsap.killTweensOf(el, "clipPath");
+			gsap.set(el, { clearProps: "clipPath" });
+			return;
+		}
 		gsap.fromTo(el,
 			{ clipPath: active ? MASK_HIDDEN : MASK_SHOWN },
 			{ clipPath: active ? MASK_SHOWN : MASK_HIDDEN, duration: active ? duration : 0.5, ease: active ? ease : "power2.out", delay: active ? delay() : 0, overwrite: true, clearProps: "clipPath" });
@@ -304,6 +312,8 @@ function setIntroGap(scroller, usp) {
 	if (!intro || !screen) return;
 	const gap = isPhone() ? Math.max(0, screen.offsetHeight - INTRO_PHONE_FOOT - layoutBottom(usp, scroller)) : 0;
 	intro.style.setProperty("--intro-gap", gap + "px");
+	// #usps, after #intro, slides up through this from the screen's foot as the hero lands (_mobile.scss)
+	document.documentElement.style.setProperty("--usps-rise", gap + "px");
 	intro.classList.toggle("intro-fits", gap > 0);
 }
 
@@ -355,8 +365,8 @@ function initUspReveal(splitReady) {
 	});
 }
 
-// Phones: as the hero lands, the skill cards' dark band (#usps, right under the intro) fades in over the laptop's
-// keyboard (_mobile.scss), the laptop held on screen under it till then (html.hero-fading). Once the title has ticked
+// Phones: as the hero lands, the skill cards' dark band (#usps, right under the intro) slides up from the screen's foot
+// over the laptop's keyboard (_mobile.scss), the laptop held on screen under it till then (html.hero-fading). Once the title has ticked
 // in, the cards swipe in from the right, one after another, with the tagline. Back out if the visitor scrolls back
 // into the zoom. Reduced motion too, as the title's reveal is: without it they just appeared with the band.
 // Desktop: they rise in from below instead (USP_RISE), as the band scrolls into view (USP_DESKTOP_START), and drop
@@ -365,7 +375,7 @@ const USP_SWIPE = { duration: 0.9, ease: "power3.out", stagger: 0.08 };
 const USP_SWIPE_OUT = { duration: 0.3, ease: "power2.in" };
 const USP_DESKTOP_START = "top 75%"; // the band's top a quarter of the way up the viewport
 const USP_RISE = 160; // px below their place that the desktop cards rise from
-const HERO_FADE = 0.7; // s: the band's fade (_mobile.scss #usps transition), and the laptop kept that long
+const HERO_FADE = 0.7; // s: the band's slide up (_mobile.scss #usps transition), and the laptop kept that long
 function initUspSwipe() {
 	const cards = gsap.utils.toArray("#usps .usp");
 	if (!cards.length) return;
@@ -558,6 +568,8 @@ function initScrollStages(splitReady) {
 // section's end reaches the viewport bottom. A link is active while its section holds the viewport centre.
 const DOCK_LANDED = 0.2; // a dock bar's fill on arriving at its section: the approach shows as progress
 
+const LOGO_REVEAL_DELAY = 0.3; // s after the hand-off that the logo starts wiping in
+
 function initDock() {
 	const dock = document.querySelector("#dock");
 	if (!dock) return;
@@ -566,35 +578,19 @@ function initDock() {
 	const main = document.querySelector("#main");
 
 	maskRevealOnHeroActive(dock);
-	// Phones: the logo isn't on the laptop's screen through the spin and zoom (_mobile.scss holds it hidden till
-	// then). It wipes in with the tagline once the title has ticked in (Figma 2167:10703), on an even ease: at the
-	// moment of landing the page is busy re-measuring (removeHero), and a fast-out wipe then lost its frames and
-	// just flashed in
+	// The logo isn't on the laptop's screen through the spin and zoom (_global.scss holds it hidden till then). It
+	// wipes in just after the hand-off, on every screen (Jason, 2026-12-14: desktop's just appeared, and waiting for
+	// the tagline, ~2.8s, was too late). An even ease: at the moment of landing the page is busy re-measuring
+	// (removeHero), and a fast-out wipe then lost its frames and just flashed in
 	const logo = document.querySelector("#brand-mark");
-	if (logo && isPhone()) maskRevealOnHeroActive(logo, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
+	if (logo) maskRevealOnHeroActive(logo, { delay: () => LOGO_REVEAL_DELAY, duration: 0.9, ease: "power2.inOut" });
 	// "Let's connect" too, everywhere: not on the laptop's screen (laptop-3d.js SCREEN_PAINT_SKIP), held hidden till
-	// then (_global.scss), and in with the logo, tagline and cards
+	// then (_global.scss), and in with the logo (Jason, 2026-12-14: it waited for the tagline)
 	const connect = document.querySelector("#screen #header-connect");
-	if (connect) maskRevealOnHeroActive(connect, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
+	if (connect) maskRevealOnHeroActive(connect, { delay: () => LOGO_REVEAL_DELAY, duration: 0.9, ease: "power2.inOut" });
 
-	// Unstuck once #main's bottom (the end of #contact) rises to where the fixed dock's own foot would be: it then
-	// parks there, in document px, and scrolls away with #contact, never riding over the footer. Measured live on
-	// every scroll, not from a trigger's start: on phones the viewport's height changes as the browser's toolbars
-	// show and hide, and ScrollTrigger doesn't refresh for that, so a start worked out earlier parked it off by
-	// the toolbar's height (over the form) and unparked it late or not at all.
-	const gap = () => parseFloat(getComputedStyle(dock).bottom) || 0; // read while fixed: .unstuck sets bottom: auto
-	let parkGap = gap();
-	const park = () => {
-		if (!main) return;
-		if (!dock.classList.contains("unstuck")) parkGap = gap();
-		const mainBottom = documentTop(main) + main.offsetHeight;
-		dock.style.setProperty("--dock-unstuck-top", (mainBottom - parkGap - dock.offsetHeight) + "px");
-		dock.classList.toggle("unstuck", window.scrollY + window.innerHeight >= mainBottom);
-	};
-	window.addEventListener("scroll", park, { passive: true });
-	window.addEventListener("resize", park);
-	ScrollTrigger.addEventListener("refresh", park);
-	park();
+	// Parks at the end of #contact (dock-park.js), as on the case studies
+	initDockPark(dock, main);
 
 	const setActive = (link) => links.forEach((l) => l.classList.toggle("is-active", l === link));
 
@@ -776,6 +772,7 @@ const INTRO_SNAP_VH = 30; // snap window either side of #intro's resting point
 // Desktop: the spin is the whole scrub span and ends with the screen filling the window, zoom included
 // (laptopSpinFills). Phones: the spin owns the first half, then the zoom phase grows the screen to full size.
 const SPIN_END = 0.5; // phones
+const SPIN_FILLS_END = 0.96; // wide windows (laptopSpinFills): the spin's landed by here, ahead of the hand-off
 const ZOOM_START = 0.55; // phones: #laptop scale-up and #screen growth, from here to the end
 const H1_DURATION = 0.2; // h1 split reveal, scrubbed in onUpdate
 const H1_START = 0.52; // starts right as the spin finishes
@@ -827,11 +824,14 @@ function initHeroReveal() {
 	function update(self) {
 		last = self;
 		if (laptopSpinFills()) {
-			// One move, spin and zoom together. Landing on 1 is the hand-off: #screen takes over untransformed
+			// One move, spin and zoom together, landed by SPIN_FILLS_END of the scroll. #screen, fitted to the open
+			// screen there, comes out a hair small (.994 at 1440 × 900), so the zoom takes it (and the laptop with it)
+			// on to full size over the rest, ready for the hand-off at the end. Both used to land on the hand-off,
+			// where the scroll easing in short of it left the screen small, then snapped it to full size
 			const done = self.progress >= 1;
-			setLaptopSpinProgress(self.progress);
+			setLaptopSpinProgress(Math.min(self.progress / SPIN_FILLS_END, 1));
 			setHandedOff(done);
-			setLaptopZoomProgress(done ? 1 : 0);
+			setLaptopZoomProgress(done ? 1 : gsap.utils.clamp(0, 1, (self.progress - SPIN_FILLS_END) / (1 - SPIN_FILLS_END)));
 			hero.classList.toggle("is-zoomed", done);
 			main?.classList.toggle("active", done);
 			setHeroActive(done);
@@ -916,6 +916,7 @@ function initHeroReveal() {
 		landedSnap?.kill();
 		landedSnap = null;
 		heroGone = false;
+		resetHeroCopy(); // swiped off by the button, if that's how it left
 		document.documentElement.classList.remove("hero-gone");
 		if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
 		else window.scrollTo(0, 0);
@@ -1036,13 +1037,49 @@ const LANDINGS = {
 const linkDestY = (link, section) => (LANDINGS[link.dataset.scrollTo] || (() => sectionDestY(section)))();
 
 // ─── "Simple solution" anchor scroll ───────────────────────────────────
+// From the button, the hero's logo or the laptop itself, the hero's copy swipes off first, row by row from the top, each sliding left
+// as it wipes out from its right edge; then the laptop opens on a slower glide
+// (Jason, 2026-12-13: it went straight into the spin, the lid half open before you'd taken it in).
+// Clip and transform only: laptop-3d.js owns the copy's opacity (the phone zoom fades it)
+const HERO_COPY = "#hero .hero__top, #hero .hero__heading, #hero .hero__scroll, #hero .hero__id";
+const HERO_EXIT = {
+	shift: 0.06, // of the viewport width, leftwards
+	duration: 0.55,
+	stagger: 0.08,
+	ease: "power3.in",
+	overlap: 0.15 // s before the last row is gone that the scroll sets off
+};
+const HERO_OPEN_DURATION = 3.2; // s, the glide after the swipe
+const HERO_COPY_SHOWN = { x: 0, clipPath: "inset(-20% -20% -20% -20%)" };
+
+let heroExit = null;
+function resetHeroCopy() {
+	heroExit?.kill();
+	heroExit = null;
+	gsap.set(HERO_COPY, { clearProps: "transform,clipPath" });
+}
+
+function swipeHeroThenOpen() {
+	if (heroExit) return; // already on its way
+	if (heroGone || window.scrollY > 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return scrollToMainActive();
+	const { shift, duration, stagger, ease, overlap } = HERO_EXIT;
+	const rows = gsap.utils.toArray(HERO_COPY);
+	heroExit = gsap.timeline();
+	heroExit.fromTo(rows, HERO_COPY_SHOWN, {
+		x: () => -window.innerWidth * shift,
+		clipPath: "inset(-20% 100% -20% -20%)",
+		duration, stagger, ease
+	});
+	heroExit.call(() => smoothScrollTo(mainActiveY(), { duration: HERO_OPEN_DURATION, easing: easeInOutSine }), null, heroExit.duration() - overlap);
+}
+
 function initSimpleSolutionScroll() {
 	// The hero's logo goes there too
 	document.querySelectorAll("#simple-solution, .hero__logo-link").forEach((el) => el.addEventListener("click", (e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab / window stays a real link
 		e.preventDefault();
-		// Through the hero reveal to #main.active, like clicking the laptop. href stays for no-JS and middle-click
-		scrollToMainActive();
+		// Through the hero reveal to #main.active. href stays for no-JS and middle-click
+		swipeHeroThenOpen();
 	}));
 }
 
@@ -1156,7 +1193,7 @@ export function initScrollControls() {
 	initSimpleSolutionScroll();
 	initNavScroll();
 	initHomeLink();
-	onLaptopClick(scrollToMainActive); // same landing as the dock's Intro link
+	onLaptopClick(swipeHeroThenOpen); // as the button: the copy swipes off, then the slower open
 	initCustomCursor();
 	initPageExit({ lenis });
 
@@ -1175,14 +1212,16 @@ export function initScrollControls() {
 			}
 			// Hand #brand-mark back to the page's own state (layout.astro) once it shows it the same way: the hero
 			// handed over (body.hero-active) and header-invert.js has measured the band behind it. A frame early
-			// and it blinks dark. Gives up after ~1s so a section without a dark band can't hold it.
+			// and it blinks dark. Waits for the hand-off however long it takes: let go before it, the logo, dock and
+			// "Let's connect" were hidden again and wiped back in (maskRevealOnHeroActive). Then gives up on the band
+			// after ~1s, so a section without a dark band can't hold it
 			const root = document.documentElement;
 			const logo = document.getElementById("brand-mark");
 			let frames = 0;
 			const release = () => {
-				const settled = document.body.classList.contains("hero-active")
-					&& parseFloat(logo?.style.getPropertyValue("--inv-b")) > 0;
-				if ((settled && ++frames > 2) || frames++ > 60) root.classList.remove("is-arriving");
+				const active = document.body.classList.contains("hero-active");
+				const settled = active && parseFloat(logo?.style.getPropertyValue("--inv-b")) > 0;
+				if ((settled && ++frames > 2) || (active && frames++ > 60)) root.classList.remove("is-arriving");
 				else requestAnimationFrame(release);
 			};
 			if (root.classList.contains("is-arriving")) requestAnimationFrame(release);

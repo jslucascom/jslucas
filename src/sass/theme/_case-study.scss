@@ -28,10 +28,6 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 		}
 	}
 
-
-	section.dock-holder {
-		height: 0;
-	}
 }
 
 // Zero-specificity resets. Undo sitewide rules built for the one-page layout.
@@ -94,7 +90,7 @@ $cs-parallax: 30%; // how much taller than its frame each shot's image/video is 
 		padding-bottom: 0; // the homepage's room under the form is for the hill
 	}
 
-	// No hill to make room for, so no need to fill the screen: just the section's own padding around the form
+	// Without the hill, no need to fill the screen: just the section's own padding around the form
 	&.section-contact--no-hill {
 		min-height: 0;
 	}
@@ -682,12 +678,12 @@ $cs-hero-height: max(100svh, 800px);
 	background-color: $linen;
 	color: $off-black;
 
-	// Figma "H3/Desktop": IvyPresto Thin 32 / 1.2, all one face. 24 above the card
+	// Figma "H3/Desktop" (Dec 2026): IvyPresto Thin 40 / 1.2, all one face. 24 above the card
 	&__dir {
 		@include font-display-serif;
-		margin-bottom: vw(20);
-		font-size: vw(32);
-		font-weight: 200;
+		margin-bottom: vw(24);
+		font-size: vw(40);
+		font-weight: 200; // the one face it's set in (3520ca5)
 		line-height: 1.2;
 		text-align: center;
 	}

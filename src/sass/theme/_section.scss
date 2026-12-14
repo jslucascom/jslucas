@@ -146,7 +146,7 @@ section {
 			@include font-display-serif;
 			font-size: vw(96);
 			font-weight: 100;
-			line-height: 1.4;
+			line-height: 1.2;
 			color: #fff;
 			text-wrap: initial;
 
@@ -186,6 +186,11 @@ section {
 			transition: transform .3s ease;
 		}
 
+		// "Tap to view": the phones' ring only (_mobile.scss)
+		.hero__scroll-tap {
+			display: none;
+		}
+
 		// A link to #intro, through the hero reveal (scroll-controls.js initSimpleSolutionScroll)
 		.hero__logo-link {
 			display: block;
@@ -196,7 +201,7 @@ section {
 		// Figma "Logo Light", 96 × 72
 		.hero__logo {
 			display: block;
-			width: max(56px, #{vw(96)});
+			width: 96px;
 			height: auto;
 		}
 
@@ -220,10 +225,6 @@ section {
 		// laptop-3d.js fits whatever ratio this is into the model's screen, which --screen-color fills round.
 		width: 100vw;
 		height: 100vh;
-		// What's cut off above the landscape band of #screen shown on the laptop's screen when the viewport is
-		// taller than it (laptop-3d.js screenBand: SCREEN.height / SCREEN.width = .6272). CSS, not JS, so it's
-		// there before anything measures the intro.
-		--screen-band-rest: max(0px, (100vh - 100vw * .6272) / 2);
 		--screen-color: #{$screen}; // laptop-3d.js paints the model's screen this too, filling round #screen's fit
 		// Clear until the hero hands over (body.hero-active, _global.scss): the model's own screen, painted
 		// --screen-color, is the only cream behind the text, so the two never show as offset layers
@@ -258,11 +259,13 @@ section {
 		}
 
 		// The title centred in the first 100vh: its box is 432 tall (80 padding for the badge + two 160 lines
-		// + 16 gap), centred as if it had 80 below too, so it starts 256 above the middle.
-		// Where only a landscape band of #screen shows on the laptop (phones), centred in that band instead
-		// (--screen-band-rest: what's cut off above it), so it ends up under the logo.
+		// + 16 gap), centred as if it had 80 below too, so it starts 256 above the middle. Centred in the whole
+		// screen, however tall: where only a landscape band shows on the laptop (taller windows, below 1512 wide at
+		// 982), laptop-3d.js holds it centred in that band through the spin (--screen-band-top) and the zoom carries
+		// it to here. It used to rest centred in the band too, high on the screen (Jason, 2026-12-14). Phones set
+		// their own (_mobile.scss)
 		.intro-heading {
-			padding-top: calc(50vh - var(--screen-band-rest, 0px) - #{vw(256)});
+			padding-top: calc(50vh - #{vw(256)});
 		}
 
 		// Figma "H1 Jumbo/Desktop": IvyPresto Display Light 160 / 1, "Who Codes!" in Light Italic. Each line's box
@@ -433,9 +436,9 @@ section {
 	}
 
 	// Figma #about (467:206), 1512 wide: vw() px map one to one
-	// Figma #about (467:206): 88 above, 48 sides; the intro, then the cards 88 under it
+	// Figma #values (467:206, Dec 2026): 88 above, 48 sides; the intro, then the cards 80 under it
 	&#values {
-		gap: vw(88);
+		gap: vw(80);
 		padding: vw(88) vw(48) 0;
 		overflow: hidden; // the Jsl mark bleeds off the left edge
 
@@ -460,34 +463,34 @@ section {
 		.values-intro__copy {
 			display: flex;
 			flex-direction: column;
-			gap: vw(24);
+			gap: vw(32);
 			width: vw(330);
 			margin-left: vw(726);
 		}
 
-		// Figma "H2/Desktop": IvyPresto Display 48 / 1.2
+		// Figma "H2/Desktop" (Dec 2026): IvyPresto Display Thin 56 / 1.3
 		.values-title {
 			@include font-display-serif;
 			margin: 0;
-			font-size: vw(48);
+			font-size: vw(56);
 			font-style: normal;
-			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
-			line-height: 1.2;
+			font-weight: 100;
+			line-height: 1.3;
 			letter-spacing: 0;
 			text-transform: none;
 			color: $linen;
 		}
 
-		// Figma "Paragraph/SM": General Sans 14 / 1.6, Pebble, 12 between paragraphs
+		// Figma "Paragraph/MD": General Sans 16 / 1.6, Pebble, 20 between paragraphs
 		.values-intro__text {
 			@include font-body;
-			font-size: vw(14);
+			font-size: vw(16);
 			line-height: 1.6;
 			text-align: left; // as Figma, not justified
 			color: $pebble;
 
 			p {
-				margin: 0 0 vw(12);
+				margin: 0 0 vw(20);
 				font-size: inherit; // global p is 16
 				line-height: inherit;
 
@@ -541,22 +544,22 @@ section {
 			}
 		}
 
-		// General Sans Medium Italic 64 / 1.4
+		// Figma "H1/Desktop" (Dec 2026): IvyPresto Display Light 64 / 1.2
 		.value-card__idle-number {
-			@include font-display-sans;
+			@include font-display-serif;
 			font-size: vw(64);
-			font-style: italic;
-			font-weight: 500;
-			line-height: 1.4;
+			font-style: normal;
+			font-weight: 300;
+			line-height: 1.2;
 		}
 
-		// General Sans Semibold 16 / 1.8
+		// Figma "Overline/MD": General Sans Medium Italic 16 / 1.8
 		.value-card__idle-label {
 			@include font-display-sans;
 			font-size: vw(16);
+			font-style: italic;
 			font-weight: 500;
 			line-height: 1.8;
-			letter-spacing: .02em;
 		}
 
 		// Active (Figma 1971:10689): 80% Carbon over a 5px backdrop blur. Title and copy at the top, the number at the foot
@@ -575,28 +578,28 @@ section {
 			gap: vw(24);
 		}
 
-		// IvyPresto Display Italic 32 / 1.2
+		// Figma "H3/Desktop" (Dec 2026): IvyPresto Display Thin 40 / 1.2
 		.value-card__title {
 			@include font-display-serif;
 			display: flex;
 			flex-direction: column;
 			margin: 0;
-			font-size: vw(32);
+			font-size: vw(40);
 			font-style: normal;
-			font-weight: 100; // Figma "H3/Desktop": IvyPresto Thin 32 / 1.2
+			font-weight: 100;
 			line-height: 1.2;
 			letter-spacing: 0;
 			text-transform: none;
 			color: $linen;
 		}
 
-		// Figma "Paragraph/SM", Linen
+		// Figma "Paragraph/MD" (Dec 2026): 16 / 1.6, Pebble
 		.value-card__text {
 			@include font-body;
 			margin: 0;
-			font-size: vw(14);
+			font-size: vw(16);
 			line-height: 1.6;
-			color: $linen;
+			color: $pebble;
 		}
 
 		// "VALUES ........ 01 / 03" on a Graphite rule, 12 above the words. Figma "Overline/SM"
@@ -608,12 +611,12 @@ section {
 			border-top: 1px solid $graphite;
 		}
 
-		// Both Figma "Overline/SM" (General Sans Bold Italic caps 12 / 1.8, +8%): "Values", and "01 / 03" with the
-		// total in Flint
+		// Figma (Dec 2026): "Values" and the "01" in "Overline/MD" (General Sans Medium Italic 16 / 1.8, Linen), the
+		// " / 03" after it in "Overline/SM" (14 / 1.6, Flint)
 		.value-card__label,
 		.value-card__count {
 			@include font-sans;
-			font-size: vw(12);
+			font-size: vw(16);
 			font-style: italic;
 			font-weight: 500;
 			line-height: 1.8;
@@ -621,21 +624,34 @@ section {
 		}
 
 		.value-card__count {
+			font-size: vw(14);
 			color: $dark-grey;
 
 			b {
+				font-size: vw(16);
 				font-weight: inherit;
 				color: $linen;
 			}
 		}
 	}
 
+	// Figma Contact (2233:15116, Dec 2026): 88 above a 692-wide column; the column has 96 under it and runs 200 down
+	// over the skill hill, which is 347 tall at the foot. So 243 under the column (96 - 200 + 347)
+	// At least the screen less the dock-holder: with the section's top at the top of the screen, the hill's foot (its
+	// bottom edge) sits just above the dock (76 up: 56 tall, 20 off the bottom), the holder's 86 filling in under it.
+	// The column stays 88 from the top; any extra height goes under it, between the column and the hill
 	&#contact {
-		min-height: calc(100vh - 86px);
-		padding: vw(88) vw(48); // Figma contact-section (2027:21820): 88 above and below the column
-		justify-content: center; // the column centred on the screen, the hill heaped behind its foot
+		min-height: calc(100vh - 90px);
+		justify-content: flex-start;
+		padding: vw(80) vw(48);
 		background-color: $off-black; // Figma contact-section: Ink Black
 		overflow: clip; // the pile's bounds; pills never spill into the footer
+
+		// No hill (the case studies): just the column's own 96 under it
+		&.section-contact--no-hill {
+			min-height: 0;
+			padding-bottom: vw(96);
+		}
 
 		.contact-box {
 			position: relative;
@@ -644,19 +660,20 @@ section {
 			justify-content: center;
 			width: 100%;
 			pointer-events: none; // the pile stays tappable either side of the column
-			padding-bottom: vw(80);
 		}
 
-		// Linen on Ink Black: Figma's button-send (40 tall, 24 / 30 sides, 4 radius), in "Nav": General Sans Semibold 12
+		// Figma "cta" Kind=submit: Linen, 40 tall, at least 120 wide, 24 in, 4 round, "Nav" (Semibold 14 / 1, -2%)
 		.btn {
-			min-height: 48px;
-			min-width: 200px;
+			min-height: 40px;
+			min-width: 120px;
 			padding: 0 24px;
+			border-radius: 4px;
 			@include font-display-sans;
-			font-size: max(16px, #{vw(16)});
+			font-size: max(14px, #{vw(14)});
 			font-style: normal;
-			font-weight: 500;
-			letter-spacing: 0;
+			font-weight: 600;
+			line-height: 1;
+			letter-spacing: -.02em;
 			text-transform: none;
 			background: $linen;
 			color: $off-black;
@@ -666,35 +683,36 @@ section {
 			}
 		}
 
+		// The heading and copy, then 32 to the form
 		.contact {
 			display: flex;
 			flex-direction: column;
-			gap: vw(40);
+			gap: vw(32);
 			width: 100%;
 			max-width: max(320px, #{vw(692)});
 			pointer-events: auto;
 		}
 
-		// "Hi, I'm Jason.": Figma "H2/Desktop", IvyPresto Display 48 / 1.2
+		// "Hi, I'm Jason.": Figma "H2/Desktop", IvyPresto Display Thin 56 / 1.3
 		.contact__title {
 			@include font-display-serif;
 			margin: 0;
-			font-size: vw(48);
+			font-size: vw(56);
 			font-style: normal;
-			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
-			line-height: 1.2;
+			font-weight: 100;
+			line-height: 1.3;
 			color: $linen;
 		}
 
-		// Figma "Paragraph/SM", 8 under the title
+		// Figma "Paragraph/MD" in Pebble, 8 under the title, its links in Linen
 		.contact__intro {
-			margin: vw(12) 0 0;
+			margin: vw(8) 0 0;
 			@include font-body;
 			font-size: max(16px, #{vw(16)});
 			line-height: 1.6;
 			color: $pebble;
 
-			// Linen against Pebble, as Figma: no rule until hovered or focused
+			// No rule until hovered or focused
 			.link {
 				color: $linen;
 				text-decoration: none;
@@ -707,10 +725,20 @@ section {
 			}
 		}
 
+		// Name and Email side by side, 24 apart, then 20 to Message and 20 to the button
 		.contact-form {
 			display: flex;
 			flex-direction: column;
+			align-items: flex-start;
 			gap: vw(20);
+
+			> * {
+				align-self: stretch;
+			}
+
+			> .contact-form__actions {
+				align-self: flex-start;
+			}
 
 			&__row {
 				display: grid;
@@ -722,35 +750,39 @@ section {
 				}
 			}
 
+			// The label 12 over its field
 			&__field {
 				display: flex;
 				flex-direction: column;
-				gap: 11px;
+				gap: 12px;
 			}
 
-			// Figma "Nav": General Sans Semibold 12 / 1, Linen
+			// Figma "Tag": General Sans Regular 14 / 1, Linen
 			&__label {
-				@include font-display-sans;
-				font-size: max(16px, #{vw(16)});
-				font-weight: 500;
+				@include font-body;
+				font-size: max(14px, #{vw(14)});
+				font-weight: 400;
 				line-height: 1;
 				color: $linen;
 			}
 
+			// Figma "Value": no fill, a Flint rule, 8 round, over a 5px blur, so the pile shows softly behind
 			input,
 			textarea {
 				width: 100%;
-				padding: 0 16px;
-				border: 1px solid var(--pill-border, #{$dark-grey});
+				padding: 0 24px;
+				border: 1px solid $flint;
 				border-radius: 8px;
-				background-color: $off-black; // as the section, so it reads unfilled (Figma) but hides pills behind it
-				color: inherit;
+				background-color: transparent;
+				-webkit-backdrop-filter: blur(5px);
+				backdrop-filter: blur(5px);
+				color: $linen;
 				font: inherit;
-				font-size: max(16px, #{vw(18)}); // 16px floor stops iOS zooming in on focus
+				font-size: max(16px, #{vw(16)}); // 16px floor stops iOS zooming in on focus
 				transition: border-color .15s ease;
 
 				&:hover {
-					border-color: currentColor;
+					border-color: $pebble;
 				}
 
 				&:focus-visible {
@@ -766,7 +798,7 @@ section {
 			textarea {
 				display: block;
 				height: max(120px, #{vw(144)}); // Figma 144
-				padding-block: 12px;
+				padding-block: 16px;
 				resize: vertical;
 			}
 
@@ -802,15 +834,15 @@ section {
 	}
 
 	&.dock-holder {
-		height: 86px;
+		height: 90px;
 		background-color: $carbon;
 	}
 
-	// Figma "usps" (2137:18242): four cards in a row, 24 apart, 48 round. Each a Graphite hairline, 8 round, 24 in:
-	// "H5/Desktop" title in Linen over "Paragraph/XS" in Pebble
+	// Figma "usps" (2137:18242, Dec 2026): four cards in a row, 24 apart, 48 above and either side, none under them.
+	// Each a Graphite hairline, 8 round, 24 in: "H5/Desktop" title in Linen over "Paragraph/SM" in Pebble
 	&#usps {
 		display: block;
-		padding: vw(48);
+		padding: vw(48) vw(48) 0;
 
 		.usps__list {
 			display: flex;
@@ -835,14 +867,14 @@ section {
 			margin: 0;
 			font-size: vw(20);
 			font-weight: 500;
-			line-height: 1.6;
+			line-height: 1.4; // Figma "H5/Desktop": General Sans Medium 20 / 1.4
 			color: $linen;
 		}
 
 		.usp__text {
 			@include font-body;
 			margin: 0;
-			font-size: vw(12);
+			font-size: vw(14); // Figma "Paragraph/SM": 14 / 1.6
 			line-height: 1.6;
 			color: $pebble;
 		}
@@ -856,7 +888,7 @@ section {
 		.horizontal-scroll {
 			display: flex;
 			flex-direction: column;
-			gap: vw(40); // heading to cards (Figma 471:367)
+			gap: vw(32); // heading to cards (Figma 471:367)
 			// Sideways only, for the card track. Clipping vertically too cropped the title: its box is trimmed to cap
 			// height (text-box), and its letters-slide-up masks reach above that, more so in Safari
 			overflow-x: clip;
@@ -874,26 +906,20 @@ section {
 		.portfolio-header {
 			display: flex;
 			flex-direction: column;
-			gap: vw(28); // title to filters
+			gap: vw(12); // title to filters (Figma 471:371), from the title's whole 56 / 1.3 line
 			color: $linen;
 		}
 
-		// Figma "H2/Desktop": IvyPresto Display 48 / 1.2, Linen
+		// Figma "H2/Desktop" (Dec 2026): IvyPresto Display Thin 56 / 1.3, Linen
 		.portfolio-title {
 			@include font-display-serif;
 			margin: 0;
-			font-size: vw(48);
+			font-size: vw(56);
 			font-style: normal;
-			font-weight: 100; // Figma "H2/Desktop": IvyPresto Thin
-			line-height: 1.2;
+			font-weight: 100;
+			line-height: 1.3;
 			text-transform: none;
-			// Box trimmed to cap height and baseline, so the gaps above and below measure from the letters, not
-			// the line's half-leading. Line height stays 1.2 inside, for the letters-slide-up masks
-			text-box: trim-both cap alphabetic;
-
-			@supports not (text-box: trim-both cap alphabetic) {
-				margin-block: -.2em; // just the half-leading: close, not exact
-			}
+			// Untrimmed: the whole line, as "Hi, I'm Jason." and the other H2s, and as Figma measures from
 		}
 
 		.skills {
@@ -924,13 +950,13 @@ section {
 			display: flex;
 			align-items: center;
 			gap: vw(6);
-			height: vw(32); // the hairline border sits inside, as Figma
+			height: vw(32); // Figma "Skill" in the filters (471:371): 38 tall. The hairline border sits inside, as Figma
 			padding: 0 vw(12) 0 vw(8);
 			background-color: $carbon;
 			border: .5px solid $graphite;
 			border-radius: 50px;
 			font-size: vw(14);
-			font-weight: 500; // Figma "Tag": General Sans Medium 14 / 1
+			font-weight: 400; // Figma "Tag": General Sans Medium 14 / 1
 			line-height: 1;
 			color: $pebble;
 			transition: color .3s, border-color .3s;
@@ -992,7 +1018,7 @@ section {
 			display: flex;
 			flex: 0 0 auto;
 			flex-direction: column;
-			gap: vw(16);
+			gap: vw(8);
 			width: vw(360); // Figma's thumbnail (2044:13066): 360 × 480, then the name 16 under it; 32 apart
 			color: $linen;
 			text-decoration: none;
@@ -1082,8 +1108,7 @@ section {
 		min-height: 100vh;
 		flex-direction: column;
 		display: flex;
-		justify-content: center;
-		padding-top: calc(var(--bs-gutter-x) * 0.5);
-		padding-bottom: calc(var(--bs-gutter-x) * 0.5);
+		justify-content: flex-start;
+		padding: vw(80) 0;
 	}
 }

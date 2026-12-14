@@ -43,6 +43,9 @@ const documentTop = (el) => el.getBoundingClientRect().top + window.scrollY;
 export function initSkillHill() {
 	const hill = document.querySelector("[data-skill-hill]");
 	if (!hill || typeof ScrollTrigger === "undefined") return;
+	// No hill on phones and tablets (_mobile.scss hides it; Figma's mobile Contact has none). Decided once at load,
+	// as split-text.js's PHONE is
+	if (window.matchMedia("(max-width: 1023.98px)").matches) return;
 
 	const section = hill.closest("section") || hill.parentElement;
 	let released = false;
@@ -148,7 +151,9 @@ function startHill(hill, section) {
 		const spread = (Math.random() + Math.random() - 1) * HILL_SPREAD; // centre-weighted
 		const body = Bodies.rectangle(
 			width() / 2 + spread * width(),
-			dropFrom - h,
+			// Half its diagonal (and a little) above the edge: tilted up to 45°, a pill's corner reaches further down
+			// than half its height, and a long one's peeked out from the top of the screen as it waited to drop
+			dropFrom - Math.hypot(w, h) / 2 - 8,
 			w,
 			h,
 			{

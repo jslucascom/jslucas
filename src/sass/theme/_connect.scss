@@ -5,23 +5,26 @@
 	display: flex; // not a line box: the inline pill sat on the text baseline, padding the wrapper below it and pushing it off-centre against its neighbours
 	flex: 0 0 auto;
 
-	// Figma header "cta" (2021:11967): 32 tall, 12 in, 4 round, a hairline rule; "Nav" type (General Sans Semibold 12)
+	// Figma "cta" (1983:12292, Dec 2026): 32 tall, 4 round, no rule, and no fill (Jason, 2026-12-13); "Nav" (General
+	// Sans Semibold 14 / 1, -2%) in Linen, 4 from its icon, 12 in before the label and 8 after the icon. The WhatsApp and
+	// Email pills under it keep their Linen fill (below)
 	&__pill {
 		@include font-display-sans;
 		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 4px;
 		height: 32px;
-		padding: 0 12px;
-		border: 1px solid $dark-grey;
+		padding: 0 8px 0 12px;
+		border: 0;
 		border-radius: 4px;
-		background: none;
+		background-color: transparent;
 		cursor: pointer;
 		white-space: nowrap;
-		font-size: max(12px, #{vw(12)});
+		font-size: max(14px, #{vw(14)});
 		font-weight: 600;
 		line-height: 1;
+		letter-spacing: -.02em;
 		color: $linen; // Figma "Jsl Linen"
 		text-decoration: none;
 		transition: opacity .2s;
@@ -35,7 +38,7 @@
 
 	&__icon {
 		flex: 0 0 auto;
-		color: $linen; // Figma: linen, no longer green (Dec 2026)
+		color: currentColor;
 	}
 
 	// Toggle icon: bubble when closed, X when open, crossfading with a quarter turn
@@ -46,7 +49,7 @@
 
 		.connect__icon--close {
 			position: absolute;
-			right: 12px;
+			right: 8px;
 			opacity: 0;
 			transform: rotate(-90deg) scale(.6);
 		}
@@ -64,15 +67,16 @@
 		}
 	}
 
+	// Open: WhatsApp and Email 8 under it and 8 apart
 	&__menu {
 		position: absolute;
-		top: calc(100% + 12px);
+		top: calc(100% + 8px);
 		right: 0;
 		z-index: 2;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		gap: 12px;
+		gap: 8px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -83,20 +87,29 @@
 		li {
 			display: flex;
 			opacity: 0;
-			transform: translateY(calc(-100% - 12px)) scale(.9);
+			transform: translateY(calc(-100% - 8px)) scale(.9);
 			transform-origin: right center;
 			transition: opacity .2s ease, transform .3s cubic-bezier(.4, 0, .2, 1);
 		}
 
 		// Closing: last pill goes first
 		li:nth-child(1) { transition-delay: .05s; }
-		li:nth-child(2) { transform: translateY(calc(-200% - 24px)) scale(.9); transition-delay: 0s; }
+		li:nth-child(2) { transform: translateY(calc(-200% - 16px)) scale(.9); transition-delay: 0s; }
 	}
 
-	// The WhatsApp and Email pills have no label masking of their own (header-invert.js), so they carry a solid
-	// Ink Black fill: legible over the case studies' ivory pager as well as the dark sections
+	// WhatsApp and Email: Linen pills with Ink Black type. Email is 12 in on both sides (Figma)
 	&__menu .connect__pill {
-		background-color: $off-black;
+		background-color: $linen;
+		color: $off-black;
+
+		&:hover,
+		&:focus-visible {
+			color: $off-black;
+		}
+	}
+
+	&__menu li:nth-child(2) .connect__pill {
+		padding-right: 12px;
 	}
 
 	&.is-open &__menu {
@@ -113,66 +126,30 @@
 		li:nth-child(2) { transition-delay: .07s; }
 	}
 
-	// Phones: Figma 1983:10877, 12 either side
-	> .connect__pill {
-		@media (max-width: $mobile-max) {
-			padding: 0 12px;
-
-			.connect__icon--close {
-				right: 12px;
-			}
-		}
-	}
-
 	// The fixed header's phone row has ~100px beside the centred 134px logo, too narrow for the full pill
-	// (146 at 375 wide): there it's just the bubble, 10 either side (Figma header 2021:10949). Agreed with Jason, 2026-12-08
+	// (146 at 375 wide): there it's just the bubble (Figma header 2021:10949). Agreed with Jason, 2026-12-08.
+	// Figma "cta" Kind=icon (Dec 2026): the bubble at 24, 4 all round, so still 32 square; its 1.6 stroke at that size
 	@media (max-width: $mobile-max) {
 		.header & > .connect__pill {
-			padding: 0 10px;
+			padding: 0 4px;
+
+			.connect__icon {
+				width: 24px;
+				height: 24px;
+
+				path {
+					stroke-width: 1.0667; // 1.6 at 24, in the 16 viewBox
+				}
+			}
+
+			.connect__icon--close {
+				right: 4px;
+			}
 
 			.connect__label {
 				@include visually-hidden;
 			}
 		}
-
-		// Its rule in the icon's colour, Linen over dark and Off Black over light (Jason, 2026-12-13). A border can't
-		// take the band's gradient, so it's drawn as a 1px ring of it: a ::before masked down to its own padding.
-		// The pill carries data-invert for the band (connect-button.astro)
-		.header & > .connect__pill[data-invert] {
-			border-color: transparent;
-
-			&::before {
-				content: "";
-				position: absolute;
-				inset: -1px;
-				padding: 1px;
-				border-radius: inherit;
-				background: linear-gradient(to bottom,
-						$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
-						$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
-				mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-				pointer-events: none;
-			}
-		}
-	}
-
-	// In the fixed header the toggle's icons track the .dark band behind them, as its label does (header-invert.js
-	// sets --inv-a / --inv-b on each): Off Black over light, Linen over dark. An SVG's stroke can't take a gradient
-	// from CSS, so each is drawn as a mask over one, and its own stroke hidden
-	> .connect__pill .connect__icon[data-invert] {
-		color: transparent;
-		background: linear-gradient(to bottom,
-				$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
-				$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
-		mask: var(--icon) center / 100% 100% no-repeat;
-	}
-
-	.connect__icon--bubble[data-invert] {
-		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M1.5 1.5h13v10H6l-3.5 3v-3h-1z' stroke-linejoin='round'/%3E%3Cpath d='M4.5 5h7M4.5 8h5'/%3E%3C/svg%3E");
-	}
-
-	.connect__icon--close[data-invert] {
-		--icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M2.5 2.5l11 11M13.5 2.5l-11 11'/%3E%3C/svg%3E");
 	}
 
 	@media (prefers-reduced-motion: reduce) {

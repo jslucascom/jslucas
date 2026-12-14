@@ -888,8 +888,8 @@ function poseDomScreen() {
 	if (banded && zooming) {
 		const move = zoomMove();
 		domScreen.style.visibility = '';
-		// The hero copy, covered as the screen grows, goes over the first half
-		heroCopy().forEach((el) => (el.style.opacity = String(Math.max(0, 1 - move * 2))));
+		// No fade on the hero copy (Jason, 2026-12-14): the screen grows up over the nav, and the skill cards' dark
+		// band slides up over the rest and the keyboard as the hero lands (_mobile.scss #usps)
 		if (move >= 1) {
 			// Full size, clipped to the model's screen as it grows; the title rises from the middle of where the screen
 			// was when it reached full width to where it rests
@@ -911,7 +911,7 @@ function poseDomScreen() {
 		domScreen.style.clipPath = `inset(0 0 ${band.H - band.h}px 0)`;
 		return;
 	}
-	heroCopy().forEach((el) => (el.style.opacity = ''));
+	heroCopy().forEach((el) => (el.style.opacity = '')); // clears any left from before (the fade's gone)
 
 	// Outside the band is clipped off through the spin; the header and intro ride the band's top edge
 	const edge = spinProgress === 1 && zoomProgress > 0 ? 0 : band.top;

@@ -8,12 +8,18 @@
 	align-items: center;
 }
 
-// Text links in the header row (Figma "Nav": General Sans Semibold 12 / 1): "Back"
+// "Back" (Figma "cta", Kind=closed, 1983:12291): the arrow, 4 apart, "Back", 32 tall, 4 round. No fill (Jason,
+// 2026-12-13). "Nav" type (General Sans Semibold 14 / 1, -2%) in Linen, as "Let's connect" (_connect.scss)
 .header-link {
 	@include font-display-sans;
-	font-size: max(12px, #{vw(12)});
+	height: 32px;
+	padding: 0 8px;
+	border-radius: 4px;
+	background-color: transparent;
+	font-size: max(14px, #{vw(14)});
 	font-weight: 600;
 	line-height: 1;
+	letter-spacing: -.02em;
 	white-space: nowrap;
 	color: $linen; // Figma "Jsl Linen"
 	text-decoration: none;
@@ -26,25 +32,37 @@
 	}
 }
 
+// No fill, so in the fixed header the buttons follow what's behind them: Ink Black over the light sections, Linen
+// over the .dark ones (header-invert.js .is-on-dark). The hero's own row is always on black, so stays Linen
+.header .header-link,
+.header .connect > .connect__pill {
+	color: $off-black;
+	transition: color .2s, opacity .2s;
+
+	&:hover,
+	&:focus-visible {
+		color: $off-black;
+	}
+
+	&.is-on-dark,
+	&.is-on-dark:hover,
+	&.is-on-dark:focus-visible {
+		color: $linen;
+	}
+}
+
 // The back link fades in place round the shared logo on page transitions, rather than wiping up with the page
 // (_global.scss). The actions' name is set by navbar.astro, as the hero has its own .header-actions
+// Figma "cta" Kind=closed (Dec 2026): 4 in round its 20px arrow, 8 after "Back", so 28 tall
 .header-back {
 	view-transition-name: header-back;
-	gap: 6px;
+	gap: 4px;
+	height: 28px;
+	padding: 0 8px 0 4px;
 
 	&__arrow {
 		flex: none;
-		color: $linen; // Figma: linen, no longer green (Dec 2026)
-	}
-
-	// Tracks the .dark band behind it as the label and "Let's connect" do (header-invert.js): Off Black over
-	// light, Linen over dark. A stroke can't take a gradient, so the arrow is a mask over one (as _connect.scss)
-	&__arrow[data-invert] {
-		color: transparent;
-		background: linear-gradient(to bottom,
-				$off-black var(--inv-a, 0px), $linen var(--inv-a, 0px),
-				$linen var(--inv-b, 0px), $off-black var(--inv-b, 0px));
-		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='square'%3E%3Cpath d='M13 3.5L3 13.5M3 3.5V13.5H13'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+		color: currentColor;
 	}
 }
 

@@ -5,17 +5,33 @@ import "../sass/style.scss";
 import Navbar from "../components/navbar.astro";
 import SectionContact from "../components/section-contact.astro";
 import Footer from "../components/footer.astro";
+import Dock from "../components/dock.astro";
+import type { PagerItem } from "../components/case-study-pager.astro";
 
 export interface Props {
 	title: string;
 	description?: string;
+	pager?: PagerItem[]; // the page's own "More projects": its Next and Previous become the dock's tabs
 }
 
 const base = import.meta.env.BASE_URL;
 const {
 	title,
 	description = "Case study by Jason Lucas, product designer based in London, UK.",
+	pager = [],
 } = Astro.props;
+
+// The homepage's dock, in the same place, its links back to the homepage's sections (as the header's Back link)
+const dockLinks = [
+	{ href: `${base}#intro`, label: "Intro" },
+	{ href: `${base}#portfolio`, label: "Work" },
+	{ href: `${base}#values`, label: "Values" },
+	{ href: `${base}#contact`, label: "Contact" },
+];
+const tab = (dir: PagerItem["dir"]) => {
+	const p = pager.find((item) => item.dir === dir);
+	return p && { href: p.href, label: p.name };
+};
 ---
 
 <!doctype html>
@@ -27,13 +43,16 @@ const {
 		<title>{title}</title>
 		<SocialMeta title={title} description={description} />
 		<SiteIcons />
-		<!-- Page transitions: as layout.astro, the logo is named site-logo only while a transition runs -->
+		<!-- Page transitions: as layout.astro, the logo and the dock are named only while a transition runs -->
 		<script is:inline>
 			const nameLogo = (vt) => {
-				const logo = vt && document.getElementById("brand-mark");
-				if (!logo) return;
-				logo.style.viewTransitionName = "site-logo";
-				vt.finished.finally(() => (logo.style.viewTransitionName = ""));
+				if (!vt) return;
+				[["brand-mark", "site-logo"], ["dock", "site-dock"]].forEach(([id, name]) => {
+					const el = document.getElementById(id);
+					if (!el) return;
+					el.style.viewTransitionName = name;
+					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {}); // an aborted transition rejects
+				});
 			};
 			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
 			addEventListener("pagereveal", (e) => nameLogo(e.viewTransition));
@@ -46,13 +65,15 @@ const {
 		     the address out of the HTML). It carries the logo's and the cursor's lens filters too -->
 		<Navbar back={`${base}#portfolio`} connect="#contact" />
 
-		<!-- The page, then the homepage's contact form (no skill hill), over the footer: the footer is pinned to the
-		     screen's foot and revealed as this lifts off it, as on the homepage (_case-study.scss .cs-cover) -->
+		<!-- The page, then the homepage's contact form (no skill hill: Jason, 2026-12-13), over the footer: the footer
+		     is pinned to the screen's foot and revealed as this lifts off it, as on the homepage
+		     (_case-study.scss .cs-cover) -->
 		<div class="cs-cover">
 			<slot />
 			<SectionContact hill={false} />
 		</div>
 		<Footer />
+		<Dock links={dockLinks} next={tab("Next")} prev={tab("Previous")} />
 
 		<!-- GSAP + ScrollTrigger, same versions as the homepage: the cursor and the shots' parallax -->
 		<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/gsap.min.js"></script>

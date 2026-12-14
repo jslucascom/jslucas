@@ -40,11 +40,15 @@ const {
 			try { if (sessionStorage.getItem("jsl-preloaded")) document.documentElement.classList.add("is-preloaded"); } catch {}
 			// Page transitions: the logo is named site-logo (held still against the case study's .cs-logo) only while
 			// a transition runs, out or in. Named all the time it's a backdrop root, and its glass lens shows nothing.
+			// The dock too (site-dock): it's in the same place on the case studies, so it holds still across the change
 			const nameLogo = (vt) => {
-				const logo = vt && document.getElementById("brand-mark");
-				if (!logo) return;
-				logo.style.viewTransitionName = "site-logo";
-				vt.finished.finally(() => (logo.style.viewTransitionName = ""));
+				if (!vt) return;
+				[["brand-mark", "site-logo"], ["dock", "site-dock"]].forEach(([id, name]) => {
+					const el = document.getElementById(id);
+					if (!el) return;
+					el.style.viewTransitionName = name;
+					vt.finished.finally(() => (el.style.viewTransitionName = "")).catch(() => {}); // an aborted transition rejects
+				});
 			};
 			addEventListener("pageswap", (e) => nameLogo(e.viewTransition));
 			addEventListener("pagereveal", (e) => nameLogo(e.viewTransition));

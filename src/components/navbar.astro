@@ -15,11 +15,11 @@ const { back, connect } = Astro.props;
 <header class="header container-fluid">
 	<div class="row">
 		<div class="col header__start">
-			<!-- Figma header 1557:23192: a lime arrow and "Back", 6 apart, to the homepage's work -->
+			<!-- Figma "cta" 1983:12291: the arrow and "Back" on an Ink Black pill, to the homepage's work -->
 			{back && (
 				<a class="header-link header-back" href={back} aria-label="Back to work" data-invert>
-					<svg class="header-back__arrow" data-invert width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-						<path d="M13 3.5L3 13.5M3 3.5V13.5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+					<svg class="header-back__arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+						<path d="M16.25 3.75L3.75 16.25M3.75 3.75V16.25H16.25" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" />
 					</svg>
 					<span>Back</span>
 				</a>
@@ -29,15 +29,15 @@ const { back, connect } = Astro.props;
 		<div class="col header__end">
 			{connect && (
 				<div class="header-actions" style="view-transition-name: header-actions">
-					<ConnectButton id="header-connect" emailHref={connect} invert />
+					<ConnectButton id="header-connect" emailHref={connect} />
 				</div>
 			)}
 		</div>
 	</div>
 </header>
 <!-- The logo, in a bar of its own over the header, laid out by the same .header rules so it lands in the same place.
-     The header blends (difference, _global.scss); the logo doesn't: it switches dark/light at the .dark band edge
-     (header-invert.js), and keeps its glass lens, which a blended ancestor would blank -->
+     The CTAs are solid pills; the logo switches dark/light at the .dark band edge (header-invert.js), and keeps its
+     glass lens, which a blended or translucent ancestor would blank -->
 <div class="header header--brand container-fluid">
 	<div class="row">
 		<div class="col header__start"></div>
@@ -50,10 +50,10 @@ const { back, connect } = Astro.props;
 	import { initHeaderInvert } from "/jslucas/js/modules/header-invert.js";
 	initHeaderInvert();
 
-	// Back: "Back" and "Let's connect" fade out where they are, then we go. The logo stays put through the
-	// page transition (_global.scss), so the header empties around it rather than fading as a whole
+	// Back: "Back" fades out where it is, then we go. The homepage has none. The logo, "Let's connect" and the dock
+	// are on both pages, so they stay put through the page transition (_global.scss)
 	const back = document.querySelector(".header-back");
-	const ctas = [back, document.querySelector(".header .header-actions")].filter(Boolean);
+	const ctas = [back].filter(Boolean);
 	let fades = [];
 	back?.addEventListener("click", (e) => {
 		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
