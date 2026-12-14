@@ -21,64 +21,60 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{
-				label: "Product Design",
-				tag: "ux",
-			},
-			{
-				label: "Branding",
-				tag: "branding",
-			},
-			{
-				label: "Front-end Development",
-				tag: "fe",
-			},
+			{ label: "Information Architecture", tag: "ux" },
+			{ label: "Conversion Optimisation", tag: "ux" },
+			{ label: "Visual Design", tag: "ui" },
+			{ label: "Responsive Design", tag: "ui" },
+			{ label: "SCSS", tag: "fe" },
+			{ label: "JavaScript", tag: "fe" },
+			{ label: "WCAG Accessibility", tag: "branding" },
+			{ label: "Brand Identity", tag: "branding" },
 		],
 	},
 ];
 
 const context = {
-	title: "Understanding the Agency",
-	body: "I spent five hours with the CEO of 86Talent, a multi-award-winning boutique talent management agency, getting to know the business. That session helped me work out what prospective clients needed from the site and what the agency needed to manage behind the scenes.",
+	title: "Understanding the agency behind the talent",
+	body: "86Talent is a multi-award-winning boutique talent management agency. A five-hour discovery session with the CEO established the agency’s commercial objectives, creative direction and operational needs, informing the information architecture and functionality of the redesign.",
 };
 
 const story = [
 	{
 		n: "02",
 		label: "Challenge",
-		title: "Platform Complexity",
-		body: "The existing WordPress site was difficult to navigate and maintain. With over 40 creators on the roster, updating individual talent pages by hand was becoming unnecessarily time-consuming.",
+		title: "Untangling an overcomplicated platform",
+		body: "The existing WordPress website was bloated, difficult to navigate and cumbersome to maintain. With over 40 content creators on its roster, the agency needed a simpler way to update talent information without editing individual pages by hand.",
 	},
 	{
 		n: "03",
 		label: "Tension",
-		title: "Creative Flexibility",
-		body: "The site needed to show off the personalities of its creators without making it difficult for brands to find the right person. The agency had a clear creative direction, but no formal digital brand guidelines or established accessibility checks.",
+		title: "Creative expression without unnecessary complexity",
+		body: "The platform needed to reflect the personality of its talent whilst making discovery straightforward for prospective brands. The agency had a clear creative direction but no formal digital brand guidelines or established accessibility checks.",
 	},
 	{
 		n: "04",
 		label: "Solution",
-		title: "Two Audiences",
-		body: "I designed and built the site from scratch. The talent roster gives prospective clients a way to explore creators, while the modular homepage and structured CMS allow the agency to manage its own content.",
+		title: "A platform built around both audiences",
+		body: "I redesigned and developed the platform from the ground up, combining an interactive talent roster with a modular homepage and structured content management. As the sole designer and developer, I maintained ownership from discovery to deployment.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Talent Discovery",
-		body: "Brands can filter the roster by niche, name and Instagram audience size. Sorting and filtering happen without reloading the page.",
+		title: "Making talent discovery effortless",
+		body: "A bespoke roster filter lets brands explore creators by niche, name and Instagram audience size, with dynamic sorting and filtering that avoids page reloads.",
 	},
 	{
-		title: "Spreadsheet Integration",
-		body: "Using Advanced Custom Fields and WP All Import, I gave the agency a way to update its entire roster from one spreadsheet. There was no need to edit dozens of pages individually.",
+		title: "From 40+ profiles to one spreadsheet",
+		body: "Advanced Custom Fields and WP All Import enable the team to update talent profiles in bulk from a single spreadsheet, rather than maintaining dozens of individual pages.",
 	},
 	{
-		title: "Digital Brand Direction",
-		body: "I developed the existing creative direction into a set of accessible colour combinations, type styles and reusable interface components.",
+		title: "Giving the brand digital direction",
+		body: "I evolved the existing creative direction into a cohesive digital identity, establishing accessible colour combinations, typography and reusable interface components.",
 	},
 	{
-		title: "Brand Personality",
-		body: "I used animated typography, audience counters, editorial carousels and scrolling logos to give the homepage some of the personality of the agency and its talent.",
+		title: "A little more personality",
+		body: "Animated typography, audience counters, editorial carousels and continuous logo marquees bring movement to the modular homepage, showcasing the agency’s talent, achievements, partnerships and values.",
 	},
 ];
 
@@ -86,18 +82,18 @@ const outcome = [
 	{
 		n: "06",
 		label: "Roadblocks",
-		title: "Rebuilding WordPress",
+		title: "Less bloat. More control.",
 		body: [
-			"The existing WordPress installation had become unnecessarily complicated. I decided to start again with Understrap rather than inherit the same problems. Where WordPress could handle something natively, I let it. I added plugins and bespoke functionality where the agency needed them.",
+			"Rather than extending the existing bloated WordPress installation, I rebuilt the platform using Understrap, a lightweight theme starter. The challenge was to retain the flexibility of WordPress without recreating the maintenance problems that had made the previous site difficult to use. Carefully selected plugins, structured content and bespoke functionality kept the build focused on the agency’s needs, particularly the ability to update its growing talent roster without manually editing individual pages.",
 		],
 	},
 	{
 		n: "07",
 		label: "Result",
-		title: "Measurable Results",
+		title: "A simpler platform with measurable results",
 		body: [
-			"Following the redesign, conversion increased by 37%. The site also achieved a Lighthouse accessibility score of 97/100.",
-			"The agency can now update over 40 talent profiles from a single spreadsheet.",
+			"The redesign achieved a 37% increase in conversion and a Lighthouse accessibility score of 97/100. These results were particularly important for a platform that needed to balance expressive creative direction with straightforward navigation. The new experience gives prospective brands a clearer route to discovering talent, exploring creator profiles and learning more about the agency.",
+			"For the agency itself, the biggest operational change was the way talent information could be maintained. Over 40 profiles can now be managed through a single spreadsheet, removing the need to update each page individually. The streamlined WordPress build also gives the team independent control over its content without relying on a developer for routine updates.",
 		],
 	},
 ];
@@ -109,7 +105,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/learn-win/`,
 		thumb: `${base}images/portfolio/learn-win/learn-win-thumbnail.png`,
 		thumbBg: "salmon",
-		tags: ["ux", "ds", "fe"],
+		tags: ["ux", "ui", "ds"],
 	},
 	{
 		dir: "Next",
@@ -117,7 +113,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/pfizer/`,
 		thumb: `${base}images/portfolio/pfizer/pfizer-thumbnail.png`,
 		thumbBg: "plum",
-		tags: ["ux", "ui", "ds", "branding"],
+		tags: ["ux", "ui", "branding"],
 	},
 ];
 ---
@@ -156,7 +152,7 @@ const pager: PagerItem[] = [
 						<div class="col-lg-6 col-xl-4 cs-inset-start">
 							<h1 id="cs-title" class="title">{"86Talent"}</h1>
 							<p class="lead">{"Putting exceptional talent in the spotlight."}</p>
-							<p class="body body--md">{"I redesigned and built the website for an independent, female-led talent management agency. Brands needed an easier way to find creators, and the agency needed to manage its growing roster without relying on a developer."}</p>
+							<p class="body body--md">{"A bespoke digital platform for an independent, female-led talent management agency. I redesigned and developed the experience from discovery to deployment, balancing creative identity, talent discovery and independent content management."}</p>
 						</div>
 
 						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
@@ -196,7 +192,7 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel" aria-labelledby="cs-context">
+				<section class="cs-panel lone-panel" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
 						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>

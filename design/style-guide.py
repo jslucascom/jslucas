@@ -48,8 +48,8 @@ end()
 
 # Colours
 section("Colour", 1)
-neutrals = [("Ink Black", "$off-black", "#0A0A0A"), ("Carbon", "$carbon", "#121212"), ("Off Black 1", "$off-black-1", "#111111"),
-            ("Graphite", "$graphite", "#2A2A2A"), ("Flint", "$dark-grey", "#55504D"),
+neutrals = [("Ink Black", "$ink", "#0A0A0A"), ("Carbon", "$carbon", "#121212"), ("Off Black 1", "$ink-1", "#111111"),
+            ("Graphite", "$graphite", "#2A2A2A"), ("Flint", "$flint", "#55504D"),
             ("Pebble", "$pebble", "#9C9796"), ("Linen", "$linen", "#F4E9E0")]
 accents = [("User Experience", "$accent-ux-ui", "#DE5487"), ("User Interface", "$skill-user-interface", "#0BADBF"),
            ("Design Systems", "$accent-des-sys", "#F2911B"), ("Front-end", "$accent-front-end", "#B9BF04"),

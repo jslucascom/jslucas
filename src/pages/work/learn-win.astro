@@ -12,9 +12,13 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{ label: "Product Design", tag: "ux" },
-			{ label: "Design Systems", tag: "ds" },
-			{ label: "Design Tokens", tag: "ds" },
+			{ label: "User Journeys", tag: "ux" },
+			{ label: "Conversion Optimisation", tag: "ux" },
+			{ label: "Interaction Design", tag: "ux" },
+			{ label: "Prototyping", tag: "ui" },
+			{ label: "Theming", tag: "ui" },
+			{ label: "Atomic Design", tag: "ds" },
+			{ label: "Multi-brand Systems", tag: "ds" },
 		],
 	},
 ];
@@ -23,38 +27,38 @@ const story = [
 	{
 		n: "02",
 		label: "Challenge",
-		title: "Learning Between Customers",
+		title: "Learning that had to fit between customers",
 		body: "Retail colleagues learn on their phones in short bursts, between customers or on breaks. Earlier campaigns lost participants week on week through awkward registration, unclear progress and no obvious place to find the next module. The experience needed to make starting and returning to learning straightforward.",
 	},
 	{
 		n: "03",
 		label: "Tension",
-		title: "Four Brand Identities",
-		body: "The four brands needed to look like themselves, but retail colleagues shouldn’t have to relearn the interface every time they switched campaigns. To complicate matters, some of the brand guidelines were still being finalised while I was designing the platform.",
+		title: "One platform, four identities",
+		body: "Brand managers needed their identities represented accurately, while colleagues needed a familiar experience across campaigns. A single visual identity would flatten the brands; separate builds would duplicate work. The system also needed to accommodate brand guidelines that were still being finalised.",
 	},
 	{
 		n: "04",
 		label: "Solution",
-		title: "Shared Component Architecture",
-		body: "I led the product design from sitemap and user flows through to high-fidelity screens. Navigation and interactions are shared across campaigns. Switching brand modes and swapping imagery changes the appearance without having to rebuild the screens.",
+		title: "Design once, adapt by brand",
+		body: "I led the product design from sitemap and user flows to high-fidelity screens, separating the core experience from its brand expression. Shared components keep navigation and interactions consistent, while brand modes and image swaps adapt each campaign without duplicating screens or rebuilding the underlying system.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Figma Brand Modes",
+		title: "Brands as modes, not files",
 		body: "I housed all brands in one Figma variable collection. Switching the top-level frame mode changes the brand, removing the need to maintain separate libraries or redraw campaign screens.",
 	},
 	{
-		title: "OKLCH Colour Scales",
+		title: "Colour scales before semantic tokens",
 		body: "I built each brand’s 100–700 colour scale in OKLCH for perceptually even steps, deferring semantic tokens until light and dark modes became a requirement. This kept the system adaptable.",
 	},
 	{
-		title: "Brand Image Swaps",
+		title: "Brand imagery without detaching",
 		body: "Each card exposes an instance swap for its brand’s image bank. This works around the limits of variables while preserving component links and reducing maintenance.",
 	},
 	{
-		title: "Automated Token Updates",
+		title: "Automation over manual entry",
 		body: "I export the live Figma collection, capture its mode IDs, inject brand values and re-import. This reduces manual entry and keeps colour updates consistent across campaigns.",
 	},
 ];
@@ -63,15 +67,15 @@ const outcome = [
 	{
 		n: "06",
 		label: "Roadblocks",
-		title: "Unfinished Brand Guidelines",
+		title: "Designing through uncertainty",
 		body: [
-			"Some brand identities were still awaiting approval, and campaign content was outside our control. Keeping the colour tokens as simple scales meant I could replace values as guidelines changed without rebuilding components. I also broke the content into short, scannable modules to fit around the working day.",
+			"Brand identities were still being approved, and campaign content was outside our control. I kept colour tokens as simple scales, so late changes meant replacing values rather than rebuilding components. I also shaped the content presentation around short, scannable modules, making learning easier to fit around the working day.",
 		],
 	},
 	{
 		n: "07",
 		label: "Result",
-		title: "Improved Campaign Completion",
+		title: "Less friction. More learning.",
 		body: [
 			"Registration abandonment fell by 31%, while campaign completion increased from 59% to 78%. I delivered two campaign hubs, each with five modules and a shared quiz interface, using the same component architecture.",
 			"The engineering team received a reusable, tokenised system rather than one-off screens. New campaigns can be introduced by choosing a brand mode and adding content, reducing the need for duplicated design work.",
@@ -86,7 +90,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/primark/`,
 		thumb: `${base}images/portfolio/primark/primark-thumbnail.png`,
 		thumbBg: "blue",
-		tags: ["ux", "ds", "fe"],
+		tags: ["ux", "ui", "ds", "branding"],
 	},
 	{
 		dir: "Next",
@@ -94,7 +98,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/86talent/`,
 		thumb: `${base}images/portfolio/86talent/86talent-thumbnail.png`,
 		thumbBg: "yellow",
-		tags: ["ux", "ui", "ds", "fe", "branding"],
+		tags: ["ux", "ui", "fe", "branding"],
 	},
 ];
 ---
@@ -186,7 +190,7 @@ const pager: PagerItem[] = [
 					</h2>
 
 					<div class="cs-panel__intro">
-						<h3 class="subhead">Fragmented Campaigns</h3>
+						<h3 class="subhead">From fragmented campaigns to one platform</h3>
 						<p class="body body--md">
 							A major European appliance group trains retail colleagues through weekly learning
 							campaigns, each ending in a quiz and prize draw. Previously, every campaign needed its own

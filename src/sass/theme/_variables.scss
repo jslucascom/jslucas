@@ -14,15 +14,13 @@ $skill-colours: (
 	branding: $skill-branding,
 );
 
-$off-black: 		#0A0A0A;
-$off-black-3: 		#333333;
-$dark-grey: 		#55504D;
-$carbon:			#121212;
-$graphite:			#2A2A2A;
-$flint:				$dark-grey;
-$chalk:				#D2D0C6;
-$linen:				#F4E9E0;
-$pebble:			#B5B1B0;
+$ink: 		#0A0A0A;
+$carbon:	#121212;
+$graphite:	#2A2A2A;
+$flint:		#55504D;
+$pebble:	#B5B1B0;
+$chalk:		#D2D0C6;
+$linen:		#F4E9E0;
 
 $screen:			$linen;
 
@@ -53,7 +51,7 @@ $thumb-gradients: (
 	"dark-teal": (#224848, #010505),
 );
 
-$primary: $off-black-3;
+$primary: $ink;
 
 $inv-band: linear-gradient(to bottom,
 		transparent var(--inv-a, 0px), #000 var(--inv-a, 0px),

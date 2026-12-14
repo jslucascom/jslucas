@@ -124,16 +124,24 @@ body.hero-active .svg-ellipse {
 
 .dock-tab {
 	position: absolute;
+	top: -33px;
 	bottom: 100%;
 	display: flex;
 	text-decoration: none;
 	color: $chalk;
-	transition: opacity .2s;
 
 	&:hover,
 	&:focus-visible {
 		color: $chalk;
-		opacity: .7;
+
+		.dock-tab__text {
+			background-color: $carbon;
+		}
+		&::after {
+			content: "";
+			background-color: $carbon;
+			clip-path: path("M23 33L13.3675 4.10263C12.5509 1.65258 10.258 0 7.67544 0H0V33Z");
+		}
 	}
 
 	&::after {
@@ -142,6 +150,7 @@ body.hero-active .svg-ellipse {
 		width: 23px;
 		height: 33px;
 		margin-left: -1px;
+		transition: all .2s;
 		background-color: $graphite;
 		clip-path: path("M23 33L13.3675 4.10263C12.5509 1.65258 10.258 0 7.67544 0H0V33Z");
 	}
@@ -169,6 +178,7 @@ body.hero-active .svg-ellipse {
 	font-weight: 500;
 	line-height: 1.1;
 	white-space: nowrap;
+	transition: all .2s;
 
 	.dock-tab--next & {
 		padding: 10px 14px 10px 0;
@@ -179,8 +189,8 @@ body.hero-active .svg-ellipse {
 .skill-dot {
 	display: inline-block;
 	flex: none;
-	width: 16px;
-	height: 16px;
+	width: 12px;
+	height: 12px;
 	border-radius: 50%;
 
 	@each $skill, $colour in $skill-colours {

@@ -15,66 +15,66 @@ const overview = [
 		text: "UX/UI, visual identity and component libraries",
 	},
 	{
+		label: "Tools",
+		text: "Figma, Adobe Creative Cloud",
+	},
+	{
 		label: "Skills",
 		skills: [
-			{
-				label: "UI Design",
-				tag: "ui",
-			},
-			{
-				label: "Branding",
-				tag: "branding",
-			},
-			{
-				label: "Design Systems",
-				tag: "ds",
-			},
+			{ label: "User Journeys", tag: "ux" },
+			{ label: "Information Architecture", tag: "ux" },
+			{ label: "Stakeholder Management", tag: "ux" },
+			{ label: "Visual Design", tag: "ui" },
+			{ label: "Prototyping", tag: "ui" },
+			{ label: "Responsive Design", tag: "ui" },
+			{ label: "Iconography", tag: "ui" },
+			{ label: "Art Direction", tag: "branding" },
 		],
 	},
 ];
 
 const context = {
-	title: "Oncology Support",
-	body: "At Greenlight Digital, we worked with Pfizer on Cancer and Me, a new oncology hub for patients and their families. People might arrive at the site at a particularly difficult point in their lives. We needed to make educational resources easy to find and understand without compromising the accuracy of the medical information.",
+	title: "Designing for people affected by cancer",
+	body: "At Greenlight Digital, we worked with Pfizer to create Cancer and Me, a new oncology hub for patients and their families. The platform was intended to make educational content and resources accessible during a particularly difficult time.",
 };
 
 const story = [
 	{
 		n: "02",
 		label: "Challenge",
-		title: "Accessible Medical Information",
-		body: "Medical information can be difficult to absorb, particularly when it concerns your own health. We worked with researchers, copywriters and medical specialists to consider how best to present the content.",
+		title: "Making complex information approachable",
+		body: "Medical information needed to be presented with objective clarity, without overwhelming readers. Working with researchers, copywriters and medical specialists, we considered how the experience could support patients and their families.",
 	},
 	{
 		n: "03",
 		label: "Tension",
-		title: "Communicating Hope",
-		body: "How do you communicate optimism to someone who may have just received a cancer diagnosis? Too much positivity risks feeling insensitive, but an entirely clinical approach can feel equally alienating.",
+		title: "Hope without diminishing reality",
+		body: "The central challenge was to communicate hope without downplaying the difficult realities of cancer. The visual identity needed to balance clinical credibility with warmth, compassion and sensitivity.",
 	},
 	{
 		n: "04",
 		label: "Solution",
-		title: "Healthcare Experience",
-		body: "Working alongside a UX specialist and another senior designer, I developed interface designs, prototypes and a component library. Regular conversations and presentations with the client helped us refine the work as it progressed.",
+		title: "A warmer approach to healthcare",
+		body: "Working alongside a UX specialist and fellow senior designer, I developed interface designs, prototypes and a component library for the new platform, refining the experience through regular client communication and stakeholder presentations.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Colour Choices",
-		body: "Cool blues and whites gave the site a clinical foundation. I introduced warmer pinks and magentas, with cancer awareness ribbons informing the wider palette.",
+		title: "Colour with compassion",
+		body: "Cool blues and clean whites established a clinical foundation, balanced by warmer magenta and pink tones. Cancer awareness ribbons informed the wider palette.",
 	},
 	{
-		title: "Clinical Aesthetics",
-		body: "Rounded corners, organic shapes and subtle glows on hover softened the interface. Gradients helped move it away from a purely clinical aesthetic.",
+		title: "Softening the clinical aesthetic",
+		body: "Rounded corners, organic shapes, gradients and subtle glows on hover introduced warmth and softness, avoiding an overly clinical visual experience.",
 	},
 	{
-		title: "Photography Direction",
-		body: "For the homepage, we chose photography of women completing a run for cancer. The emphasis was on solidarity rather than an idealised picture of recovery.",
+		title: "Photography that conveys hope",
+		body: "Carefully selected photography balanced optimism with sensitivity. The homepage focused on women completing a run for cancer, emphasising solidarity and hope.",
 	},
 	{
-		title: "Medical Collaboration",
-		body: "Medical specialists and copywriters helped us refine educational content and diagrams. Visual simplification could not come at the expense of medical accuracy.",
+		title: "Clarity through collaboration",
+		body: "Working closely with medical specialists and copywriters, we refined the presentation of educational content and diagrams, balancing visual clarity with clinical accuracy.",
 	},
 ];
 
@@ -82,18 +82,18 @@ const outcome = [
 	{
 		n: "06",
 		label: "Roadblocks",
-		title: "Medical Review",
+		title: "Navigating medical and legal review",
 		body: [
-			"I joined the project when the client needed additional design support. We communicated daily and presented work every two weeks. Legal review slowed progress, so concepts and completed journeys needed regular discussion.",
+			"I joined the project after the client needed additional design support. Working alongside the existing team meant getting up to speed with the proposed experience whilst maintaining momentum. Daily communication and bi-weekly presentations gave stakeholders regular opportunities to review concepts, prototypes and completed journeys. Legal review introduced delays, and the presentation of medical information required careful coordination with specialists and copywriters to balance clarity with clinical accuracy.",
 		],
 	},
 	{
 		n: "07",
 		label: "Result",
-		title: "Final Proposal",
+		title: "A considered experience, not a live launch",
 		body: [
-			"The client responded positively to the work and our collaboration. Unfortunately, the project was discontinued before launch due to internal client circumstances.",
-			"The final designs included a reusable component library and a visual approach to presenting sensitive medical information. As the site never launched, there are no live performance metrics.",
+			"The client responded positively to the design collaboration and the work produced throughout the project. However, internal client circumstances led to the project being discontinued before the platform could launch.",
+			"The resulting designs demonstrate how healthcare information can be presented with compassion and clarity, supported by a reusable component library that brings consistency to the experience. As the platform did not launch, no live performance metrics are available.",
 		],
 	},
 ];
@@ -105,7 +105,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/86talent/`,
 		thumb: `${base}images/portfolio/86talent/86talent-thumbnail.png`,
 		thumbBg: "yellow",
-		tags: ["ux", "ui", "ds", "fe", "branding"],
+		tags: ["ux", "ui", "fe", "branding"],
 	},
 	{
 		dir: "Next",
@@ -152,7 +152,7 @@ const pager: PagerItem[] = [
 						<div class="col-lg-6 col-xl-4 cs-inset-start">
 							<h1 id="cs-title" class="title">{"Pfizer"}</h1>
 							<p class="lead">{"Inform with clarity. Communicate with compassion."}</p>
-							<p class="body body--md">{"I helped shape the visual identity and digital experience for Cancer and Me, an oncology platform designed to make complex medical information more approachable for people living with and affected by cancer."}</p>
+							<p class="body body--md">{"An oncology platform supporting those living with and affected by cancer."}</p>
 						</div>
 
 						<div class="col-lg-6 col-xl-4 ms-lg-auto cs-inset-end">
@@ -192,7 +192,7 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel" aria-labelledby="cs-context">
+				<section class="cs-panel lone-panel" aria-labelledby="cs-context">
 					<h2 id="cs-context" class="overline cs-panel__head">
 						<span class="cs-accent">01</span>
 						<span class="overline__italic">Context</span>

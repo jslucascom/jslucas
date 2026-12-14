@@ -41,9 +41,10 @@ body {
 	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	background-color: $off-black;
+	background-color: $ink;
 	cursor: default;
 	overflow-x: clip;
+	letter-spacing: -1%;
 
 	&.hero-active {
 
@@ -108,7 +109,7 @@ body {
 	main {
 		position: sticky;
 		top: 0;
-		color: $off-black;
+		color: $ink;
 		z-index: 240;
 		opacity: .95;
 		pointer-events: none;

@@ -29,12 +29,12 @@
 
 .header .header-link,
 .header .connect > .connect__pill {
-	color: $off-black;
+	color: $ink;
 	transition: color .2s, opacity .2s;
 
 	&:hover,
 	&:focus-visible {
-		color: $off-black;
+		color: $ink;
 	}
 
 	&.is-on-dark,

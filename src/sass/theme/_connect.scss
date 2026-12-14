@@ -17,7 +17,7 @@
 		cursor: pointer;
 		white-space: nowrap;
 		font-size: max(14px, #{vw(14)});
-		font-weight: 600;
+		font-weight: 500;
 		line-height: 1;
 		letter-spacing: -.02em;
 		color: $linen;
@@ -89,11 +89,11 @@
 
 	&__menu .connect__pill {
 		background-color: $linen;
-		color: $off-black;
+		color: $ink;
 
 		&:hover,
 		&:focus-visible {
-			color: $off-black;
+			color: $ink;
 		}
 	}
 

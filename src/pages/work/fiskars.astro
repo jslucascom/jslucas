@@ -12,10 +12,13 @@ const overview = [
 	{
 		label: "Skills",
 		skills: [
-			{ label: "Design Systems", tag: "ds" },
-			{ label: "Design Tokens", tag: "ds" },
-			{ label: "Design Leadership", tag: "ux" },
+			{ label: "Stakeholder Management", tag: "ux" },
+			{ label: "Theming", tag: "ui" },
+			{ label: "Atomic Design", tag: "ds" },
+			{ label: "Multi-brand Systems", tag: "ds" },
 			{ label: "Design Governance", tag: "ds" },
+			{ label: "Design Documentation", tag: "ds" },
+			{ label: "WCAG Accessibility", tag: "branding" },
 		],
 	},
 ];
@@ -24,53 +27,53 @@ const story = [
 	{
 		n: "01",
 		label: "Context",
-		title: "Separate Brand Libraries",
+		title: "8 brands that had grown up separately",
 		body: "Across Fiskars Group, 8 global brands had developed their own digital components independently. Buttons, cards and form fields existed in slightly different versions, creating unnecessary duplication across design and development. Maintaining separate libraries meant that improvements were isolated, inconsistencies accumulated and the same problems were solved repeatedly.",
 	},
 	{
 		n: "02",
 		label: "Tension",
-		title: "Shared Foundations",
+		title: "What should the brands share?",
 		body: "The group needed a consistent way of designing and building, but its brands needed to remain distinct. A single visual language would compromise their identities; separate systems would perpetuate duplicated effort.",
 	},
 	{
 		n: "03",
 		label: "Solution",
-		title: "Building Core",
+		title: "Define a single source of truth",
 		body: "I led the design of Core, establishing its token architecture and component hierarchy before extending it into the Fiskars and Gerber Gear brand libraries. I defined the boundaries between shared functionality and brand expression, working with designers and developers to align Figma components with their counterparts in code and establish a consistent approach to delivery.",
 	},
 ];
 
 const tiers = [
 	{
-		title: "Tier One: Foundation",
+		title: "Tier one: Foundation",
 		copy: "A brand-neutral foundation defining shared tokens, components and interaction patterns. Built to accommodate different visual identities without inheriting the assumptions or styling of any individual brand.",
 	},
 	{
-		title: "Tier Two: Libraries",
+		title: "Tier two: Brand component libraries",
 		copy: "Each brand applies its own visual identity to the shared foundation. Tokenisation enables brand switching without duplicating the underlying component architecture.",
 	},
 	{
-		title: "Tier Three: UI",
+		title: "Tier three: Brand UI",
 		copy: "Published components are assembled into brand-specific templates and pages. Foundational improvements are made at Core and distributed through the system, keeping libraries aligned.",
 	},
 ];
 
 const decisions = [
 	{
-		title: "Brand-Neutral Foundation",
+		title: "A foundation without a brand",
 		body: "I deliberately kept Core visually neutral. Starting with an existing brand would have introduced assumptions that every other brand would need to undo, creating unnecessary design and development work.",
 	},
 	{
-		title: "Three-Tier Architecture",
+		title: "Three tiers, not two",
 		body: "Separating brand components from page templates creates a clear boundary between system maintenance and product design, preventing local changes from fragmenting the shared library.",
 	},
 	{
-		title: "Tokenised Brand Switching",
+		title: "Brand switching, powered by tokens",
 		body: "Brand-specific values are mapped to shared tokens, allowing designs to move between Fiskars and Gerber through token changes rather than rebuilding individual components.",
 	},
 	{
-		title: "Core Updates",
+		title: "Changes flow from Core",
 		body: "Foundational improvements are made centrally and published downstream. A single fix benefits every connected brand, reducing duplicated maintenance and preventing libraries from drifting apart.",
 	},
 ];
@@ -79,7 +82,7 @@ const outcome = [
 	{
 		n: "06",
 		label: "Roadblocks",
-		title: "Component Adoption",
+		title: "Making Core easier to adopt",
 		body: [
 			"Designers were detaching Core components to accommodate requirements the system didn’t yet support. This meant they stopped receiving updates. I took that as an indication that Core wasn’t giving them everything they needed. Instead of introducing stricter rules, I added the missing variants and established a way for designers to contribute to the library.",
 		],
@@ -87,7 +90,7 @@ const outcome = [
 	{
 		n: "07",
 		label: "Result",
-		title: "One Shared Foundation",
+		title: "8 brands. One shared foundation.",
 		body: [
 			"Core was designed to support 8 brands, with Fiskars and Gerber Gear libraries directly led by me. Developer handover time fell by 29%, and foundational improvements can be distributed across connected libraries.",
 			"The bigger change was behavioural. Designers began working from shared templates rather than blank files, and conversations with developers moved from resolving visual inconsistencies to discussing component behaviour and functionality.",
@@ -110,7 +113,7 @@ const pager: PagerItem[] = [
 		href: `${base}work/primark/`,
 		thumb: `${base}images/portfolio/primark/primark-thumbnail.png`,
 		thumbBg: "blue",
-		tags: ["ux", "ds", "fe"],
+		tags: ["ux", "ui", "ds", "branding"],
 	},
 ];
 ---

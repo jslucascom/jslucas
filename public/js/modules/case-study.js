@@ -59,8 +59,17 @@ function initPhoneParallax() {
 	});
 }
 
+function initSmoothScroll() {
+	if (typeof Lenis === "undefined") return;
+	const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1.1 });
+	lenis.on("scroll", ScrollTrigger.update);
+	gsap.ticker.add((time) => lenis.raf(time * 1000));
+	gsap.ticker.lagSmoothing(0);
+}
+
 export function initCaseStudy() {
 	gsap.registerPlugin(ScrollTrigger);
+	initSmoothScroll();
 	initCustomCursor();
 	initShotParallax();
 	initPhoneParallax();

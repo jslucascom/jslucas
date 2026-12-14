@@ -15,7 +15,7 @@
 <g id="swatch-ink-black">
 <rect x="96.0" y="452" width="206.7" height="120" rx="12" fill="#0A0A0A" stroke="#2A2A2A" stroke-width="1"/>
 <text y="598" fill="#F4E9E0" font-family="General Sans" font-size="16" font-weight="400"><tspan x="96.0">Ink Black</tspan></text>
-<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="96.0">#0A0A0A  ·  $off-black</tspan></text>
+<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="96.0">#0A0A0A  ·  $ink</tspan></text>
 </g>
 <g id="swatch-carbon">
 <rect x="318.7" y="452" width="206.7" height="120" rx="12" fill="#121212" stroke="#2A2A2A" stroke-width="1"/>
@@ -25,7 +25,7 @@
 <g id="swatch-off-black-1">
 <rect x="541.3" y="452" width="206.7" height="120" rx="12" fill="#111111" stroke="#2A2A2A" stroke-width="1"/>
 <text y="598" fill="#F4E9E0" font-family="General Sans" font-size="16" font-weight="400"><tspan x="541.3">Off Black 1</tspan></text>
-<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="541.3">#111111  ·  $off-black-1</tspan></text>
+<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="541.3">#111111  ·  $ink-1</tspan></text>
 </g>
 <g id="swatch-graphite">
 <rect x="764.0" y="452" width="206.7" height="120" rx="12" fill="#2A2A2A" stroke="#2A2A2A" stroke-width="1"/>
@@ -35,7 +35,7 @@
 <g id="swatch-flint">
 <rect x="986.7" y="452" width="206.7" height="120" rx="12" fill="#55504D" stroke="#2A2A2A" stroke-width="1"/>
 <text y="598" fill="#F4E9E0" font-family="General Sans" font-size="16" font-weight="400"><tspan x="986.7">Flint</tspan></text>
-<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="986.7">#55504D  ·  $dark-grey</tspan></text>
+<text y="618" fill="#9C9796" font-family="General Sans" font-size="12" font-weight="400"><tspan x="986.7">#55504D  ·  $flint</tspan></text>
 </g>
 <g id="swatch-pebble">
 <rect x="1209.3" y="452" width="206.7" height="120" rx="12" fill="#9C9796" stroke="#2A2A2A" stroke-width="1"/>

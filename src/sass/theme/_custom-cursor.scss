@@ -22,7 +22,7 @@ $bubble-shrink: cubic-bezier(.7, 0, .84, 0);
 	overflow: hidden;
 	border-radius: 50%;
 	border: 1px solid transparent;
-	box-shadow: 0 0 0 .5px rgba($off-black, 0);
+	box-shadow: 0 0 0 .5px rgba($ink, 0);
 	pointer-events: none;
 	opacity: 0;
 	z-index: 99999;
@@ -46,7 +46,7 @@ $bubble-shrink: cubic-bezier(.7, 0, .84, 0);
 		height: 90px;
 		margin: -45px 0 0 -45px;
 		border-color: $linen;
-		box-shadow: 0 0 0 .5px rgba($off-black, .15);
+		box-shadow: 0 0 0 .5px rgba($ink, .15);
 		transition:
 			opacity .3s,
 			width .5s $bubble-grow,
@@ -88,7 +88,7 @@ $bubble-shrink: cubic-bezier(.7, 0, .84, 0);
 	margin: 0;
 	border-radius: 50%;
 	background: $linen;
-	box-shadow: 0 0 0 .5px rgba($off-black, .15);
+	box-shadow: 0 0 0 .5px rgba($ink, .15);
 	pointer-events: none;
 	opacity: 0;
 	z-index: 100000;

@@ -249,11 +249,6 @@ $gutter-m: var(--gutter-m);
 				text-wrap: balance;
 			}
 
-			.intro-tagline__sub {
-				font-size: vw(14);
-				line-height: 1.8;
-			}
-
 		}
 
 		&#usps {
@@ -462,6 +457,11 @@ $gutter-m: var(--gutter-m);
 			min-height: 0;
 			padding: vw(40) $gutter-m calc(#{vw(40)} + env(safe-area-inset-bottom, 0px));
 
+			.contact__title {
+				font-size: vw(42);
+				line-height: 1.2;
+			}
+
 			&.section-contact--no-hill {
 				padding-bottom: calc(#{vw(40)} + env(safe-area-inset-bottom, 0px));
 			}
@@ -472,11 +472,6 @@ $gutter-m: var(--gutter-m);
 
 			.contact-box {
 				padding: 0;
-			}
-
-			.contact-title {
-				font-size: vw(42);
-				line-height: 1.2;
 			}
 
 			.contact {
