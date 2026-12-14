@@ -243,6 +243,16 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("primark-mobile-app-more-accessible-digital-identity.png")}
+						alt="Grid of Primark app screens in the adapted, accessible visual identity"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
 				<section class="cs-panel cs-panel--tall" aria-labelledby="cs-journey">
 					<h2 id="cs-journey" class="overline cs-panel__head">
 						<span class="cs-accent">04</span>
@@ -271,39 +281,6 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
-				<figure class="cs-shot cs-shot--wide cs-shot--blue">
-					<img
-						src={img("primark-mobile-app-more-accessible-digital-identity.png")}
-						alt="Grid of Primark app screens in the adapted, accessible visual identity"
-						width="1600"
-						height="1200"
-						loading="lazy"
-					/>
-				</figure>
-
-				<section class="cs-cards" aria-label="Roadblocks and result">
-					<div class="row cs-row">
-						{
-							outcome.map((item) => (
-								<div class="col-lg-6">
-									<article class="cs-card cs-card--fill">
-										<h2 class="overline cs-card__label">
-											<span class="cs-accent">{item.n}</span>
-											<span class="overline__italic">{item.label}</span>
-										</h2>
-										<div class="cs-card__copy">
-											<h3 class="subhead">{item.title}</h3>
-											{item.body.map((p) => (
-												<p class="body body--md">{p}</p>
-											))}
-										</div>
-									</article>
-								</div>
-							))
-						}
-					</div>
-				</section>
-
 				<div class="row cs-row">
 					<div class="col-md-6">
 						<figure class="cs-shot cs-shot--square">
@@ -328,6 +305,29 @@ const pager: PagerItem[] = [
 						</figure>
 					</div>
 				</div>
+
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
+						{
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--md">{p}</p>
+											))}
+										</div>
+									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
 			</div>
 		</main>
 

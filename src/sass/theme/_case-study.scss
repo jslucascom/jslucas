@@ -373,7 +373,7 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	@include media-breakpoint-up(lg) {
-		min-height: vw(360);
+		min-height: vw(400);
 	}
 
 	&--fill {
@@ -708,7 +708,7 @@ $cs-hero-height: max(100svh, 800px);
 
 .cs-panel__intro {
 	@include media-breakpoint-up(lg) {
-		padding: 40px 320px;
+		padding: 40px vw(320);
 	}
 
 	.subhead+.body {
