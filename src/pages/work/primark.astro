@@ -28,7 +28,7 @@ const overview = [
 const story = [
 	{
 		n: "01",
-		label: "Challenge",
+		label: "Context",
 		title: "Taking a store-first retailer online",
 		body: "Primark had built its success around physical stores, but moving into digital retail presented a new opportunity. Whilst at Brave Bison, I developed a mobile app proposal exploring how Primark could extend its relationship with customers beyond the high street, without undermining the stores at the heart of its business.",
 	},
@@ -188,16 +188,6 @@ const pager: PagerItem[] = [
 					</div>
 				</section>
 
-				<figure class="cs-shot cs-shot--wide cs-shot--blue">
-					<img
-						src={img("primark-mobile-app-reimagining-the-primark-experience.png")}
-						alt="Primark app screens fanned out: sign-in, home, product details and checkout"
-						width="1600"
-						height="1200"
-						loading="lazy"
-					/>
-				</figure>
-
 				<section class="cs-cards" aria-label="Context, tension and solution">
 					<div class="row cs-row">
 						{
@@ -220,6 +210,33 @@ const pager: PagerItem[] = [
 											<p class="body body--md">{item.body}</p>
 										</div>
 									</article>
+								</div>
+							))
+						}
+					</div>
+				</section>
+
+				<figure class="cs-shot cs-shot--wide cs-shot--blue">
+					<img
+						src={img("primark-mobile-app-reimagining-the-primark-experience.png")}
+						alt="Primark app screens fanned out: sign-in, home, product details and checkout"
+						width="1600"
+						height="1200"
+						loading="lazy"
+					/>
+				</figure>
+
+				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
+					<h2 id="cs-decisions" class="overline cs-panel__head">
+						<span class="cs-accent">05</span>
+						<span class="overline__italic">Key Decisions</span>
+					</h2>
+					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+						{
+							decisions.map((d) => (
+								<div class="col cs-decision">
+									<h3 class="subhead">{d.title}</h3>
+									<p class="body body--md">{d.body}</p>
 								</div>
 							))
 						}
@@ -264,17 +281,23 @@ const pager: PagerItem[] = [
 					/>
 				</figure>
 
-				<section class="cs-panel cs-decisions" aria-labelledby="cs-decisions">
-					<h2 id="cs-decisions" class="overline cs-panel__head">
-						<span class="cs-accent">05</span>
-						<span class="overline__italic">Key Decisions</span>
-					</h2>
-					<div class="row cs-row row-cols-1 row-cols-md-2 row-cols-lg-4">
+				<section class="cs-cards" aria-label="Roadblocks and result">
+					<div class="row cs-row">
 						{
-							decisions.map((d) => (
-								<div class="col cs-decision">
-									<h3 class="subhead">{d.title}</h3>
-									<p class="body body--md">{d.body}</p>
+							outcome.map((item) => (
+								<div class="col-lg-6">
+									<article class="cs-card cs-card--fill">
+										<h2 class="overline cs-card__label">
+											<span class="cs-accent">{item.n}</span>
+											<span class="overline__italic">{item.label}</span>
+										</h2>
+										<div class="cs-card__copy">
+											<h3 class="subhead">{item.title}</h3>
+											{item.body.map((p) => (
+												<p class="body body--md">{p}</p>
+											))}
+										</div>
+									</article>
 								</div>
 							))
 						}
@@ -305,29 +328,6 @@ const pager: PagerItem[] = [
 						</figure>
 					</div>
 				</div>
-
-				<section class="cs-cards" aria-label="Roadblocks and result">
-					<div class="row cs-row">
-						{
-							outcome.map((item) => (
-								<div class="col-lg-6">
-									<article class="cs-card cs-card--fill">
-										<h2 class="overline cs-card__label">
-											<span class="cs-accent">{item.n}</span>
-											<span class="overline__italic">{item.label}</span>
-										</h2>
-										<div class="cs-card__copy">
-											<h3 class="subhead">{item.title}</h3>
-											{item.body.map((p) => (
-												<p class="body body--md">{p}</p>
-											))}
-										</div>
-									</article>
-								</div>
-							))
-						}
-					</div>
-				</section>
 			</div>
 		</main>
 
