@@ -474,6 +474,11 @@ $gutter-m: var(--gutter-m);
 				padding: 0;
 			}
 
+			.contact-title {
+				font-size: vw(42);
+				line-height: 1.2;
+			}
+
 			.contact {
 				gap: vw(40);
 			}
@@ -492,7 +497,6 @@ $gutter-m: var(--gutter-m);
 
 			.btn {
 				width: 100%;
-				min-height: 40px;
 				border-radius: 8px;
 			}
 		}

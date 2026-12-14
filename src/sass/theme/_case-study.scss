@@ -24,6 +24,13 @@ $cs-parallax: 30%;
 		}
 	}
 
+
+
+	section.dock-holder {
+		height: 90px;
+		background-color: transparent;
+	}
+
 }
 
 :where(.case-study) {

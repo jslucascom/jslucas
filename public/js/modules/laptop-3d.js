@@ -1,4 +1,3 @@
-
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -6,19 +5,25 @@ import { createRenderLoop } from '/jslucas/js/modules/render-loop.js';
 
 const SPIN = {
 	scale: [.92, 5],
-	x: [-.8, 0],
-	y: [-.3, -5],
+	x: [0, 0],
+	y: [0, -5],
 	rotationY: [Math.PI * -1.24, 0],
 	rotationX: [.2, -.42],
 	lidAngle: [30, 80],
 	backLight: [.3, .3]
 };
+const LAND_FROM = .8;
 
 const ZOOM = { cover: 1, pushFrom: .6 };
 const LID_CLEAR = 6;
-const PHONE_POSE = { endWidth: .71, endTop: .372, fullTop: .307 };
-const OPEN_SCALE = 5;
-const OPEN_X = SPIN.x[1], OPEN_Y = SPIN.y[1];
+const rest = { scale: SPIN.scale[0], x: 0, y: 0 };
+const land = { scale: SPIN.scale[1], x: SPIN.x[1], y: SPIN.y[1] };
+const SPIN_AS_WRITTEN_FROM = 1512;
+const landing = (p) => {
+	if (window.innerWidth < SPIN_AS_WRITTEN_FROM) return 1;
+	const k = Math.min(Math.max((p - LAND_FROM) / (1 - LAND_FROM), 0), 1);
+	return k * k * (3 - 2 * k);
+};
 
 const REST_DROP = 64;
 const REST_SHIFT = 0;
@@ -37,6 +42,8 @@ const MAGNET = { pull: 0.12, reach: 0.6, turn: 0.22, tip: 0.12, ease: 0.1 };
 const LOADING_NOTE_DELAY = 2500;
 
 const FLOAT_FRAME_MS = 1000 / 24;
+const SCREEN_OVERLAP_MS = 150;
+let flatSince = 0;
 const SCRUB_IDLE_MS = 200;
 
 const LID_HINGE_AXIS = new THREE.Vector3(-1, 0, 0);
@@ -70,6 +77,7 @@ let zoomProgress = 0;
 let zoomEnd = null;
 let zoomFrom = null;
 let openNdc = null;
+let restNdc = null;
 let lastInputTime = 0;
 let lastRenderTime = 0;
 let bobClock = 0;
@@ -358,13 +366,12 @@ function prepareModel(gltf) {
 	const box = new THREE.Box3().setFromObject(laptop);
 	const size = box.getSize(new THREE.Vector3());
 	baseScale = 3 / Math.max(size.x, size.y, size.z);
-	laptop.position.z = -box.getCenter(new THREE.Vector3()).z * baseScale * SPIN.scale[0];
+	laptop.position.z = -box.getCenter(new THREE.Vector3()).z * baseScale * rest.scale;
 
 	scene.add(laptop);
 	centreRestPose();
 }
 
-const REST_SCALE = SPIN.scale[0];
 const MOBILE_MAX = 1023.98;
 
 function restSlot() {
@@ -387,27 +394,34 @@ function setLens(y) {
 }
 
 function centreRestPose() {
+	unlifted(centreRestPoseUnlifted);
+}
+
+function centreRestPoseUnlifted() {
 	const p = new THREE.Vector3(), target = new THREE.Vector3();
 	const slot = restSlot();
-	SPIN.scale[0] = REST_SCALE;
+	rest.scale = SPIN.scale[0];
+	rest.x = rest.y = 0;
 	restLensY = 0;
 	for (let i = 0; i < 4; i++) {
 		let s = restSilhouette();
 		if (!s) return;
 		if (slot) {
 			const fit = Math.min(slot.width / (s.maxX - s.minX), (slot.top - slot.bottom) / (s.maxY - s.minY));
-			SPIN.scale[0] *= fit;
+			rest.scale *= fit;
 			s = restSilhouette();
 		}
 		target.set((slot ? 0 : REST_SHIFT) * 2, slot ? 0 : restRaiseNdc(), s.depth).unproject(camera);
 		p.set((s.minX + s.maxX) / 2, (s.minY + s.maxY) / 2, s.depth).unproject(camera);
-		SPIN.x[0] += target.x - p.x;
-		SPIN.y[0] += target.y - p.y;
+		rest.x += target.x - p.x;
+		rest.y += target.y - p.y;
 	}
 	if (slot) {
 		const s = restSilhouette();
 		if (s) restLensY = (slot.top + slot.bottom) / 2 - (s.minY + s.maxY) / 2;
 	}
+	rest.x += SPIN.x[0];
+	rest.y += SPIN.y[0];
 	restRect = restSilhouette();
 	placeShadow();
 }
@@ -482,7 +496,7 @@ function applyMagnet(rest) {
 }
 
 function updateLaptopTransform() {
-	if (!openNdc && lidNode) openNdc = measureOpen();
+	if (!openNdc && lidNode) openNdc = unlifted(measureOpen);
 	const now = performance.now();
 	const dt = Math.min(now - (lastPoseTime || now), 100);
 	lastPoseTime = now;
@@ -504,32 +518,27 @@ function updateLaptopTransform() {
 }
 
 function measureOpen() {
-	SPIN.scale[1] = OPEN_SCALE;
-	SPIN.x[1] = OPEN_X;
-	SPIN.y[1] = OPEN_Y;
+	applyPose(0);
+	restNdc = projectScreenNDC();
+	land.scale = SPIN.scale[1];
+	land.x = SPIN.x[1];
+	land.y = SPIN.y[1];
 	applyPose(1);
 	let ndc = projectScreenNDC();
-	if (domScreen && !isBanded(screenBand())) {
+	if (domScreen) {
+		const banded = isBanded(screenBand());
 		const p = new THREE.Vector3(), target = new THREE.Vector3();
 		for (let i = 0; i < 8; i++) {
 			const xs = ndc.map(([x]) => x), ys = ndc.map(([, y]) => y);
 			const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-			SPIN.scale[1] *= 2 / Math.min(x1 - x0, y1 - y0);
+			land.scale *= 2 / (banded ? x1 - x0 : Math.min(x1 - x0, y1 - y0));
 			corner.set(0, 0, 0);
 			screenCorners.forEach((c) => corner.add(c));
 			lidNode.localToWorld(corner.multiplyScalar(1 / 4)).project(camera);
 			target.set(0, 0, corner.z).unproject(camera);
 			p.set((x0 + x1) / 2, (y0 + y1) / 2, corner.z).unproject(camera);
-			SPIN.x[1] += target.x - p.x;
-			SPIN.y[1] += target.y - p.y;
-			applyPose(1);
-			ndc = projectScreenNDC();
-		}
-	}
-	if (domScreen && isBanded(screenBand())) {
-		for (let i = 0; i < 3; i++) {
-			const xs = ndc.map(([x]) => x);
-			SPIN.scale[1] *= PHONE_POSE.endWidth * 2 / (Math.max(...xs) - Math.min(...xs));
+			land.x += target.x - p.x;
+			land.y += target.y - p.y;
 			applyPose(1);
 			ndc = projectScreenNDC();
 		}
@@ -539,15 +548,20 @@ function measureOpen() {
 
 function applyPose(progress, lift = 0, lidExtra = 0) {
 	const t = easeInOutCubic(progress);
+	const w = landing(progress);
+	const scale = [rest.scale, lerp([SPIN.scale[1], land.scale], w)];
+	const x = [rest.x, lerp([SPIN.x[1], land.x], w)];
+	const y = [rest.y, lerp([SPIN.y[1], land.y], w)];
 
 	laptop.rotation.y = lerp(SPIN.rotationY, t);
 	laptop.rotation.x = lerp(SPIN.rotationX, t);
-	laptop.scale.setScalar(baseScale * lerp(SPIN.scale, easeInExpo(progress)));
-	laptop.position.x = lerp(SPIN.x, t);
+	laptop.scale.setScalar(baseScale * lerp(scale, easeInExpo(progress)));
+	laptop.position.x = lerp(x, t);
 	setLidAngle(lerp(SPIN.lidAngle, t) + lidExtra);
 	if (backLight) backLight.intensity = lerp(SPIN.backLight, t);
-	laptop.position.y = lerp(SPIN.y, easeInExpo(progress)) + lift;
-	setLens(restLensY * (1 - easeInExpo(progress)));
+	laptop.position.y = lerp(y, easeInExpo(progress)) + lift;
+	lensBase = restLensY * (1 - easeInExpo(progress));
+	setLens(lensBase - liftNdc());
 }
 
 const hoverSettling = () => hover !== hoverTarget();
@@ -574,16 +588,16 @@ function measureZoomEnd(quad, fromScale) {
 	const box = laptopEl.getBoundingClientRect(), ox = box.left + box.width / 2 - sx, oy = box.top - heroUnpinned() + box.height / 2 - sy;
 	const band = screenBand();
 	const cx = band.W / 2, x = cx - ox - ((x0 + x1) / 2 - ox) * scale;
-	if (isBanded(band)) return { scale, ox, oy, x, y: PHONE_POSE.fullTop * band.W - oy - (y0 - oy) * scale };
+	if (isBanded(band)) return { scale, ox, oy, x, y: fullTopPx(band) - oy - (y0 - oy) * scale };
 	return { scale, ox, oy, x, y: band.H / 2 - oy - ((y0 + y1) / 2 - oy) * scale };
 }
 
 const zoomMove = () => isBanded(screenBand()) ? Math.min(zoomProgress / ZOOM.pushFrom, 1) : zoomProgress;
 const zoomPush = () => isBanded(screenBand()) ? Math.max(0, (zoomProgress - ZOOM.pushFrom) / (1 - ZOOM.pushFrom)) : 0;
 function pushPlan() {
-	const { W, H, h } = screenBand();
+	const band = screenBand(), { H, h } = band;
 	const gap = parseFloat(domScreen.parentElement?.style.getPropertyValue('--intro-gap')) || 0;
-	const t0 = PHONE_POSE.fullTop * W, M = Math.max(1.01, (H - gap + LID_CLEAR) / h);
+	const t0 = fullTopPx(band), M = Math.max(1.01, (H - gap + LID_CLEAR) / h);
 	return { t0, h, M, p: (M * t0 + LID_CLEAR) / (M - 1) };
 }
 const pushGrowth = () => Math.pow(pushPlan().M, zoomPush());
@@ -610,27 +624,26 @@ function applyLaptopZoom() {
 
 let spinLift = 0;
 let endLift = 0;
+let lensBase = 0;
+const liftNdc = () => 2 * spinLift / (canvasEl.clientHeight || 1);
 function setSpinLift(px) {
 	if (px === spinLift) return;
 	spinLift = px;
-	canvasEl.style.translate = px ? `0 ${px}px` : '';
+	setLens(lensBase - liftNdc());
+}
+function unlifted(fn) {
+	const was = spinLift;
+	spinLift = 0;
+	try { return fn(); } finally { spinLift = was; }
 }
 const quadMidY = (quad) => quad.reduce((sum, [, y]) => sum + y, 0) / 4;
-let endFit = null;
-function endFitScale() {
-	if (endFit === null) {
-		const quad = toScreenPx(openNdc), xs = quad.map(([x]) => x), ys = quad.map(([, y]) => y);
-		const { W, h } = screenBand();
-		endFit = Math.min((Math.max(...xs) - Math.min(...xs)) / W, (Math.max(...ys) - Math.min(...ys)) / h);
-	}
-	return endFit;
-}
+const fullTopPx = (band) => band.top;
 function liftFor(t, unliftedY) {
 	const band = screenBand();
-	if (!isBanded(band) || !openNdc) return 0;
-	const goal = PHONE_POSE.endTop * band.W + endFitScale() * band.h / 2;
-	const e = t * t * t;
-	return e * (goal - unliftedY);
+	if (!isBanded(band) || !openNdc || !restNdc) return 0;
+	const from = quadMidY(toScreenPx(restNdc)), goal = quadMidY(toScreenPx(openNdc));
+	const k = Math.min(t / REST_FADE, 1), hold = k * k * (3 - 2 * k);
+	return hold * (from + (goal - from) * t * t * (3 - 2 * t) - unliftedY);
 }
 
 const heroUnpinned = () => canvasEl.closest('.sticky-inner')?.getBoundingClientRect().top ?? 0;
@@ -652,8 +665,8 @@ function screenBand() {
 	return { W, H, h, top: (H - h) / 2 };
 }
 const isBanded = (band) => band.top > 0.5;
-let heroCopyEls = null;
-const heroCopy = () => (heroCopyEls ??= [...document.querySelectorAll('#hero .hero__top, #hero .hero__heading, #hero .hero__scroll, #hero .hero__id')]);
+let heroFadeEls = null;
+const heroFade = () => (heroFadeEls ??= [...document.querySelectorAll('#hero .hero__top, #hero .hero__heading, #hero .hero__bottom')]);
 
 let titleLines = null;
 function titleLinesAtRest() {
@@ -707,15 +720,17 @@ function poseDomScreen() {
 		const p = zoomProgress;
 		zoomProgress = 0;
 		applyLaptopZoom();
-		endLift = liftFor(1, quadMidY(toScreenPx(openNdc)) - spinLift);
+		endLift = liftFor(1, quadMidY(toScreenPx(openNdc)));
 		setSpinLift(endLift);
-		const quad = toScreenPx(openNdc);
+		const quad = toScreenPx(openNdc).map(([x, y]) => [x, y + endLift]);
 		zoomFrom = measureZoomFrom(quad);
 		zoomEnd = measureZoomEnd(quad, zoomFrom.scale);
 		zoomProgress = p;
 	}
 	applyLaptopZoom();
-	if (screenOverlay?.mesh.material.map) screenOverlay.mesh.visible = spinProgress < 1;
+	if (spinProgress < 1) flatSince = 0;
+	else if (!flatSince) flatSince = performance.now();
+	if (screenOverlay?.mesh.material.map) screenOverlay.mesh.visible = !flatSince || performance.now() - flatSince < SCREEN_OVERLAP_MS;
 
 	const band = screenBand(), banded = isBanded(band);
 	const zooming = zoomProgress > 0 && spinProgress === 1;
@@ -746,7 +761,10 @@ function poseDomScreen() {
 		domScreen.style.clipPath = `inset(0 0 ${band.H - band.h}px 0)`;
 		return;
 	}
-	heroCopy().forEach((el) => (el.style.opacity = ''));
+	const fade = spinProgress > 0 ? String(1 - spinProgress) : '';
+	heroFade().forEach((el) => (el.style.opacity = fade));
+	const scrollCue = document.querySelector('#hero .hero__scroll');
+	if (scrollCue) scrollCue.style.opacity = window.innerWidth > MOBILE_MAX ? fade : '';
 
 	const edge = spinProgress === 1 && zoomProgress > 0 ? 0 : band.top;
 	domScreen.style.clipPath = edge > 0.5 ? `inset(${edge}px 0)` : '';
@@ -866,7 +884,7 @@ export function initLaptop3D() {
 		if (domScreen) setScreenCorners(bandAspect());
 		if (!laptop) return;
 		centreRestPose();
-		zoomEnd = zoomFrom = openNdc = endFit = titleLines = null;
+		zoomEnd = zoomFrom = openNdc = restNdc = titleLines = null;
 		updateScreenTexture();
 		updateLaptopTransform();
 		if (loop.isVisible()) renderer.render(scene, camera);

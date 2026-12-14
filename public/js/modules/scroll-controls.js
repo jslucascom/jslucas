@@ -131,7 +131,7 @@ const INTRO_TOP_CLEAR = 24;
 const INTRO_PHONE_FOOT = 36;
 const INTRO_HOLD = 0.6;
 let introAccentsEnd = 2.4;
-const uspRevealDelay = () => Math.max(USP_REVEAL_DELAY, introRevealEnd);
+const uspRevealDelay = () => introRevealEnd || USP_REVEAL_DELAY;
 const introLockTime = () => Math.max(introAccentsEnd, uspRevealDelay() + 1.55) + INTRO_HOLD;
 const introLockWanted = () => isPhone() && introFits() && !navGlide;
 
@@ -463,7 +463,6 @@ function initScrollStages(splitReady) {
 
 const DOCK_LANDED = 0.2;
 
-const LOGO_REVEAL_DELAY = 0.3;
 
 function initDock() {
 	const dock = document.querySelector("#dock");
@@ -474,9 +473,9 @@ function initDock() {
 
 	maskRevealOnHeroActive(dock);
 	const logo = document.querySelector("#brand-mark");
-	if (logo) maskRevealOnHeroActive(logo, { delay: () => LOGO_REVEAL_DELAY, duration: 0.9, ease: "power2.inOut" });
+	if (logo) maskRevealOnHeroActive(logo, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
 	const connect = document.querySelector("#screen #header-connect");
-	if (connect) maskRevealOnHeroActive(connect, { delay: () => LOGO_REVEAL_DELAY, duration: 0.9, ease: "power2.inOut" });
+	if (connect) maskRevealOnHeroActive(connect, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
 
 	initDockPark(dock, main);
 
@@ -540,7 +539,6 @@ const INTRO_ACCENTS = {
 	hire: { duration: 0.8, ease: "power3.out" },
 	ring: { duration: 0.9, ease: "power2.inOut" },
 	underline: { duration: 0.8, ease: "power2.out" },
-	beat: 0.4,
 	playDelay: 0.2,
 	reverseTime: 0.2
 };
@@ -590,7 +588,7 @@ function initIntroAccents(splitReady) {
 			underlineAt = tickerAt + (tl.duration() - tickerAt) / 2;
 		}
 		if (underline) tl.to(underline, { ...UNDERLINE_SHOWN, ...INTRO_ACCENTS.underline }, underlineAt);
-		introRevealEnd = INTRO_ACCENTS.playDelay + tl.duration() + INTRO_ACCENTS.beat;
+		introRevealEnd = INTRO_ACCENTS.playDelay + (underline ? underlineAt + INTRO_ACCENTS.underline.duration : tl.duration());
 		introAccentsEnd = INTRO_ACCENTS.playDelay + tl.duration();
 		apply();
 	});
@@ -625,13 +623,8 @@ function initValuesParallax() {
 }
 
 const INTRO_SNAP_VH = 30;
-const SPIN_END = 0.5;
 const SPIN_FILLS_END = 0.96;
-const ZOOM_START = 0.55;
-const H1_DURATION = 0.2;
-const H1_START = 0.52;
-const PUSH_IN = { duration: 0.8, ease: "power2.out" };
-const PUSH_OUT = { duration: 0.8, ease: "power2.inOut" };
+const SPIN_BANDED_END = 0.85;
 
 function initHeroReveal() {
 	const hero = document.querySelector("#hero");
@@ -639,37 +632,11 @@ function initHeroReveal() {
 	const h1 = document.querySelector("#h1");
 	const main = document.querySelector("#main");
 
-	let push = null;
-	const pushProxy = { zoom: 0 };
-	let pushTween = null;
 	let last = null;
-	let shown = 0;
-
-	const playPush = (to, pushFrom) => {
-		debug(`push ${to}  lockWanted ${introLockWanted()}`);
-		push = to;
-		pushTween?.kill();
-		pushTween = gsap.to(pushProxy, {
-			zoom: to === "in" ? 1 : pushFrom,
-			...(to === "in" ? PUSH_IN : PUSH_OUT),
-			onUpdate: () => last && !heroGone && update(last),
-			onComplete: () => {
-				pushTween = null;
-				if (last && !heroGone) update(last);
-			}
-		});
-		if (to === "in" && introLockWanted()) {
-			lockScroll(PUSH_IN.duration + introLockTime());
-			capScroll(true);
-		} else if (to === "out") capScroll(false);
-		if (to === "in" && !navGlide && window.scrollY < mainActiveY()) {
-			if (lenis) lenis.scrollTo(mainActiveY(), { immediate: true, force: true });
-			else window.scrollTo(0, mainActiveY());
-		}
-	};
 
 	function update(self) {
 		last = self;
+		hero.classList.toggle("is-spinning", self.progress > 0);
 		if (laptopSpinFills()) {
 			const done = self.progress >= 1;
 			setLaptopSpinProgress(Math.min(self.progress / SPIN_FILLS_END, 1));
@@ -681,31 +648,15 @@ function initHeroReveal() {
 			if (done && !navGlide) requestAnimationFrame(removeHero);
 			return;
 		}
-		setLaptopSpinProgress(Math.min(self.progress / SPIN_END, 1));
-		setHandedOff(self.progress >= SPIN_END);
-		const scrolled = gsap.utils.clamp(0, 1, (self.progress - ZOOM_START) / (1 - ZOOM_START));
-		const pushFrom = laptopPushFrom();
-		let zoom = scrolled;
-		if (pushFrom === null || scrolled <= pushFrom) {
-			if (push === "in" || (push === "out" && !pushTween)) {
-				pushTween?.kill();
-				pushTween = null;
-				push = null;
-			}
-			if (push === "out") zoom = pushProxy.zoom;
-		} else {
-			const held = scrollLock && push === "in";
-			const want = held || self.progress >= 1 || self.direction > 0 ? "in" : self.direction < 0 ? "out" : push ?? "in";
-			if (push === null) pushProxy.zoom = shown;
-			if (want !== push) playPush(want, pushFrom);
-			zoom = pushProxy.zoom;
-		}
-		shown = zoom;
+		const pushFrom = laptopPushFrom() ?? 1;
+		const spun = self.progress >= SPIN_BANDED_END;
+		const zoom = spun ? pushFrom + (1 - pushFrom) * (self.progress - SPIN_BANDED_END) / (1 - SPIN_BANDED_END) : 0;
+		setLaptopSpinProgress(Math.min(self.progress / SPIN_BANDED_END, 1));
+		setHandedOff(spun);
 		setLaptopZoomProgress(zoom);
 		hero.classList.toggle("is-zoomed", zoom >= 1);
-		getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - H1_START) / H1_DURATION));
-
-		const isActive = self.progress >= 1 && zoom >= 1;
+		getSplitTween(h1)?.progress(gsap.utils.clamp(0, 1, (self.progress - SPIN_BANDED_END) / (1 - SPIN_BANDED_END)));
+		const isActive = self.progress >= 1;
 		main?.classList.toggle("active", isActive);
 		setHeroActive(isActive);
 		if (isActive && !navGlide) requestAnimationFrame(removeHero);
@@ -716,8 +667,6 @@ function initHeroReveal() {
 		debug("hero gone");
 		const past = scrollLock ? 0 : Math.max(0, window.scrollY - mainActiveY());
 		heroGone = true;
-		pushTween?.kill();
-		pushTween = null;
 		heroTimeline.scrollTrigger?.kill();
 		heroSnap.kill();
 		document.documentElement.classList.add("hero-gone");
@@ -741,15 +690,9 @@ function initHeroReveal() {
 		landedSnap?.kill();
 		landedSnap = null;
 		heroGone = false;
-		resetHeroCopy();
 		document.documentElement.classList.remove("hero-gone");
 		if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
 		else window.scrollTo(0, 0);
-		pushTween?.kill();
-		pushTween = null;
-		push = null;
-		pushProxy.zoom = 0;
-		shown = 0;
 		buildTriggers();
 		ScrollTrigger.refresh();
 		update({ progress: 0, direction: -1 });
@@ -840,43 +783,11 @@ const LANDINGS = {
 };
 const linkDestY = (link, section) => (LANDINGS[link.dataset.scrollTo] || (() => sectionDestY(section)))();
 
-const HERO_COPY = "#hero .hero__top, #hero .hero__heading, #hero .hero__scroll, #hero .hero__id";
-const HERO_EXIT = {
-	shift: 0.06,
-	duration: 0.55,
-	stagger: 0.08,
-	ease: "power3.in",
-	overlap: 0.15
-};
-const HERO_OPEN_DURATION = 3.2;
-const HERO_COPY_SHOWN = { x: 0, clipPath: "inset(-20% -20% -20% -20%)" };
-
-let heroExit = null;
-function resetHeroCopy() {
-	heroExit?.kill();
-	heroExit = null;
-	gsap.set(HERO_COPY, { clearProps: "transform,clipPath" });
-}
-
-function swipeHeroThenOpen() {
-	if (heroExit) return;
-	if (heroGone || window.scrollY > 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return scrollToMainActive();
-	const { shift, duration, stagger, ease, overlap } = HERO_EXIT;
-	const rows = gsap.utils.toArray(HERO_COPY);
-	heroExit = gsap.timeline();
-	heroExit.fromTo(rows, HERO_COPY_SHOWN, {
-		x: () => -window.innerWidth * shift,
-		clipPath: "inset(-20% 100% -20% -20%)",
-		duration, stagger, ease
-	});
-	heroExit.call(() => smoothScrollTo(mainActiveY(), { duration: HERO_OPEN_DURATION, easing: easeInOutSine }), null, heroExit.duration() - overlap);
-}
-
 function initSimpleSolutionScroll() {
 	document.querySelectorAll("#simple-solution, .hero__logo-link").forEach((el) => el.addEventListener("click", (e) => {
 		if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
 		e.preventDefault();
-		swipeHeroThenOpen();
+		scrollToMainActive();
 	}));
 }
 
@@ -976,7 +887,7 @@ export function initScrollControls() {
 	initSimpleSolutionScroll();
 	initNavScroll();
 	initHomeLink();
-	onLaptopClick(swipeHeroThenOpen);
+	onLaptopClick(() => scrollToMainActive());
 	initCustomCursor();
 	initPageExit({ lenis });
 

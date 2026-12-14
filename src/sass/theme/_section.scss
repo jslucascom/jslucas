@@ -166,6 +166,21 @@ section {
 			transition: transform .3s ease;
 		}
 
+		&.is-spinning .hero__scroll {
+			pointer-events: none;
+		}
+
+		@media (max-width: $mobile-max) {
+			.hero__scroll {
+				transition: scale .8s ease-out, opacity .8s ease-out;
+			}
+
+			&.is-spinning .hero__scroll {
+				scale: 1.2;
+				opacity: 0;
+			}
+		}
+
 		.hero__scroll-tap {
 			display: none;
 		}
@@ -578,7 +593,7 @@ section {
 		}
 
 		.btn {
-			min-height: 40px;
+			min-height: 48px;
 			min-width: 120px;
 			padding: 0 24px;
 			border-radius: 4px;
