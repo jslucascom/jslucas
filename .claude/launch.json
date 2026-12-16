@@ -4,14 +4,34 @@
     {
       "name": "astro-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 4321
     },
     {
       "name": "archive-2026",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "8026", "-d", "/Users/jasonlucas/Local/jslucas-2026-archive"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8026",
+        "-d",
+        "/Users/jasonlucas/Local/jslucas-2026-archive"
+      ],
       "port": 8026
+    },
+    {
+      "name": "astro-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "astro",
+        "preview",
+        "--port",
+        "4322"
+      ],
+      "port": 4322
     }
   ]
 }
