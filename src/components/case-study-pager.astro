@@ -1,5 +1,5 @@
 ---
-import { skillTagsFor } from "../data/skill-tags";
+import { skillTagsFor, skillTagNames } from "../data/skill-tags";
 
 export interface PagerItem {
 	dir: "Previous" | "Next";
@@ -18,22 +18,22 @@ const { items } = Astro.props as { items: PagerItem[] };
 			{
 				items.map((p) => (
 					<li class="col-md-6 col-lg-5 d-flex justify-content-center">
-						<a class="cs-pager__link d-flex flex-column align-items-center w-100" href={p.href}>
+						<div class="cs-pager__item w-100">
 							<span class="cs-pager__dir">{p.dir} project</span>
-							<span class="cs-pager__card d-flex flex-column gap-2 w-100">
-								<span class={`cs-pager__thumb d-block w-100 thumb-bg--${p.thumbBg}`} data-cursor="View">
+							<a class="gallery-card is-visible" href={p.href} aria-label={`${p.dir} project: ${p.name}`}>
+								<div class={`gallery-card__media thumb-bg--${p.thumbBg}`} data-cursor="View">
 									<img src={p.thumb} alt="" loading="lazy" />
-								</span>
-								<span class="d-flex align-items-center justify-content-between gap-3">
-									<span class="cs-pager__name">{p.name}</span>
-									<span class="d-flex gap-2">
+								</div>
+								<div class="gallery-card__meta">
+									<h3 class="h4 gallery-card__title">{p.name}</h3>
+									<ul class="gallery-card__tags">
 										{skillTagsFor(p.href).map((t) => (
-											<span class={`skill-dot skill-dot--${t}`} />
+											<li class={`skill-dot skill-dot--${t}`}><span class="visually-hidden">{skillTagNames[t]}</span></li>
 										))}
-									</span>
-								</span>
-							</span>
-						</a>
+									</ul>
+								</div>
+							</a>
+						</div>
 					</li>
 				))
 			}

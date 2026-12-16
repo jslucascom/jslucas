@@ -27,7 +27,6 @@
 		align-items: center;
 		gap: .5em;
 		padding: .5em .85em;
-		@include font-body;
 		font-size: vw(12);
 		line-height: 1;
 		white-space: nowrap;
@@ -37,7 +36,7 @@
 		border-radius: 50px;
 		opacity: .5;
 		pointer-events: auto;
-		cursor: pointer;
+		cursor: default;
 		user-select: none;
 		will-change: translate, rotate;
 		transition: opacity .18s ease, scale .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;

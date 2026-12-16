@@ -5,7 +5,7 @@ export interface Props {
 const { CustomClass = "section section-portfolio sticky-container dark" } =
 	Astro.props;
 
-import { skillTagsFor, type SkillTag as Tag } from "../data/skill-tags";
+import { skillTagsFor, skillTagNames as tagNames, type SkillTag as Tag } from "../data/skill-tags";
 const cards: {
 	title: string;
 	href: string;
@@ -29,7 +29,6 @@ const skills: { id: string; label: string; tag?: Tag }[] = [
 	{ id: "skill-br", label: "Branding", tag: "br" },
 ];
 
-const tagNames: Record<Tag, string> = { ux: "User experience", ui: "User interface", ds: "Design systems", fe: "Front-end development", br: "Branding" };
 ---
 
 <section

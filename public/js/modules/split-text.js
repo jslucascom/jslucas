@@ -58,31 +58,80 @@ export function initTextSplit() {
 	}
 	gsap.registerPlugin(SplitText);
 
+	initHoverTicker();
 	return document.fonts.ready.then(() => {
-		splitConfigs.forEach(({ attr, from, stagger, tween: make, kern, ...split }) => {
-			const phone = window.matchMedia(PHONE).matches;
-			document.querySelectorAll(`[${attr}]`).forEach((element) => {
-				if (phone && !element.closest(PHONE_KEEP)) return;
-				const kerned = kern && charLefts(element);
-				SplitText.create(element, {
-					...split,
-					onSplit: (self) => {
-						if (kerned) restoreKerning(self.chars, kerned);
-						const tween = make ? make(self[split.type], stagger) : gsap.from(self[split.type], { ...from, stagger, paused: true });
-						tweens.set(element, tween);
-						return tween;
-					}
-				});
-				gsap.set(element, { opacity: 1 });
-			});
+		splitAll();
+		const phone = window.matchMedia(PHONE);
+		phone.addEventListener("change", () => {
+			if (phone.matches) return;
+			if (!splitAll()) return;
+			window.ScrollTrigger?.refresh();
+			document.dispatchEvent(new CustomEvent(SPLIT_ADDED));
 		});
 	});
+}
+
+const split = new WeakSet();
+export const SPLIT_ADDED = "split-text:added";
+
+function splitAll() {
+	let added = 0;
+	const phone = window.matchMedia(PHONE).matches;
+	splitConfigs.forEach(({ attr, from, stagger, tween: make, kern, ...config }) => {
+		document.querySelectorAll(`[${attr}]`).forEach((element) => {
+			if (split.has(element) || (phone && !element.closest(PHONE_KEEP))) return;
+			split.add(element);
+			added++;
+			const kerned = kern && charLefts(element);
+			SplitText.create(element, {
+				...config,
+				onSplit: (self) => {
+					if (kerned) restoreKerning(self.chars, kerned);
+					const tween = make ? make(self[config.type], stagger) : gsap.from(self[config.type], { ...from, stagger, paused: true });
+					tweens.set(element, tween);
+					return tween;
+				}
+			});
+			gsap.set(element, { opacity: 1 });
+		});
+	});
+	return added;
 }
 
 export const getSplitTween = (element) => element && tweens.get(element);
 
 export function revealSplitText(element, { delay = 0 } = {}) {
 	getSplitTween(element)?.timeScale(1).delay(delay).restart(true);
+}
+
+const HOVER_TICKER = { duration: 0.6, ease: "power3.inOut", stagger: 0.02, outSpeed: 1.5 };
+const CAN_HOVER = "(hover: hover) and (pointer: fine)";
+
+export function initHoverTicker() {
+	if (typeof SplitText === "undefined" || !window.matchMedia(CAN_HOVER).matches) return Promise.resolve();
+	gsap.registerPlugin(SplitText);
+	return document.fonts.ready.then(() => {
+		document.querySelectorAll("[ticker-hover]").forEach((link) => {
+			if (tweens.has(link)) return;
+			const kerned = charLefts(link);
+			const { duration, ease, stagger, outSpeed } = HOVER_TICKER;
+			SplitText.create(link, {
+				type: "chars",
+				mask: "chars",
+				smartWrap: true,
+				charsClass: "char",
+				onSplit: (self) => {
+					restoreKerning(self.chars, kerned);
+					const tween = gsap.to(self.chars, { yPercent: -100, duration, ease, stagger, paused: true });
+					tweens.set(link, tween);
+					return tween;
+				}
+			});
+			const target = link.closest("a, button") || link;
+			target.addEventListener("mouseenter", () => tweens.get(link).timeScale(1).play());
+			target.addEventListener("mouseleave", () => tweens.get(link).timeScale(outSpeed).reverse());
+		});
+	});
 }
 
 const SCREEN_HIDE_SPEED = 2;

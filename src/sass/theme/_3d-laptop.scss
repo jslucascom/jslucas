@@ -4,7 +4,7 @@
 
 html.laptop-hover,
 html.laptop-hover * {
-	cursor: pointer !important;
+	cursor: default !important;
 }
 
 #hero.is-zoomed {
@@ -17,7 +17,7 @@ html.laptop-hover * {
 	z-index: 800;
 
 	canvas {
-		z-index: 800;
+		z-index: inherit;
 	}
 }
 
@@ -27,6 +27,7 @@ html.laptop-hover * {
 	top: 67vh;
 	z-index: -1;
 	mix-blend-mode: soft-light;
+	opacity: var(--laptop-body-fade, 1);
 	transform: translate(-30.7%, -50%) scale(1);
 	translate: var(--laptop-magnet-x, 0px) 0;
 	width: vw(1000);
@@ -36,16 +37,13 @@ html.laptop-hover * {
 #laptop-3d-loading {
 	display: none;
 	position: fixed;
-	top: 0;
-	left: 0;
-	bottom: 0;
-	right: 0;
-	color: white;
-	font-size: 18px;
+	inset: 0;
 	z-index: 9999;
-	background: rgba(0, 0, 0, 0.8);
 	padding: 20px 40px;
 	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.8);
+	font-size: 18px;
+	color: white;
 
 	&.is-visible {
 		display: block;

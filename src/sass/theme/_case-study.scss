@@ -1,37 +1,69 @@
+// ==========================================================================
+// Case study template
+// Type (.title, .lead, .subhead, .body, .overline) comes from _typography,
+// .skill-dot from _components and the gradient palette from _variables.
+// ==========================================================================
+
 $cs-rule: 1px solid $graphite;
-$cs-radius: 16px;
-$cs-shot-radius: 12px;
+$cs-radius: 12px;
+$cs-radius-sm: 8px;
 $cs-parallax: 30%;
+$cs-inset: calc(var(--bs-gutter-x) * 0.5 + 40px);
+$cs-hero-height: max(100svh, 800px);
+// One Figma pixel in the 1512 × 860 desktop hero, fitted to width and height
+$cs-hero-px: min(calc(100vw / 1512), calc(#{$cs-hero-height} / 860));
+$cs-switch-w: 120px;
+$cs-switch-h: 36px;
+
+
+// Page shell
+// --------------------------------------------------------------------------
 
 .case-study {
 	background-color: $ink;
 	color: $linen;
-
-	main.cs-main {
-		position: static;
-		opacity: 1;
-		pointer-events: auto;
-		color: inherit;
-	}
 
 	.container {
 		--bs-gutter-x: clamp(2.5rem, 6.35vw, 6rem);
 		max-width: 1512px;
 
 		@media (max-width: $mobile-max) {
-			--bs-gutter-x: 40px;
+			--bs-gutter-x: #{vw(48)};
 		}
 	}
 
+	@include media-breakpoint-down(md) {
+		.lead,
+		.subhead {
+			font-size: vw(22);
+			line-height: 1.4;
+		}
+	}
 
+	// The shared contact block needs back the section defaults reset below
+	section#contact {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		position: relative;
+		font-size: 2rem;
+
+		.contact-box {
+			padding-bottom: 0;
+		}
+
+		&.section-contact--no-hill {
+			min-height: 0;
+		}
+	}
 
 	section.dock-holder {
 		height: 90px;
 		background-color: transparent;
 	}
-
 }
 
+// Undo the homepage section and Bootstrap reboot defaults (zero specificity)
 :where(.case-study) {
 	section {
 		display: block;
@@ -61,7 +93,6 @@ $cs-parallax: 30%;
 	h3,
 	p {
 		margin: 0;
-		font-style: normal;
 	}
 }
 
@@ -76,29 +107,15 @@ $cs-parallax: 30%;
 	background-color: $ink;
 }
 
-.case-study section#contact {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	position: relative;
-	font-size: 2rem;
-
-	.contact-box {
-		padding-bottom: 0;
-	}
-
-	&.section-contact--no-hill {
-		min-height: 0;
-	}
+.cs-main {
+	position: static;
+	opacity: 1;
+	pointer-events: auto;
+	color: inherit;
 }
 
-.cs-accent {
-	color: $accent-des-sys;
-
-	+.overline__italic {
-		margin-left: 8px;
-	}
-}
+// Layout
+// --------------------------------------------------------------------------
 
 .cs-stack {
 	display: flex;
@@ -106,8 +123,17 @@ $cs-parallax: 30%;
 	gap: clamp(2rem, 3.17vw, 3rem);
 	padding-bottom: clamp(3rem, 5.3vw, 5rem);
 
-	>.cs-overview+* {
+	> .cs-overview + * {
 		margin-top: clamp(1rem, 2.1vw, 2rem);
+	}
+
+	@include media-breakpoint-down(md) {
+		gap: 24px;
+		padding-bottom: 40px;
+
+		> .cs-overview + * {
+			margin-top: 16px;
+		}
 	}
 }
 
@@ -121,30 +147,32 @@ $cs-parallax: 30%;
 	}
 }
 
-.cs-inset-start,
-.cs-inset-end {
-	@include media-breakpoint-up(lg) {
-		--inset: calc(var(--bs-gutter-x) * 0.5 + 40px);
+@include media-breakpoint-up(lg) {
+	.cs-inset-start {
+		padding-left: $cs-inset;
+	}
+
+	.cs-inset-end {
+		padding-right: $cs-inset;
+	}
+
+	@for $i from 1 through 2 {
+		.cs-stagger-#{$i} {
+			margin-top: calc(var(--bs-gutter-y) + #{$i * 80px});
+		}
 	}
 }
 
-.cs-inset-start {
-	@include media-breakpoint-up(lg) {
-		padding-left: var(--inset);
-	}
-}
-
-.cs-inset-end {
-	@include media-breakpoint-up(lg) {
-		padding-right: var(--inset);
-	}
-}
-
-$cs-hero-height: max(100svh, 800px);
+// Hero
+// --------------------------------------------------------------------------
 
 .cs-hero {
 	position: relative;
-	height: clamp(18rem, 34.4vw, 32.5rem);
+	height: vw(96);
+
+	@include media-breakpoint-up(md) {
+		height: clamp(18rem, 34.4vw, 32.5rem);
+	}
 
 	@include media-breakpoint-up(lg) {
 		position: absolute;
@@ -157,9 +185,8 @@ $cs-hero-height: max(100svh, 800px);
 .cs-phones {
 	position: relative;
 	z-index: 3;
-	width: min(80%, 340px);
-	aspect-ratio: 552 / 720;
-	margin: -6rem auto 2rem;
+	aspect-ratio: 345 / 431.25;
+	margin: 0 24px vw(24);
 
 	img {
 		position: absolute;
@@ -178,20 +205,34 @@ $cs-hero-height: max(100svh, 800px);
 		width: 55.4%;
 	}
 
+	@include media-breakpoint-up(md) {
+		width: min(80%, 340px);
+		aspect-ratio: 552 / 720;
+		margin: -6rem auto 2rem;
+	}
+
+	// Figma hero: a 510 × 640 group centred 22 above the hero's centre
 	@include media-breakpoint-up(lg) {
 		position: absolute;
 		left: 50%;
-		top: calc(#{$cs-hero-height} / 2 + 32px);
-		width: min(36.5vw, 552px);
+		top: calc(#{$cs-hero-height} / 2 - 342 * #{$cs-hero-px});
+		width: calc(510 * #{$cs-hero-px});
+		aspect-ratio: 510 / 640;
 		margin: 0;
-		transform: translate(-50%, -50%);
+		transform: translateX(-50%);
 		pointer-events: none;
+
+		.cs-phones__left {
+			width: calc(349 / 510 * 100%);
+		}
+
+		.cs-phones__right {
+			width: calc(285 / 510 * 100%);
+		}
 	}
 }
 
 .cs-overview {
-	padding-top: 0;
-
 	@include media-breakpoint-up(lg) {
 		display: flex;
 		flex-direction: column;
@@ -201,14 +242,14 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	@include media-breakpoint-up(xl) {
-		>.row {
+		> .row {
 			--bs-gutter-x: 0;
 			justify-content: space-between;
 			width: 100vw;
 			margin-inline: calc(50% - 40vw);
-			padding-inline: vw(80);
+			padding-inline: vw(88);
 
-			>[class*="col-"] {
+			> [class*="col-"] {
 				flex: 0 0 auto;
 				width: vw(411);
 				padding-inline: 0;
@@ -220,19 +261,6 @@ $cs-hero-height: max(100svh, 800px);
 		display: flex;
 		flex-direction: column;
 		gap: vw(16);
-	}
-
-	.title {
-		color: $linen;
-	}
-
-	.lead {
-		color: $linen;
-	}
-
-	.body {
-		font-size: vw(16);
-		color: $pebble;
 	}
 }
 
@@ -247,36 +275,36 @@ $cs-hero-height: max(100svh, 800px);
 		justify-content: space-between;
 		gap: 24px;
 		padding-top: 16px;
-		border-top: 0.5px solid $graphite;
-	}
+		border-top: 1px solid $flint;
 
-	&__row {
-		color: $linen;
+		> dt {
+			line-height: 1.6;
+		}
 	}
 
 	&__value {
-		@include font-body;
 		font-size: vw(14);
 		line-height: 1.6;
 		text-align: right;
 		text-wrap: balance;
-		color: $pebble;
 	}
-}
 
-.cs-facts__row:has(.cs-skills) {
-	@include media-breakpoint-up(lg) {
+	&__row:has(.cs-skills) {
 		position: relative;
 
-		>dt {
-			// display: none;
+		> dt {
 			position: absolute;
 			top: 16px;
 			left: 0;
 		}
 
-		>.cs-facts__value {
+		> .cs-facts__value {
 			flex: 1;
+		}
+
+		.cs-skills::before {
+			content: "";
+			width: 64px;
 		}
 	}
 }
@@ -285,32 +313,35 @@ $cs-hero-height: max(100svh, 800px);
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
-	gap: 5px;
-	// padding-left: vw(25);
+	gap: vw(4);
 }
 
 .cs-skill {
-	font-weight: 500;
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	padding: 6px 8px 6px 6px;
-	border: 0.5px solid $graphite;
-	border-radius: 50px;
-	background-color: $carbon;
-	@include font-body;
-	font-size: vw(12);
-	line-height: 1;
-	white-space: nowrap;
-	color: $pebble;
-	letter-spacing: -2%;
+	@include pill;
+	@include pill-size(12, 12, 4, 6, 8, 6);
+
+	.skill-dot {
+		width: var(--dot);
+		height: var(--dot);
+	}
 }
+
+// Section labels: "01 Context"
+.cs-accent {
+	color: $accent-des-sys;
+
+	+ .overline__italic {
+		margin-left: 8px;
+	}
+}
+
+// Media
+// --------------------------------------------------------------------------
 
 .cs-shot {
 	overflow: hidden;
-	margin: 0;
-	border-radius: $cs-shot-radius;
-	background: linear-gradient(132deg, #4D5544 0%, #20261D 100%);
+	border-radius: $cs-radius;
+	background: thumb-gradient(map-get($thumb-gradients, "green"));
 
 	img,
 	video {
@@ -326,27 +357,12 @@ $cs-hero-height: max(100svh, 800px);
 
 	@each $name, $stops in $thumb-gradients {
 		&--#{$name} {
-			background: linear-gradient(132deg, nth($stops, 1) 0%, nth($stops, 2) 100%);
-		}
-	}
-
-	&--static {
-		aspect-ratio: auto;
-		background: none;
-
-		img {
-			top: 0;
-			height: auto;
-			will-change: auto;
-		}
-
-		&.cs-shot--wide {
-			aspect-ratio: auto;
+			background: thumb-gradient($stops);
 		}
 	}
 
 	&--wide {
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 345 / 265;
 
 		@include media-breakpoint-up(md) {
 			aspect-ratio: 1416 / 720;
@@ -356,17 +372,70 @@ $cs-hero-height: max(100svh, 800px);
 	&--square {
 		aspect-ratio: 1;
 	}
+
+	// No parallax: the frame takes the image's own height
+	&--static {
+		aspect-ratio: auto;
+		background: none;
+
+		img {
+			top: 0;
+			height: auto;
+			will-change: auto;
+		}
+	}
+}
+
+.cs-system__img,
+.cs-roadmap__img,
+.cs-ds__img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+// Cards and panels
+// --------------------------------------------------------------------------
+
+.cs-card,
+.cs-panel {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 20px;
+	border: $cs-rule;
+	border-radius: $cs-radius-sm;
+
+	@include media-breakpoint-up(md) {
+		gap: 32px;
+		border-radius: $cs-radius;
+	}
+}
+
+.cs-card__label,
+.cs-panel__head {
+	padding-bottom: 12px;
+	border-bottom: $cs-rule;
+}
+
+// Subhead + body copy groups
+.cs-card__copy,
+.cs-tier__copy,
+.cs-decision,
+.cs-panel__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	@include media-breakpoint-up(md) {
+		gap: 12px;
+	}
 }
 
 .cs-card {
 	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	gap: 2rem;
-	padding: vw(24);
-	border: $cs-rule;
-	border-radius: $cs-radius;
 
 	@include media-breakpoint-up(md) {
 		padding: vw(32);
@@ -380,24 +449,8 @@ $cs-hero-height: max(100svh, 800px);
 		height: 100%;
 	}
 
-	&__label {
-		padding-bottom: 12px;
-		border-bottom: $cs-rule;
-	}
-
-	&__copy {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-
-		.body {
-			font-size: vw(16);
-			color: $pebble;
-		}
-
-		p+p {
-			margin-top: 4px;
-		}
+	&__copy p + p {
+		margin-top: 4px;
 	}
 
 	&__arrow {
@@ -412,31 +465,9 @@ $cs-hero-height: max(100svh, 800px);
 			display: block;
 		}
 	}
-
-}
-
-.cs-stagger-1 {
-	@include media-breakpoint-up(lg) {
-		margin-top: calc(var(--bs-gutter-y) + 80px);
-	}
-}
-
-.cs-stagger-2 {
-	@include media-breakpoint-up(lg) {
-		margin-top: calc(var(--bs-gutter-y) + 160px);
-	}
 }
 
 .cs-panel {
-	display: flex;
-	flex-direction: column;
-	align-items: stretch;
-	justify-content: space-between;
-	gap: 32px;
-	padding: 24px;
-	border: $cs-rule;
-	border-radius: $cs-radius;
-
 	@include media-breakpoint-up(md) {
 		padding: 32px;
 	}
@@ -445,30 +476,41 @@ $cs-hero-height: max(100svh, 800px);
 		min-height: 400px;
 	}
 
-	&__head {
-		padding-bottom: 12px;
-		border-bottom: $cs-rule;
-	}
-
 	&.lone-panel {
-		min-height: 0px;
+		min-height: 0;
 	}
 
 	&.cs-decisions {
 		justify-content: flex-start;
 	}
 
-	&:has(.cs-decision) {
+	&:has(.cs-decision),
+	&--tall:has(.cs-system) {
 		@include media-breakpoint-up(md) {
 			padding: 40px;
 		}
 	}
-}
 
-.cs-panel--tall:has(.cs-system) {
-	@include media-breakpoint-up(md) {
-		gap: 40px;
-		padding: 40px;
+	&--tall:has(.cs-system) {
+		@include media-breakpoint-up(md) {
+			gap: 40px;
+		}
+	}
+
+	> .row:has(> .cs-decision) {
+		--bs-gutter-x: 40px;
+		--bs-gutter-y: 32px;
+		align-items: flex-start;
+
+		@include media-breakpoint-down(md) {
+			--bs-gutter-y: 20px;
+		}
+	}
+
+	&__intro {
+		@include media-breakpoint-up(lg) {
+			padding: 40px vw(320);
+		}
 	}
 }
 
@@ -495,27 +537,19 @@ $cs-hero-height: max(100svh, 800px);
 			padding: 80px;
 		}
 	}
+}
+
+.cs-roadmap {
+	overflow-x: auto;
 
 	&__img {
-		display: block;
-		width: 100%;
-		height: auto;
+		min-width: 48rem;
+		max-width: none;
 	}
 }
 
-.cs-tier__copy {
-	.subhead {
-		color: $linen;
-	}
-
-	.subhead+.body {
-		margin-top: 12px;
-	}
-
-	.body {
-		color: $pebble;
-	}
-}
+// Brand switch (Fiskars)
+// --------------------------------------------------------------------------
 
 .cs-switch {
 	display: flex;
@@ -524,7 +558,7 @@ $cs-hero-height: max(100svh, 800px);
 	gap: 16px;
 	min-width: 0;
 
-	>.overline {
+	> .overline {
 		@include media-breakpoint-up(md) {
 			padding-left: 40px;
 		}
@@ -533,18 +567,18 @@ $cs-hero-height: max(100svh, 800px);
 	&__track {
 		position: relative;
 		display: flex;
-		cursor: pointer;
 		padding: 8px;
 		border-radius: 100px;
-		background-image: linear-gradient(155deg, #B4B2B1 0%, #9E9994 100%);
+		background-image: thumb-gradient(map-get($thumb-gradients, "pebble"));
+		cursor: default;
 
 		&::before {
 			content: '';
 			position: absolute;
 			top: 8px;
 			left: 8px;
-			width: 120px;
-			height: 36px;
+			width: $cs-switch-w;
+			height: $cs-switch-h;
 			border-radius: 64px;
 			background-color: $linen;
 			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(103, 110, 118, 0.1);
@@ -552,12 +586,11 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	&__opt {
-		@include font-sans;
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: 120px;
-		height: 36px;
+		width: $cs-switch-w;
+		height: $cs-switch-h;
 		border-radius: 64px;
 		font-size: vw(12);
 		font-style: italic;
@@ -566,17 +599,27 @@ $cs-hero-height: max(100svh, 800px);
 		line-height: 1;
 		text-transform: uppercase;
 		color: $ink;
-		cursor: pointer;
+		cursor: default;
 	}
 
-	#brand-core:focus-visible~.cs-switch__track label[for='brand-core'],
-	#brand-fiskars:focus-visible~.cs-switch__track label[for='brand-fiskars'] {
+	#brand-core:focus-visible ~ .cs-switch__track label[for='brand-core'],
+	#brand-fiskars:focus-visible ~ .cs-switch__track label[for='brand-fiskars'] {
 		outline: 2px solid $accent-branding;
 		outline-offset: 2px;
 	}
 
-	&:has(#brand-fiskars:checked) &__track::before {
-		transform: translateX(120px);
+	&:has(#brand-fiskars:checked) {
+		.cs-switch__track::before {
+			transform: translateX($cs-switch-w);
+		}
+
+		.cs-ds__img--core {
+			clip-path: inset(0 100% 0 0);
+		}
+
+		.cs-ds__img--fiskars {
+			clip-path: inset(0 0 0 0);
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -604,9 +647,6 @@ $cs-hero-height: max(100svh, 800px);
 	}
 
 	&__img {
-		display: block;
-		width: 100%;
-		height: auto;
 		max-width: none;
 		clip-path: inset(0 0 0 0);
 	}
@@ -622,157 +662,123 @@ $cs-hero-height: max(100svh, 800px);
 	}
 }
 
-.cs-switch:has(#brand-fiskars:checked) {
-	.cs-ds__img--core {
-		clip-path: inset(0 100% 0 0);
-	}
-
-	.cs-ds__img--fiskars {
-		clip-path: inset(0 0 0 0);
-	}
-}
-
-.cs-panel>.row:has(> .cs-decision) {
-	--bs-gutter-x: 40px;
-	--bs-gutter-y: 32px;
-	align-items: flex-start;
-}
-
-.cs-decision {
-	.subhead+.body {
-		margin-top: 12px;
-	}
-
-	.body {
-		font-size: vw(16);
-		color: $pebble;
-	}
-}
+// Previous / next project
+// --------------------------------------------------------------------------
 
 .cs-pager {
 	padding-block: 64px;
 	background-color: $linen;
 	color: $ink;
 
-	.skill-dot {
-		width: vw(12);
-		height: vw(12);
+	&__item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 	}
 
 	&__dir {
-		@include font-display-serif;
+		@include font-serif;
 		margin-bottom: vw(24);
 		font-size: vw(40);
 		font-weight: 200;
 		line-height: 1.2;
 		text-align: center;
+		text-wrap: balance;
 	}
 
-	&__card {
+	.gallery-card {
+		width: 100%;
 		max-width: 414px;
-	}
-
-	&__thumb {
-		aspect-ratio: 414 / 310;
-		overflow: hidden;
-		border-radius: 8px;
-		background-color: $ink;
-		background-image: var(--thumb-bg, none);
-
-		img {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-		}
-	}
-
-	&__name {
-		@include font-display-sans;
-		font-size: vw(22);
-		font-weight: 400;
-		line-height: 1.6;
 		color: $ink;
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		&__thumb img {
-			transition: transform 0.4s ease;
+	.gallery-card__media {
+		aspect-ratio: 414 / 310;
+	}
+
+	@include media-breakpoint-down(md) {
+		padding-block: vw(40);
+
+		.row {
+			--bs-gutter-y: #{vw(40)};
 		}
 
-		&__link:hover &__thumb img {
-			transform: scale(1.04);
+		&__item {
+			align-items: flex-start;
+		}
+
+		&__dir {
+			margin-bottom: vw(16);
+			font-size: vw(36);
+			font-weight: 100;
+			text-align: left;
+		}
+
+		.gallery-card {
+			max-width: none;
+		}
+
+		.gallery-card__media {
+			aspect-ratio: 345 / 260;
+			border-radius: vw(8);
+		}
+
+		.gallery-card__title {
+			font-size: vw(22);
+			line-height: 1.4;
+		}
+
+		.gallery-card__tags {
+			gap: vw(4);
+
+			li {
+				width: vw(12);
+				height: vw(12);
+			}
 		}
 	}
 }
 
-.cs-panel__intro {
-	@include media-breakpoint-up(lg) {
-		padding: 40px vw(320);
-	}
-
-	.subhead+.body {
-		margin-top: 12px;
-	}
-
-	.body {
-		font-size: vw(16);
-		color: $pebble;
-	}
-}
-
-.cs-roadmap {
-	overflow-x: auto;
-
-	&__img {
-		display: block;
-		width: 100%;
-		min-width: 48rem;
-		height: auto;
-		max-width: none;
-	}
-}
+// Intro motion
+// --------------------------------------------------------------------------
 
 $cs-drop-time: 2.2s;
 $cs-drop-ease: cubic-bezier(.22, 1, .36, 1);
-@media (prefers-reduced-motion: no-preference) {
-	.case-study {
+$cs-phone-delays: (left: .25s, right: .1s);
+$cs-rise-delays: (title: .55s, lead: .62s, body: .69s);
 
-		.cs-overview .title,
-		.cs-overview .lead,
-		.cs-overview .body,
-		.cs-overview .cs-facts__row {
+@media (prefers-reduced-motion: no-preference) {
+	.cs-overview {
+		.title,
+		.lead,
+		.body,
+		.cs-facts__row {
 			animation: cs-rise 1.1s cubic-bezier(.16, 1, .3, 1) both;
 		}
 
-		.cs-phones__left {
-			animation: cs-drop $cs-drop-time $cs-drop-ease .25s both,
-			cs-float 6s ease-in-out calc(.25s + #{$cs-drop-time} * .6) infinite;
-		}
-
-		.cs-phones__right {
-			animation: cs-drop $cs-drop-time $cs-drop-ease .1s both,
-			cs-float 6s ease-in-out calc(.1s + #{$cs-drop-time} * .6) infinite;
-			--float-tilt: -.8deg;
-		}
-
-		.cs-overview .title {
-			animation-delay: .55s;
-		}
-
-		.cs-overview .lead {
-			animation-delay: .62s;
-		}
-
-		.cs-overview .body {
-			animation-delay: .69s;
+		@each $class, $delay in $cs-rise-delays {
+			.#{$class} {
+				animation-delay: $delay;
+			}
 		}
 
 		@for $i from 1 through 6 {
-			.cs-overview .cs-facts__row:nth-child(#{$i}) {
+			.cs-facts__row:nth-child(#{$i}) {
 				animation-delay: #{.6 + $i * .06}s;
 			}
 		}
+	}
+
+	@each $side, $delay in $cs-phone-delays {
+		.cs-phones__#{$side} {
+			translate: 0 var(--parallax, 0px);
+			animation: cs-drop $cs-drop-time $cs-drop-ease $delay backwards,
+				cs-float 6s ease-in-out calc(#{$delay} + #{$cs-drop-time} * .6) infinite;
+		}
+	}
+
+	.cs-phones__right {
+		--float-tilt: -.8deg;
 	}
 }
 
@@ -790,148 +796,12 @@ $cs-drop-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
 @keyframes cs-float {
-
 	0%,
 	100% {
-		transform: translateY(var(--parallax, 0px));
+		transform: none;
 	}
 
 	50% {
-		transform: translateY(calc(var(--parallax, 0px) - 10px)) rotate(var(--float-tilt, -1deg));
-	}
-}
-
-.cs-placeholder {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 100%;
-	padding: 1.5rem;
-	border: 1px dashed rgba($white, 0.25);
-	border-radius: $cs-radius;
-	background: rgba($white, 0.04);
-	text-align: center;
-
-	&__label {
-		font-size: 0.875rem;
-		letter-spacing: 0.04em;
-		color: rgba($white, 0.55);
-	}
-
-	.cs-phones>& {
-		position: absolute;
-		height: auto;
-		padding: 1rem;
-		background: $ink;
-	}
-
-	.cs-system>& {
-		height: auto;
-	}
-}
-
-@include media-breakpoint-down(md) {
-	.cs-hero {
-		height: vw(96);
-	}
-
-	.cs-phones {
-		width: auto;
-		aspect-ratio: 345 / 431.25;
-		margin: 0 24px vw(40);
-	}
-
-	.case-study .cs-main.container {
-		--bs-gutter-x: 48px;
-	}
-
-	.cs-stack {
-		gap: 24px;
-		padding-bottom: 40px;
-
-		>.cs-overview+* {
-			margin-top: 16px;
-		}
-	}
-
-	.cs-overview .title {
-		font-size: vw(48);
-	}
-
-	.case-study .lead,
-	.case-study .subhead {
-		font-size: vw(22);
-		line-height: 1.4;
-	}
-
-	.cs-facts__row {
-		padding-top: 12px;
-	}
-
-	.cs-facts dt {
-		text-transform: none;
-	}
-
-	.cs-facts__row:has(.cs-skills) {
-		flex-direction: column;
-		gap: 12px;
-
-		.cs-facts__value {
-			width: 100%;
-		}
-
-		.cs-skills {
-			justify-content: flex-start;
-		}
-	}
-
-	.cs-shot--wide:not(.cs-shot--static) {
-		aspect-ratio: 345 / 265;
-	}
-
-	.cs-card,
-	.cs-panel {
-		gap: 20px;
-		padding: 20px;
-		border-radius: 8px;
-	}
-
-	.cs-card__copy {
-		gap: 8px;
-	}
-
-	.cs-panel__intro .subhead+.body,
-	.cs-decision .subhead+.body {
-		margin-top: 8px;
-	}
-
-	.cs-panel>.row:has(> .cs-decision) {
-		--bs-gutter-y: 20px;
-	}
-
-	.cs-pager {
-		padding-block: 24px;
-
-		>.container {
-			--bs-gutter-x: 48px;
-		}
-
-		.row {
-			--bs-gutter-y: 24px;
-		}
-
-		&__link {
-			align-items: flex-start !important;
-		}
-
-		&__dir {
-			margin-bottom: vw(16);
-			font-size: vw(40);
-			text-align: left;
-		}
-
-		&__card {
-			max-width: none;
-		}
+		transform: translateY(-10px) rotate(var(--float-tilt, -1deg));
 	}
 }

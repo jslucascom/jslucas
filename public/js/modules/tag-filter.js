@@ -2,6 +2,7 @@
 import { scrollToPortfolio } from "/jslucas/js/modules/scroll-controls.js";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const GLIDE_FALLBACK = 2.5;
 const SHUT = "inset(0% 0% 100% 0%)";
 const OPEN = "inset(0% 0% 0% 0%)";
 
@@ -77,6 +78,9 @@ export function initTagFilter() {
 		const showAll = !selected || selected.id === "all";
 		const matches = showAll ? items : items.filter((item) => item.classList.contains(selected.id));
 
+		// Out where they are, glide back to the start of the row while hidden, then in at
+		// their new places (the row's scrub would otherwise slide them in mid-reveal)
+		const run = ++filterRun;
 		tl?.kill();
 		tl = gsap.timeline()
 			.add(cardsOut(visible(), speed()))
@@ -84,10 +88,18 @@ export function initTagFilter() {
 				items.forEach((item) => item.classList.toggle("is-visible", matches.includes(item)));
 				hideCards(matches);
 				ScrollTrigger.refresh();
-				scrollToPortfolio();
-			})
-			.add(cardsIn(matches, speed()));
+				let shown = false;
+				const show = () => {
+					if (shown || run !== filterRun) return;
+					shown = true;
+					tl = cardsIn(matches, speed());
+				};
+				// Fallback: a glide cut short by the user never completes
+				gsap.delayedCall(GLIDE_FALLBACK, show);
+				scrollToPortfolio({ onComplete: show });
+			});
 	}
+	let filterRun = 0;
 
 	radios.forEach((radio) => radio.addEventListener("change", updateFilters));
 }

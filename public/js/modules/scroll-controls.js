@@ -1,7 +1,7 @@
 
 import { initDockPark } from "/jslucas/js/modules/dock-park.js";
 import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, laptopSpinFills, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
-import { initTextSplit, getSplitTween, revealSplitText, hideSplitText } from "/jslucas/js/modules/split-text.js";
+import { initTextSplit, getSplitTween, revealSplitText, hideSplitText, SPLIT_ADDED } from "/jslucas/js/modules/split-text.js";
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initPreloader } from "/jslucas/js/modules/preloader.js";
 import { initPageExit } from "/jslucas/js/modules/page-exit.js";
@@ -13,10 +13,16 @@ const PHONE = "(max-width: 1023.98px)";
 const DESKTOP = "(min-width: 1024px)";
 const isPhone = () => window.matchMedia(PHONE).matches;
 
+// True while the scroll is moved to make up for a layout change (the hero leaving):
+// triggers skip that move and the refresh after it measures layout and scroll together
+let layoutJump = false;
+
 function initSmoothScroll() {
 	if (typeof Lenis === "undefined") return;
 	lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1.1 });
-	lenis.on("scroll", ScrollTrigger.update);
+	lenis.on("scroll", () => {
+		if (!layoutJump) ScrollTrigger.update();
+	});
 	gsap.ticker.add((time) => lenis.raf(time * 1000));
 	gsap.ticker.lagSmoothing(0);
 }
@@ -87,16 +93,21 @@ function initTextRevealInline(block, splitReady) {
 	});
 	mm.add(DESKTOP, () => {
 		const start = () => sectionDestY(section) - window.innerHeight * REVEAL_LEAD_VH / 100;
-		ScrollTrigger.create({
+		const sync = (self) => {
+			const progress = self.progress * texts.length;
+			texts.forEach((el, i) => getSplitTween(el)?.progress(gsap.utils.clamp(0, 1, progress - i)));
+		};
+		const st = ScrollTrigger.create({
 			trigger: block,
 			start,
 			end: () => start() + window.innerHeight * REVEAL_SPAN_VH / 100,
 			invalidateOnRefresh: true,
-			onUpdate: (self) => {
-				const progress = self.progress * texts.length;
-				texts.forEach((el, i) => getSplitTween(el)?.progress(gsap.utils.clamp(0, 1, progress - i)));
-			}
+			onUpdate: sync,
+			onRefresh: sync
 		});
+		const onAdded = () => sync(st);
+		document.addEventListener(SPLIT_ADDED, onAdded);
+		return () => document.removeEventListener(SPLIT_ADDED, onAdded);
 	});
 }
 
@@ -346,20 +357,25 @@ function initInstantReveal() {
 	document.querySelectorAll(selector).forEach((el) => {
 		if (usp?.contains(el)) return;
 		if (el.closest(".intro-title__badge")) return;
-		ScrollTrigger.create({
+		const st = ScrollTrigger.create({
 			trigger: el,
 			start: "top 80%",
 			onEnter: () => revealSplitText(el),
 			onLeaveBack: () => hideSplitText(el)
 		});
+		document.addEventListener(SPLIT_ADDED, () => {
+			if (st.progress > 0 || st.scroll() >= st.start) getSplitTween(el)?.progress(1);
+		});
 	});
 }
 
-export function scrollToPortfolio() {
+export function scrollToPortfolio({ onComplete } = {}) {
 	const portfolio = document.querySelector("#portfolio");
-	if (!portfolio) return;
-	smoothScrollTo(sectionDestY(portfolio));
+	if (!portfolio) return onComplete?.();
 	portfolio.querySelector(".horizontal-scroll__track")?.scrollTo({ left: 0 });
+	const destY = sectionDestY(portfolio);
+	if (Math.abs(destY - window.scrollY) < 2) return onComplete?.();
+	smoothScrollTo(destY, { onComplete });
 }
 
 function initHorizontalScrollStage(stage) {
@@ -369,7 +385,8 @@ function initHorizontalScrollStage(stage) {
 
 	const scrollDistance = () => {
 		const style = getComputedStyle(row);
-		return track.scrollWidth - row.clientWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+		// Never negative: a filtered row narrower than the screen would push the track right
+		return Math.max(0, track.scrollWidth - row.clientWidth + parseFloat(style.paddingLeft) + parseFloat(style.paddingRight));
 	};
 	const mm = gsap.matchMedia();
 	mm.add(DESKTOP, () => {
@@ -462,6 +479,7 @@ function initScrollStages(splitReady) {
 }
 
 const DOCK_LANDED = 0.2;
+const BRAND_REVEAL = { duration: 0.9, connectLead: 0.15 };
 
 
 function initDock() {
@@ -473,9 +491,10 @@ function initDock() {
 
 	maskRevealOnHeroActive(dock);
 	const logo = document.querySelector("#brand-mark");
-	if (logo) maskRevealOnHeroActive(logo, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
+	if (logo) maskRevealOnHeroActive(logo, { delay: uspRevealDelay, duration: BRAND_REVEAL.duration, ease: "power2.inOut" });
 	const connect = document.querySelector("#screen #header-connect");
-	if (connect) maskRevealOnHeroActive(connect, { delay: uspRevealDelay, duration: 0.9, ease: "power2.inOut" });
+	const connectDelay = () => uspRevealDelay() + (logo ? BRAND_REVEAL.duration - BRAND_REVEAL.connectLead : 0);
+	if (connect) maskRevealOnHeroActive(connect, { delay: connectDelay, duration: 0.9, ease: "power2.inOut" });
 
 	initDockPark(dock, main);
 
@@ -614,11 +633,12 @@ const VALUES_PARALLAX = {
 function initValuesParallax() {
 	const logo = document.querySelector(".values-logo");
 	if (!logo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-	if (isPhone()) return;
 	const { from, to, start, end, scrub } = VALUES_PARALLAX;
-	gsap.fromTo(logo, { yPercent: from }, {
-		yPercent: to, ease: "none",
-		scrollTrigger: { trigger: logo.parentElement, start, end, scrub, invalidateOnRefresh: true }
+	gsap.matchMedia().add(DESKTOP, () => {
+		gsap.fromTo(logo, { yPercent: from }, {
+			yPercent: to, ease: "none",
+			scrollTrigger: { trigger: logo.parentElement, start, end, scrub, invalidateOnRefresh: true }
+		});
 	});
 }
 
@@ -672,8 +692,12 @@ function initHeroReveal() {
 		document.documentElement.classList.add("hero-gone");
 		if (introLockWanted()) lockScroll(introLockTime());
 		if (scrollLock) capScroll(true);
+		// Skipped by triggers: read against the old layout, this jump back by the hero's
+		// height looked like leaving the section, and the work cards hid and replayed
+		layoutJump = true;
 		if (lenis) lenis.scrollTo(past, { immediate: true, force: true });
 		else window.scrollTo(0, past);
+		layoutJump = false;
 		ScrollTrigger.refresh();
 		landedSnap = ScrollTrigger.create({
 			start: 0,

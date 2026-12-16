@@ -8,8 +8,7 @@
 	}
 }
 
-.line-mask,
-.word-mask {
+.line-mask {
 	padding-right: 0.15em;
 	margin-right: -0.15em;
 }
@@ -23,4 +22,16 @@
 	--ticker-shift: .1em;
 	overflow-y: visible !important;
 	clip-path: inset(var(--ticker-shift) -1em calc(1lh - var(--ticker-slot, 1lh) - var(--ticker-shift)) -1em);
+}
+
+[ticker-hover] .char-mask {
+	overflow-x: visible !important;
+	overflow-y: visible !important;
+	clip-path: inset(0 -1em);
+	line-height: 1.3;
+	margin-block: -.15em;
+}
+
+[ticker-hover] .char {
+	text-shadow: 0 1lh currentColor;
 }

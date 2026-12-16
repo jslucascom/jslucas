@@ -33,6 +33,8 @@ const FIT = { fov: 45, aspect: 16 / 10 };
 
 const FLOAT = { amount: 0.1, speed: 0.0005 };
 const REST_FADE = 0.15;
+const CUE_FADE = 0.2;
+const CUE_SCALE = 1.1;
 
 const HOVER = { lift: 0.18, lid: 16.5, ease: 0.12 };
 const HOVER_PAD = 0.02;
@@ -362,6 +364,7 @@ function prepareModel(gltf) {
 			child.material.color.multiplyScalar(0.8);
 		}
 	});
+	collectBodyMaterials(screenMaterial);
 
 	const box = new THREE.Box3().setFromObject(laptop);
 	const size = box.getSize(new THREE.Vector3());
@@ -369,8 +372,44 @@ function prepareModel(gltf) {
 	laptop.position.z = -box.getCenter(new THREE.Vector3()).z * baseScale * rest.scale;
 
 	scene.add(laptop);
+	warmBodyFade();
 	centreRestPose();
 }
+
+// Fading the body switches its materials to transparent, which needs new shader
+// programs. Built mid-handover they stalled the 3D layer for a frame (a visible flash
+// on phones), so build them now: three keeps both versions on each material.
+function warmBodyFade() {
+	if (!renderer || !bodyMaterials.length) return;
+	setBodyFade(0.5);
+	renderer.compile(scene, camera);
+	setBodyFade(1);
+}
+
+// Everything but the screen fades out over the end of the zoom, so the laptop melts
+// away around the page rather than vanishing when the hero is hidden.
+let bodyMaterials = [];
+let bodyFade = 1;
+function collectBodyMaterials(screenMaterial) {
+	const found = new Set();
+	laptop.traverse((child) => {
+		if (!child.isMesh || child === screenOverlay?.mesh) return;
+		[].concat(child.material).forEach((m) => m && m !== screenMaterial && found.add(m));
+	});
+	bodyMaterials = [...found].map((m) => ({ m, opacity: m.opacity, transparent: m.transparent }));
+}
+function setBodyFade(o) {
+	if (o === bodyFade) return;
+	const toggled = (o < 1) !== (bodyFade < 1);
+	bodyFade = o;
+	laptopEl?.style.setProperty('--laptop-body-fade', o);
+	bodyMaterials.forEach(({ m, opacity, transparent }) => {
+		m.opacity = opacity * o;
+		m.transparent = transparent || o < 1;
+		if (toggled) m.needsUpdate = true;
+	});
+}
+const smooth = (k) => k * k * (3 - 2 * k);
 
 const MOBILE_MAX = 1023.98;
 
@@ -617,6 +656,7 @@ function applyLaptopZoom() {
 		ty = ay + (oy - ay + ty) * m - oy;
 		S *= m;
 	}
+	setBodyFade(1 - smooth(isBanded(screenBand()) ? zoomPush() : zoomProgress));
 	laptopEl.style.setProperty('--laptop-zoom', S);
 	laptopEl.style.setProperty('--laptop-zoom-x', tx + 'px');
 	laptopEl.style.setProperty('--laptop-zoom-y', ty + 'px');
@@ -637,11 +677,16 @@ function unlifted(fn) {
 	try { return fn(); } finally { spinLift = was; }
 }
 const quadMidY = (quad) => quad.reduce((sum, [, y]) => sum + y, 0) / 4;
-const fullTopPx = (band) => band.top;
+// Where the full-width screen band sits once the zoom has moved it: centred, unless the
+// spin ended above the centre, in which case it keeps that height rather than dropping.
+let openTop = null;
+const fullTopPx = (band) => openTop ?? band.top;
 function liftFor(t, unliftedY) {
 	const band = screenBand();
 	if (!isBanded(band) || !openNdc || !restNdc) return 0;
-	const from = quadMidY(toScreenPx(restNdc)), goal = quadMidY(toScreenPx(openNdc));
+	// The screen only ever rises (or holds) into the open pose: when it rests above
+	// the centre, it opens at that height instead of dropping to the centre.
+	const from = quadMidY(toScreenPx(restNdc)), goal = Math.min(quadMidY(toScreenPx(openNdc)), from);
 	const k = Math.min(t / REST_FADE, 1), hold = k * k * (3 - 2 * k);
 	return hold * (from + (goal - from) * t * t * (3 - 2 * t) - unliftedY);
 }
@@ -723,6 +768,8 @@ function poseDomScreen() {
 		endLift = liftFor(1, quadMidY(toScreenPx(openNdc)));
 		setSpinLift(endLift);
 		const quad = toScreenPx(openNdc).map(([x, y]) => [x, y + endLift]);
+		const band = screenBand();
+		openTop = Math.max(0, Math.min(band.top, quadMidY(quad) - band.h / 2));
 		zoomFrom = measureZoomFrom(quad);
 		zoomEnd = measureZoomEnd(quad, zoomFrom.scale);
 		zoomProgress = p;
@@ -730,9 +777,21 @@ function poseDomScreen() {
 	applyLaptopZoom();
 	if (spinProgress < 1) flatSince = 0;
 	else if (!flatSince) flatSince = performance.now();
-	if (screenOverlay?.mesh.material.map) screenOverlay.mesh.visible = !flatSince || performance.now() - flatSince < SCREEN_OVERLAP_MS;
+	if (screenOverlay?.mesh.material.map) screenOverlay.mesh.visible = (!flatSince || performance.now() - flatSince < SCREEN_OVERLAP_MS) && zoomPush() === 0;
 
 	const band = screenBand(), banded = isBanded(band);
+	const fade = spinProgress > 0 ? String(1 - spinProgress) : '';
+	heroFade().forEach((el) => (el.style.opacity = fade));
+	const scrollCue = document.querySelector('#hero .hero__scroll');
+	if (scrollCue) {
+		// Desktop: the cue fades with the heading. Phones: the circle fades out and grows
+		// 1 → CUE_SCALE over the start of the spin, driven per frame rather than by a CSS
+		// transition (which iOS Safari skipped, so the circle just vanished).
+		const desktop = window.innerWidth > MOBILE_MAX;
+		const k = smooth(Math.min(spinProgress / CUE_FADE, 1));
+		scrollCue.style.opacity = desktop ? fade : spinProgress > 0 ? String(1 - k) : '';
+		scrollCue.style.scale = !desktop && spinProgress > 0 ? String(1 + (CUE_SCALE - 1) * k) : '';
+	}
 	const zooming = zoomProgress > 0 && spinProgress === 1;
 	if (zooming) setSpinLift(endLift);
 	const opaque = banded && zooming ? '1' : '';
@@ -761,10 +820,6 @@ function poseDomScreen() {
 		domScreen.style.clipPath = `inset(0 0 ${band.H - band.h}px 0)`;
 		return;
 	}
-	const fade = spinProgress > 0 ? String(1 - spinProgress) : '';
-	heroFade().forEach((el) => (el.style.opacity = fade));
-	const scrollCue = document.querySelector('#hero .hero__scroll');
-	if (scrollCue) scrollCue.style.opacity = window.innerWidth > MOBILE_MAX ? fade : '';
 
 	const edge = spinProgress === 1 && zoomProgress > 0 ? 0 : band.top;
 	domScreen.style.clipPath = edge > 0.5 ? `inset(${edge}px 0)` : '';

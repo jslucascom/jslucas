@@ -1,4 +1,5 @@
-
+// Scale a Figma pixel value with the page: --px is 1/1512 of the viewport on
+// desktop and 1/390 (clamped) on mobile, see _global.scss
 @function vw($value) {
 	@return calc(#{$value} * var(--px));
 }
@@ -7,27 +8,52 @@
 	@return calc($value / 1512 * 100vw);
 }
 
-$mobile-max: 1023.98px;
-
-$font-general-sans: 'General Sans', system-ui, sans-serif;
-$font-ivypresto: 'ivypresto-display', 'IvyPresto Display', 'NeoForma Serif', Georgia, serif;
-
-@mixin font-body {
-	font-family: $font-general-sans;
+// Mobile page scale, for places that redefine --px locally
+@function vw-page($value) {
+	@return calc(#{$value} * clamp(.9px, calc(100vw / 390), 1.6px));
 }
 
+$mobile-max: 1023.98px;
+
+// Fonts
+// --------------------------------------------------------------------------
+
+$font-sans: 'General Sans', system-ui, sans-serif;
+$font-serif: 'ivypresto-display', 'IvyPresto Display', 'NeoForma Serif', Georgia, serif;
+
 @mixin font-sans {
-	font-family: $font-general-sans;
+	font-family: $font-sans;
+}
+
+@mixin font-serif {
+	font-family: $font-serif;
 }
 
 @mixin font-display {
 	font-family: 'SFC Steal Deal', system-ui, sans-serif;
 }
 
-@mixin font-display-serif {
-	font-family: $font-ivypresto;
+// Skill pill: the homepage filter (.tag-button) and case study (.cs-skill).
+// Size the dot with var(--dot).
+// --------------------------------------------------------------------------
+
+@mixin pill {
+	display: inline-flex;
+	align-items: center;
+	border: .5px solid $flint;
+	border-radius: 50px;
+	background-color: $carbon;
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0;
+	white-space: nowrap;
+	color: $pebble;
 }
 
-@mixin font-display-sans {
-	font-family: $font-general-sans;
+// Figma sizes: padding is top/bottom, right, left (left is next to the dot)
+@mixin pill-size($font, $dot, $gap, $pad-y, $pad-r, $pad-l) {
+	gap: vw($gap);
+	padding: vw($pad-y) vw($pad-r) vw($pad-y) vw($pad-l);
+	font-size: vw($font);
+	--dot: #{vw($dot)};
 }

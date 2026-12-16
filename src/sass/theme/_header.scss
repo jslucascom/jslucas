@@ -1,3 +1,98 @@
+body {
+	.header {
+		--logo-h: 40px;
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 10;
+		translate: 0 var(--screen-band-top, 0px);
+		padding-top: 24px;
+		padding-bottom: 0;
+
+		> .row {
+			flex-wrap: nowrap;
+			align-items: center;
+			min-height: var(--logo-h);
+		}
+
+		.header__start,
+		.header__end {
+			flex: 1 1 0;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+		}
+
+		.header__end {
+			justify-content: flex-end;
+		}
+
+		.header__start + .col {
+			flex: none;
+			width: auto;
+		}
+	}
+
+	.header--brand {
+		pointer-events: none;
+
+		#brand-mark {
+			pointer-events: auto;
+		}
+	}
+
+	// Logo: the light copy shows only inside the --inv-a/--inv-b band
+	#brand-mark {
+		position: relative;
+		display: block;
+		width: 136px;
+		height: 40px;
+
+		.site-logo {
+			position: relative;
+			display: flex;
+			justify-content: center;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			border-radius: 50%;
+		}
+
+		.site-logo > img {
+			width: 100%;
+			height: 100%;
+			object-fit: fill;
+			mask-image: linear-gradient(to bottom,
+					#000 var(--inv-a, 0px), transparent var(--inv-a, 0px),
+					transparent var(--inv-b, 0px), #000 var(--inv-b, 0px));
+		}
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border: max(1.6px, #{vw(2.4)}) solid $linen;
+			border-radius: 50%;
+			pointer-events: none;
+			mask-image: $inv-band;
+		}
+
+		.site-logo__light {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: 50%;
+			transform: translateX(-50%);
+			aspect-ratio: 2000 / 600;
+			background-color: $linen;
+			mask-image: url('/jslucas/images/logo/jslucas-logo-dark-oval-flat.svg'), $inv-band;
+			mask-size: 100% 100%;
+			mask-repeat: no-repeat;
+			mask-composite: intersect;
+			pointer-events: none;
+		}
+	}
+}
 
 .header-back,
 .header-actions {
@@ -5,12 +100,19 @@
 	align-items: center;
 }
 
+.header-actions {
+	justify-content: flex-end;
+	gap: 24px;
+
+	@media (max-width: $mobile-max) {
+		gap: 12px;
+	}
+}
+
 .header-link {
-	@include font-display-sans;
 	height: 32px;
 	padding: 0 8px;
 	border-radius: 4px;
-	background-color: transparent;
 	font-size: max(14px, #{vw(14)});
 	font-weight: 600;
 	line-height: 1;
@@ -27,6 +129,7 @@
 	}
 }
 
+// Header links sit on linen until the header passes over a dark section
 .header .header-link,
 .header .connect > .connect__pill {
 	color: $ink;
@@ -44,6 +147,7 @@
 	}
 }
 
+// After .header-link: the back link is both
 .header-back {
 	view-transition-name: header-back;
 	gap: 4px;
@@ -52,16 +156,5 @@
 
 	&__arrow {
 		flex: none;
-		color: currentColor;
 	}
 }
-
-.header-actions {
-	justify-content: flex-end;
-	gap: 24px;
-
-	@media (max-width: $mobile-max) {
-		gap: 12px;
-	}
-}
-

@@ -4,7 +4,6 @@
 	flex: 0 0 auto;
 
 	&__pill {
-		@include font-display-sans;
 		position: relative;
 		display: inline-flex;
 		align-items: center;
@@ -14,7 +13,7 @@
 		border: 0;
 		border-radius: 4px;
 		background-color: transparent;
-		cursor: pointer;
+		cursor: default;
 		white-space: nowrap;
 		font-size: max(14px, #{vw(14)});
 		font-weight: 500;
@@ -33,7 +32,6 @@
 
 	&__icon {
 		flex: 0 0 auto;
-		color: currentColor;
 	}
 
 	> .connect__pill {

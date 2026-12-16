@@ -1,6 +1,7 @@
 import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
 import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
 import { initDockPark } from "/jslucas/js/modules/dock-park.js";
+import { initHoverTicker } from "/jslucas/js/modules/split-text.js";
 
 function initShotParallax() {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -60,17 +61,32 @@ function initPhoneParallax() {
 }
 
 function initSmoothScroll() {
-	if (typeof Lenis === "undefined") return;
+	if (typeof Lenis === "undefined") return null;
 	const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1.1 });
 	lenis.on("scroll", ScrollTrigger.update);
 	gsap.ticker.add((time) => lenis.raf(time * 1000));
 	gsap.ticker.lagSmoothing(0);
+	return lenis;
+}
+
+function initInPageLinks(lenis) {
+	document.addEventListener("click", (e) => {
+		const link = e.target.closest('a[href^="#"]');
+		const target = link && link.hash.length > 1 && document.querySelector(link.hash);
+		if (!target) return;
+		e.preventDefault();
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (lenis) lenis.scrollTo(target, { immediate: reduced });
+		else target.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+		history.replaceState(null, "", link.hash);
+	});
 }
 
 export function initCaseStudy() {
 	gsap.registerPlugin(ScrollTrigger);
-	initSmoothScroll();
+	initInPageLinks(initSmoothScroll());
 	initCustomCursor();
+	initHoverTicker();
 	initShotParallax();
 	initPhoneParallax();
 	initFooterParallax(document.querySelector(".cs-cover"));

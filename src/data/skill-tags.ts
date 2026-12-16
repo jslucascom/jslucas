@@ -1,5 +1,7 @@
 export type SkillTag = "ux" | "ui" | "ds" | "fe" | "br";
 
+export const skillTagNames: Record<SkillTag, string> = { ux: "User experience", ui: "User interface", ds: "Design systems", fe: "Front-end development", br: "Branding" };
+
 const ORDER: SkillTag[] = ["ux", "ui", "ds", "fe", "br"];
 
 const sources = import.meta.glob<string>("../pages/work/*.astro", {

@@ -1,38 +1,31 @@
+// Colours (Figma "Jsl" palette)
+// --------------------------------------------------------------------------
 
-$accent-ux-ui: 			#DE5487;
-$accent-branding:		#0BADBF;
-$accent-des-sys: 		#F2911B;
-$accent-front-end: 		#B9BF04;
-$skill-user-interface:	#0BADBF;
-$skill-br:				#6F7DFF;
+$ink: #0A0A0A;
+$carbon: #121212;
+$graphite: #2A2A2A;
+$flint: #55504D;
+$pebble: #B5B1B0;
+$chalk: #D2D0C6;
+$linen: #F4E9E0;
+
+// Skill accents
+$accent-ux-ui: #DE5487;
+$accent-branding: #0BADBF;
+$accent-des-sys: #F2911B;
+$accent-front-end: #B9BF04;
+$accent-br: #6F7DFF;
 
 $skill-colours: (
 	ux: $accent-ux-ui,
-	ui: $skill-user-interface,
+	ui: $accent-branding,
 	ds: $accent-des-sys,
 	fe: $accent-front-end,
-	br: $skill-br,
+	br: $accent-br,
 );
 
-$ink: 		#0A0A0A;
-$carbon:	#121212;
-$graphite:	#2A2A2A;
-$flint:		#55504D;
-$pebble:	#B5B1B0;
-$chalk:		#D2D0C6;
-$linen:		#F4E9E0;
-
-$screen:			$linen;
-
-$skill-colours: (
-	"ux":       #DE5487,
-	"ui":       #0BADBF,
-	"ds":       #F2911B,
-	"fe":       #B9BF04,
-	"br":		#6F7DFF,
-);
-
-$thumb-gradient-angle: 120.55deg;
+// Project thumbnail gradients (start, end)
+$thumb-gradient-angle: 130deg;
 $thumb-gradients: (
 	"yellow":    (#E8B45A, #C77A18),
 	"taupe":     (#CCAEA3, #795B53),
@@ -51,15 +44,22 @@ $thumb-gradients: (
 	"dark-teal": (#224848, #010505),
 );
 
-$primary: $ink;
+@function thumb-gradient($stops) {
+	@return linear-gradient($thumb-gradient-angle, nth($stops, 1), nth($stops, 2));
+}
 
+// Mask that shows only the band between --inv-a and --inv-b (header inversion)
 $inv-band: linear-gradient(to bottom,
 		transparent var(--inv-a, 0px), #000 var(--inv-a, 0px),
 		#000 var(--inv-b, 0px), transparent var(--inv-b, 0px));
 
-$grid-gutter-width: vw-static(40);
+// Bootstrap overrides
+// --------------------------------------------------------------------------
 
+$primary: $ink;
+$grid-gutter-width: vw-static(40);
 $container-padding-x: vw-static(96);
+$container-max-widths: (sm: 1320px);
 
 $spacer: 1rem;
 $spacers: (
@@ -71,9 +71,3 @@ $spacers: (
 	5: $spacer * 3,
 	6: 64px
 );
-
-$container-max-widths: (
-	sm: 1320px
-);
-
-$nav-link-font-size: vw-static(10);
