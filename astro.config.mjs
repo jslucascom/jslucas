@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import comments from './integrations/comments/index.mjs';
+import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   // Served as a GitHub Pages project site at jslucascom.github.io/jslucas/.
@@ -12,7 +13,8 @@ export default defineConfig({
   output: 'static',
   // Dev-only comment mode (click anything to pin a note); notes go to comments/comments.json. It's a dev toolbar
   // app, so it's off while the toolbar is (below)
-  integrations: [await comments()],
+  // sitemap writes sitemap-index.xml (and sitemap-0.xml) from `site` + `base` on every build
+  integrations: [await comments(), sitemap()],
   // Off (Jason, 2026-12-10): its audit re-downloads every image on load to check file sizes (~4.6MB), which held up
   // the laptop model, and so the preloader, when testing on a phone over Wi-Fi. Set to true for comment mode again
   devToolbar: {
