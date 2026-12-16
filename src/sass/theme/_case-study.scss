@@ -805,3 +805,62 @@ $cs-rise-delays: (title: .55s, lead: .62s, body: .69s);
 		transform: translateY(-10px) rotate(var(--float-tilt, -1deg));
 	}
 }
+
+
+// 404 page
+// --------------------------------------------------------------------------
+
+.cs-404 {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+	margin-inline: auto;
+	gap: vw(16);
+	min-height: 100svh;
+	max-width: 46rem;
+	padding-block: 160px 80px;
+
+	.lead {
+		color: $chalk;
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 16px 32px;
+		margin-top: vw(16);
+	}
+
+	.btn {
+		min-height: 48px;
+		padding: 0 24px;
+		border-radius: 4px;
+		font-size: max(14px, #{vw(14)});
+		line-height: 1;
+		letter-spacing: -.02em;
+		text-transform: none;
+		background: $linen;
+		color: $ink;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			background: $chalk;
+		}
+	}
+
+	&__link {
+		font-size: max(14px, #{vw(14)});
+		font-weight: 600;
+		color: $linen;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+
+		&:hover {
+			color: $chalk;
+		}
+	}
+}

@@ -1,0 +1,25 @@
+---
+// GitHub Pages serves this for any missing URL, so every link here is absolute (via `base`)
+import CaseStudyLayout from "../layouts/case-study-layout.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<CaseStudyLayout
+	title="Page not found | Jason Lucas"
+	description="This page doesn’t exist. Head back to Jason Lucas’s portfolio."
+>
+	<main id="main" class="cs-main container">
+		<section class="cs-404" aria-labelledby="cs-404-title">
+			<p class="overline">Error 404</p>
+			<h1 id="cs-404-title" class="title">Page not found</h1>
+			<p class="lead">
+				This page has moved or never existed. Try the homepage, or jump straight to my work.
+			</p>
+			<div class="cs-404__actions">
+				<a class="btn" href={base}>Homepage</a>
+				<a class="cs-404__link" href={`${base}#portfolio`}>See my work</a>
+			</div>
+		</section>
+	</main>
+</CaseStudyLayout>
