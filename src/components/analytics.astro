@@ -1,0 +1,14 @@
+---
+// Cloudflare Web Analytics: cookieless, so no consent banner is needed. Only in production builds, so local dev
+// visits aren't counted
+const CF_TOKEN = "2cd4900c11a4403a8e498aab76ea0678";
+---
+
+{import.meta.env.PROD && (
+	<script
+		is:inline
+		defer
+		src="https://static.cloudflareinsights.com/beacon.min.js"
+		data-cf-beacon={JSON.stringify({ token: CF_TOKEN })}
+	></script>
+)}

@@ -1,6 +1,7 @@
 ---
 import SocialMeta from "../components/social-meta.astro";
 import SiteIcons from "../components/site-icons.astro";
+import Analytics from "../components/analytics.astro";
 import "../sass/style.scss";
 import Navbar from "../components/navbar.astro";
 import SectionContact from "../components/section-contact.astro";
@@ -42,6 +43,7 @@ const tab = (dir: PagerItem["dir"]) => {
 		<title>{title}</title>
 		<SocialMeta title={title} description={description} />
 		<SiteIcons />
+		<Analytics />
 		<script is:inline>
 			const nameLogo = (vt) => {
 				if (!vt) return;
