@@ -13,10 +13,12 @@ const links = [
 	{ label: "Download my CV", href: cvUrl },
 ];
 const logo = `${base}images/logo/jslucas-logo-light-horizontal-metal-footer.webp`;
+// The footer sits stuck behind the page from the start, so loading="lazy" doesn't defer it: phones get a smaller file
+const logoSet = [800, 1200].map((w) => `${base}images/logo/jslucas-logo-light-horizontal-metal-footer-${w}.webp ${w}w`).concat(`${logo} 2000w`).join(", ");
 ---
 
 <footer class={CustomClass} id="footer" data-section="footer">
-	<img class="site-footer__logo" src={logo} alt="" width="2000" height="340" loading="lazy" aria-hidden="true" />
+	<img class="site-footer__logo" src={logo} srcset={logoSet} sizes="100vw" alt="" width="2000" height="340" loading="lazy" aria-hidden="true" />
 	<div class="site-footer__bottom">
 		<p class="site-footer__copy">Jslucas © {new Date().getFullYear()}</p>
 		<ul class="site-footer__links">

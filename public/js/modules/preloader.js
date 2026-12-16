@@ -47,9 +47,12 @@ export function initPreloader({ lenis, splitReady }) {
 		const target = () =>
 			(laptop() * MODEL_SHARE + (splitDone ? 0.1 : 0) + (pageLoaded ? 0.1 : 0)) * 100;
 
+		// Steps are scaled to a 60fps frame, so the count runs at the same speed on a slow phone as on a desktop
+		// (per-frame steps took twice as long at 30fps). Capped so a stalled frame doesn't jump the count
 		const tick = () => {
 			const goal = target();
-			shown = Math.min(shown + Math.min((goal - shown) * CHASE + 0.2, MAX_STEP), goal);
+			const frames = Math.min(gsap.ticker.deltaRatio(60), 4);
+			shown = Math.min(shown + Math.min((goal - shown) * CHASE + 0.2, MAX_STEP) * frames, goal);
 			count.textContent = Math.floor(shown) + "%";
 			if (goal >= 100 && shown >= 99.5) finish();
 		};

@@ -55,11 +55,23 @@ const {
 		<script type="importmap" is:inline>
 			{
 				"imports": {
-					"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+					"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
 					"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 				}
 			}
 		</script>
+		<!-- The laptop's script chain, fetched in parallel from the start: otherwise each file is only found once the
+		     one importing it has arrived (laptop-3d.js → three + loaders → BufferGeometryUtils), a round trip per step
+		     on a phone. Keep these in step with the import map and laptop-3d.js. The .glb is deliberately not
+		     preloaded: on a throttled phone it then competes with these scripts, and the preloader lifted later -->
+
+		<link rel="modulepreload" href="/js/modules/laptop-3d.js" />
+		<link rel="modulepreload" href="/js/modules/render-loop.js" />
+		<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" />
+		<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" />
+		<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" />
+		<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js" />
+		<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
 		{ADOBE_FONTS_KIT && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
 		{ADOBE_FONTS_KIT && <link rel="stylesheet" href={`https://use.typekit.net/${ADOBE_FONTS_KIT}.css`} />}
