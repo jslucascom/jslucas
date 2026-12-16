@@ -140,7 +140,9 @@ function cameraCover({ width, x, y, z }, renderOrder) {
 }
 
 const SCREEN_PAINT_ROOTS = '.header, .intro-heading';
-const SCREEN_PAINT_SKIP = '.intro-title__badge, .intro-title__underline, #header-connect';
+// .visually-hidden: screen-reader copies (split-text.js adds one per split line). Their 1px clip hides them on the page,
+// but the painter draws each character at its laid-out position and ignores the clip, which doubled the text
+const SCREEN_PAINT_SKIP = '.intro-title__badge, .intro-title__underline, #header-connect, .visually-hidden';
 const SCREEN_PAINT_AT_REST = '[split-text] *';
 const MAX_TEXTURE_PX = 4096;
 let screenOverlay = null;
