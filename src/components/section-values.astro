@@ -1,4 +1,7 @@
 ---
+// The idle cards' "01 Values" is drawn as an outlined SVG (public/images/value-NN.svg): it's decorative and dim by
+// design, and as an image rather than text it isn't held to text contrast. Widths are the SVGs' own, in Figma px
+const IDLE_ART_WIDTH: Record<string, number> = { "01": 55, "02": 66, "03": 64 };
 export interface Props {
 	CustomClass?: string;
 }
@@ -41,8 +44,7 @@ const values = [
 			return (
 				<li class="value-card">
 					<div class="value-card__idle" aria-hidden="true">
-						<p class="value-card__idle-number">{n}</p>
-						<p class="value-card__idle-label">Values</p>
+						<img class="value-card__idle-art" src={`/images/value-${n}.svg`} alt="" width={IDLE_ART_WIDTH[n]} height="79" />
 					</div>
 
 					<div class="value-card__active">

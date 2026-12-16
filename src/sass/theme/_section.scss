@@ -455,25 +455,15 @@ section {
 			padding: vw(24) vw(24) vw(40);
 			border: vw(10) solid rgba($flint, .05);
 			text-align: center;
-			color: $flint;
-
-			p {
-				margin: 0;
-			}
 		}
 
-		.value-card__idle-number {
-			@include font-serif;
-			font-size: vw(64);
-			font-weight: 300;
-			line-height: 1.2;
-		}
-
-		.value-card__idle-label {
-			font-size: vw(16);
-			font-style: italic;
-			font-weight: 500;
-			line-height: 1.8;
+		// Same size and position as the text it replaced (64px number over a 16px label); the margin puts its ink
+		// where the text's line boxes had it
+		.value-card__idle-art {
+			display: block;
+			width: auto;
+			height: vw(79);
+			margin-top: vw(6);
 		}
 
 		.value-card__active {
@@ -528,7 +518,8 @@ section {
 
 		.value-card__count {
 			font-size: vw(14);
-			color: $flint;
+			// $flint failed contrast (2.4:1) on the card; $pebble is 7.9:1
+			color: $pebble;
 
 			b {
 				font-size: vw(16);
@@ -597,14 +588,17 @@ section {
 			line-height: 1.6;
 			color: $pebble;
 
+			// Always underlined: colour alone (1.8:1 against the paragraph) doesn't mark them as links. A background
+			// line, not text-decoration, so it still draws under the hover ticker's inline-block chars
 			.link {
+				padding-bottom: 2px;
 				color: $linen;
 				text-decoration: none;
+				background: linear-gradient(rgba($linen, .5), rgba($linen, .5)) 0 100% / 100% 1px no-repeat;
 
 				&:hover,
 				&:focus-visible {
-					text-decoration: underline;
-					text-underline-offset: 3px;
+					background-image: linear-gradient($linen, $linen);
 				}
 			}
 		}

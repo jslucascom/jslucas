@@ -74,6 +74,19 @@ export function initTextSplit() {
 const split = new WeakSet();
 export const SPLIT_ADDED = "split-text:added";
 
+// SplitText's default aria puts the whole text in an aria-label, which is only valid on elements that can be named
+// (headings, links, buttons). A <p> or <span> instead gets its split pieces hidden and a visually hidden copy of the
+// text inside it. onSplit runs again after every re-split (autoSplit restores the original HTML), so it re-adds both
+const NAMEABLE = /^(H[1-6]|A|BUTTON)$/;
+function readAloudAs(element, self, label) {
+	[self.lines, self.words, self.chars, self.masks].flat().forEach((piece) => piece?.setAttribute("aria-hidden", "true"));
+	if (element.firstElementChild?.classList.contains("split-text__read")) return;
+	const copy = document.createElement("span");
+	copy.className = "visually-hidden split-text__read";
+	copy.textContent = label;
+	element.prepend(copy);
+}
+
 function splitAll() {
 	let added = 0;
 	const phone = window.matchMedia(PHONE).matches;
@@ -83,9 +96,12 @@ function splitAll() {
 			split.add(element);
 			added++;
 			const kerned = kern && charLefts(element);
+			const label = !NAMEABLE.test(element.tagName) && !element.hasAttribute("role") && element.textContent.trim().replace(/\s+/g, " ");
 			SplitText.create(element, {
 				...config,
+				...(label && { aria: "none" }),
 				onSplit: (self) => {
+					if (label) readAloudAs(element, self, label);
 					if (kerned) restoreKerning(self.chars, kerned);
 					const tween = make ? make(self[config.type], stagger) : gsap.from(self[config.type], { ...from, stagger, paused: true });
 					tweens.set(element, tween);
