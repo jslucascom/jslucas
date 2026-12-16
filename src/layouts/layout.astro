@@ -64,7 +64,7 @@ const {
 		{ADOBE_FONTS_KIT && <link rel="preconnect" href="https://use.typekit.net" crossorigin />}
 		{ADOBE_FONTS_KIT && <link rel="stylesheet" href={`https://use.typekit.net/${ADOBE_FONTS_KIT}.css`} />}
 
-		<link rel="preload" href="/jslucas/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
 		<style is:inline>
 			#preloader {
@@ -165,7 +165,7 @@ const {
 		></script>
 
 		<script type="module" is:inline>
-			import { initScrollControls } from "/jslucas/js/modules/scroll-controls.js";
+			import { initScrollControls } from "/js/modules/scroll-controls.js";
 
 			if (document.readyState === "loading") {
 				document.addEventListener("DOMContentLoaded", initScrollControls);

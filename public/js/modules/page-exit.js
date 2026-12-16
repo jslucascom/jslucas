@@ -1,5 +1,5 @@
 
-import { getSplitTween, hideSplitText } from "/jslucas/js/modules/split-text.js";
+import { getSplitTween, hideSplitText } from "/js/modules/split-text.js";
 
 const PAGE_EXIT = {
 	cards: { duration: 0.5, stagger: 0.06, y: 60 },

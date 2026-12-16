@@ -1,5 +1,5 @@
 
-import { getLaptopLoadProgress } from "/jslucas/js/modules/laptop-3d.js";
+import { getLaptopLoadProgress } from "/js/modules/laptop-3d.js";
 
 const MODEL_SHARE = 0.8;
 const CHASE = 0.08;

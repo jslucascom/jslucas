@@ -12,12 +12,12 @@ const cards: {
 	img: string;
 	bg: string;
 }[] = [
-	{ title: "Fiskars", href: "/jslucas/work/fiskars/", img: "fiskars/fiskars-thumbnail.png", bg: "green" },
-	{ title: "Primark", href: "/jslucas/work/primark/", img: "primark/primark-thumbnail.png", bg: "blue" },
-	{ title: "Learn & Win", href: "/jslucas/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon" },
-	{ title: "86Talent", href: "/jslucas/work/86talent/", img: "86talent/86talent-thumbnail.png", bg: "yellow" },
-	{ title: "Pfizer", href: "/jslucas/work/pfizer/", img: "pfizer/pfizer-thumbnail.png", bg: "plum" },
-	{ title: "Comma & Thread", href: "/jslucas/work/comma-and-thread/", img: "comma-and-thread/comma-and-thread-thumbnail.png", bg: "sandstone" },
+	{ title: "Fiskars", href: "/work/fiskars/", img: "fiskars/fiskars-thumbnail.png", bg: "green" },
+	{ title: "Primark", href: "/work/primark/", img: "primark/primark-thumbnail.png", bg: "blue" },
+	{ title: "Learn & Win", href: "/work/learn-win/", img: "learn-win/learn-win-thumbnail.png", bg: "salmon" },
+	{ title: "86Talent", href: "/work/86talent/", img: "86talent/86talent-thumbnail.png", bg: "yellow" },
+	{ title: "Pfizer", href: "/work/pfizer/", img: "pfizer/pfizer-thumbnail.png", bg: "plum" },
+	{ title: "Comma & Thread", href: "/work/comma-and-thread/", img: "comma-and-thread/comma-and-thread-thumbnail.png", bg: "sandstone" },
 ];
 
 const skills: { id: string; label: string; tag?: Tag }[] = [
@@ -60,7 +60,7 @@ const skills: { id: string; label: string; tag?: Tag }[] = [
 					<a class:list={["gallery-card", "is-visible", ...skillTagsFor(card.href).map((tag) => `skill-${tag}`)]} href={card.href}>
 						<div class={`gallery-card__media thumb-bg--${card.bg}`}>
 							<img
-								src={`/jslucas/images/portfolio/${card.img}`}
+								src={`/images/portfolio/${card.img}`}
 								alt=""
 								loading="lazy"
 							/>
@@ -80,7 +80,7 @@ const skills: { id: string; label: string; tag?: Tag }[] = [
 	</div>
 
 	<script type="module" is:inline>
-		import { initTagFilter } from "/jslucas/js/modules/tag-filter.js";
+		import { initTagFilter } from "/js/modules/tag-filter.js";
 
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", initTagFilter);

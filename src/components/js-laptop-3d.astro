@@ -1,9 +1,9 @@
 <div id="laptop">
-	<img src="/jslucas/images/laptop-shadow.png" alt="" class="laptop-shadow" fetchpriority="low" decoding="async" />
+	<img src="/images/laptop-shadow.png" alt="" class="laptop-shadow" fetchpriority="low" decoding="async" />
 	<div id="laptop-3d-loading">Loading 3D Model...</div>
-	<div id="laptop-3d-canvas" data-models-path="/jslucas/assets/3d-laptop-smaller"></div>
+	<div id="laptop-3d-canvas" data-models-path="/assets/3d-laptop-smaller"></div>
 	<script type="module" is:inline>
-		import { initLaptop3D } from "/jslucas/js/modules/laptop-3d.js";
+		import { initLaptop3D } from "/js/modules/laptop-3d.js";
 
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", initLaptop3D);

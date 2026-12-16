@@ -3,13 +3,10 @@ import comments from './integrations/comments/index.mjs';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  // Served as a GitHub Pages project site at jslucascom.github.io/jslucas/.
-  // If this ever moves to a custom domain or a github.io root repo, change
-  // `base` back to '/' and revert the matching hardcoded "/jslucas/" asset
-  // paths in layout.astro, js-laptop-3d.astro, js-hero-heading.astro,
-  // svg-logo.astro, section-intro.astro and hero-heading.js.
-  site: 'https://jslucascom.github.io',
-  base: '/jslucas/',
+  // Served from the custom domain via GitHub Pages (public/CNAME). Asset and module paths are root-absolute
+  // ("/js/...", "/images/..."), so they assume base stays '/'
+  site: 'https://jslucas.com',
+  base: '/',
   output: 'static',
   // Dev-only comment mode (click anything to pin a note); notes go to comments/comments.json. It's a dev toolbar
   // app, so it's off while the toolbar is (below)

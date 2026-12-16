@@ -1,5 +1,5 @@
 
-import { scrollToPortfolio } from "/jslucas/js/modules/scroll-controls.js";
+import { scrollToPortfolio } from "/js/modules/scroll-controls.js";
 
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const GLIDE_FALLBACK = 2.5;

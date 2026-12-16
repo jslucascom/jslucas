@@ -34,7 +34,7 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "br"][] = [
 <section class:list={[CustomClass, { "section-contact--no-hill": !hill }]} id="contact" data-section="contact">
 	{hill && (
 		<div class="skill-hill" data-skill-hill aria-hidden="true">
-			<img class="skill-hill__mound" src="/jslucas/images/skill-hill-mound.svg" alt="" width="200" height="64" data-skill-hill-mound />
+			<img class="skill-hill__mound" src="/images/skill-hill-mound.svg" alt="" width="200" height="64" data-skill-hill-mound />
 			{hillSkills.map(([name, category]) => <div class="skill-hill__pill" data-category={category}><span>{name}</span></div>)}
 		</div>
 	)}
@@ -84,7 +84,7 @@ const hillSkills: [string, "ux" | "ui" | "ds" | "fe" | "br"][] = [
 
 {hill && (
 	<script type="module" is:inline>
-		import { initSkillHill } from "/jslucas/js/modules/skill-hill.js";
+		import { initSkillHill } from "/js/modules/skill-hill.js";
 
 		if (document.readyState === "loading") {
 			document.addEventListener("DOMContentLoaded", initSkillHill);

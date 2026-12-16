@@ -1,11 +1,11 @@
 
-import { initDockPark } from "/jslucas/js/modules/dock-park.js";
-import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, laptopSpinFills, onLaptopClick } from "/jslucas/js/modules/laptop-3d.js";
-import { initTextSplit, getSplitTween, revealSplitText, hideSplitText, SPLIT_ADDED } from "/jslucas/js/modules/split-text.js";
-import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
-import { initPreloader } from "/jslucas/js/modules/preloader.js";
-import { initPageExit } from "/jslucas/js/modules/page-exit.js";
-import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
+import { initDockPark } from "/js/modules/dock-park.js";
+import { setLaptopSpinProgress, setLaptopZoomProgress, laptopPushFrom, laptopSpinFills, onLaptopClick } from "/js/modules/laptop-3d.js";
+import { initTextSplit, getSplitTween, revealSplitText, hideSplitText, SPLIT_ADDED } from "/js/modules/split-text.js";
+import { initCustomCursor } from "/js/modules/custom-cursor.js";
+import { initPreloader } from "/js/modules/preloader.js";
+import { initPageExit } from "/js/modules/page-exit.js";
+import { initFooterParallax } from "/js/modules/footer-parallax.js";
 
 let lenis = null;
 

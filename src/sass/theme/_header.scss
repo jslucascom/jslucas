@@ -85,7 +85,7 @@ body {
 			transform: translateX(-50%);
 			aspect-ratio: 2000 / 600;
 			background-color: $linen;
-			mask-image: url('/jslucas/images/logo/jslucas-logo-dark-oval-flat.svg'), $inv-band;
+			mask-image: url('/images/logo/jslucas-logo-dark-oval-flat.svg'), $inv-band;
 			mask-size: 100% 100%;
 			mask-repeat: no-repeat;
 			mask-composite: intersect;

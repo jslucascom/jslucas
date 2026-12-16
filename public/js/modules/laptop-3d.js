@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createRenderLoop } from '/jslucas/js/modules/render-loop.js';
+import { createRenderLoop } from '/js/modules/render-loop.js';
 
 const SPIN = {
 	scale: [.92, 5],

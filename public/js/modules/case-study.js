@@ -1,7 +1,7 @@
-import { initCustomCursor } from "/jslucas/js/modules/custom-cursor.js";
-import { initFooterParallax } from "/jslucas/js/modules/footer-parallax.js";
-import { initDockPark } from "/jslucas/js/modules/dock-park.js";
-import { initHoverTicker } from "/jslucas/js/modules/split-text.js";
+import { initCustomCursor } from "/js/modules/custom-cursor.js";
+import { initFooterParallax } from "/js/modules/footer-parallax.js";
+import { initDockPark } from "/js/modules/dock-park.js";
+import { initHoverTicker } from "/js/modules/split-text.js";
 
 function initShotParallax() {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
