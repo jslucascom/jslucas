@@ -51,7 +51,7 @@ const SCRUB_IDLE_MS = 200;
 const LID_HINGE_AXIS = new THREE.Vector3(-1, 0, 0);
 
 const SCREEN = { width: 1.0433, height: 0.6544, x: 0.0004, y: 0.0104, z: 0.396 };
-const CAMERA_COVER = { width: 0.012, height: 0.012, x: 0.0112, y: 0.0083, z: 0.7401 };
+const CAMERA_COVER = { width: 0.012, x: 0.0112, y: 0.0083, z: 0.7401 };
 
 let screenCorners = [];
 function screenFit(aspect) {
@@ -127,13 +127,11 @@ function setLidAngle(degrees) {
 	lidNode?.quaternion.setFromAxisAngle(LID_HINGE_AXIS, THREE.MathUtils.degToRad(degrees));
 }
 
-function overlayPlane(url, { width, height, x, y, z }, renderOrder) {
-	const map = new THREE.TextureLoader().load(url);
-	map.minFilter = THREE.LinearFilter;
-	map.generateMipmaps = false;
+// A flat black disc over the webcam on the lid
+function cameraCover({ width, x, y, z }, renderOrder) {
 	const mesh = new THREE.Mesh(
-		new THREE.PlaneGeometry(width, height),
-		new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })
+		new THREE.CircleGeometry(width / 2, 32),
+		new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })
 	);
 	mesh.position.set(x, y, z);
 	mesh.rotation.x = Math.PI / 2;
@@ -342,7 +340,7 @@ function prepareModel(gltf) {
 
 	lidNode = laptop.getObjectByName('Bevels_2');
 	if (lidNode) {
-		lidNode.add(overlayPlane('/jslucas/images/camera-cover.svg', CAMERA_COVER, 11));
+		lidNode.add(cameraCover(CAMERA_COVER, 11));
 	} else {
 		console.warn('[laptop-3d] "Bevels_2" lid node missing, lid angle has no effect');
 	}
