@@ -1,5 +1,5 @@
 
-import { getLaptopLoadProgress } from "/js/modules/laptop-3d.js";
+import { getLaptopLoadProgress, playLaptopIntro } from "/js/modules/laptop-3d.js";
 
 const MODEL_SHARE = 0.8;
 const CHASE = 0.08;
@@ -9,7 +9,9 @@ const REPEAT_GRACE_MS = 300;
 
 export function initPreloader({ lenis, splitReady }) {
 	const el = document.getElementById("preloader");
-	if (!el) return;
+	// Opening a section link skips the hero, so the lid goes straight to rest
+	const openLid = () => playLaptopIntro({ animate: !window.__pendingHash });
+	if (!el) return openLid();
 	const count = el.querySelector(".preloader__count");
 
 	window.__preloaderStarted = true;
@@ -22,6 +24,7 @@ export function initPreloader({ lenis, splitReady }) {
 		const wait = () => {
 			if (splitDone && (window.__pendingHash || getLaptopLoadProgress() >= 1)) {
 				gsap.ticker.remove(wait);
+				openLid();
 				gsap.to(el, { autoAlpha: 0, duration: 0.3, ease: "power1.inOut", onComplete: () => el.remove() });
 			} else if (performance.now() - waited > REPEAT_GRACE_MS) {
 				gsap.ticker.remove(wait);
@@ -65,6 +68,7 @@ export function initPreloader({ lenis, splitReady }) {
 				duration: 0.8,
 				delay: 0.2,
 				ease: "power2.inOut",
+				onStart: openLid,
 				onComplete: () => {
 					el.remove();
 					try { sessionStorage.setItem(SEEN_KEY, "1"); } catch {}

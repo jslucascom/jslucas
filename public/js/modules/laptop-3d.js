@@ -43,6 +43,11 @@ const MAGNET = { pull: 0.12, reach: 0.6, turn: 0.22, tip: 0.12, ease: 0.1 };
 
 const LOADING_NOTE_DELAY = 2500;
 
+// Once the preloader has gone the lid opens from shut (0°) to its rest angle while the laptop
+// scales from `scale` down to its rest size
+const LID_INTRO = { closed: 0, ms: 1800, scale: 1.2 };
+const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+
 const FLOAT_FRAME_MS = 1000 / 24;
 const SCREEN_OVERLAP_MS = 150;
 let flatSince = 0;
@@ -89,11 +94,30 @@ let pointerNdc = null;
 let hover = 0;
 let magnet = [0, 0];
 let magnetShadowX = 0;
+// Intro progress, 0 (shut and raised) until playLaptopIntro(), then animated to 1 (rest)
+let intro = 0;
+let introStart = null;
+let introWanted = false;
 
 const lerp = ([a, b], t) => a + (b - a) * t;
 
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const easeInExpo = (t) => (t === 0 ? 0 : 2 ** (10 * t - 10));
+
+const introPlaying = () => intro < 1;
+
+// Called when the preloader goes. Skipped (lid straight to rest) under reduced motion, for a section link, or once scrolled
+export function playLaptopIntro({ animate = true } = {}) {
+	if (introWanted || !introPlaying()) return;
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (!animate || reduced || spinProgress > 0) intro = 1;
+	else introWanted = true;
+	loop?.start();
+}
+
+// Lid degrees off its rest angle, and how much bigger than its rest size the laptop still is
+const introLid = () => (LID_INTRO.closed - SPIN.lidAngle[0]) * (1 - easeOutCubic(intro));
+const introGrow = () => (LID_INTRO.scale - 1) * (1 - easeOutCubic(intro));
 
 export function setLaptopSpinProgress(progress) {
 	if (!loop) return;
@@ -551,7 +575,13 @@ function updateLaptopTransform() {
 	const k = Math.min(spinProgress / REST_FADE, 1);
 	const rest = 1 - k * k * (3 - 2 * k);
 	const h = hover * hover * (3 - 2 * hover);
-	applyPose(spinProgress, (bob + HOVER.lift * h) * rest, HOVER.lid * h * rest);
+	if (introPlaying() && introWanted) {
+		// The clock starts on the first drawn frame, so a model still decoding doesn't eat the opening
+		if (introStart === null) introStart = now;
+		intro = Math.min((now - introStart) / LID_INTRO.ms, 1);
+	}
+	// Like the hover, the intro hands over to the spin as the visitor scrolls rather than snapping
+	applyPose(spinProgress, (bob + HOVER.lift * h) * rest, (HOVER.lid * h + introLid()) * rest, 1 + introGrow() * rest);
 	applyMagnet(rest);
 	poseDomScreen();
 }
@@ -585,7 +615,8 @@ function measureOpen() {
 	return ndc;
 }
 
-function applyPose(progress, lift = 0, lidExtra = 0) {
+// grow: size multiplier for the intro. Measurement poses leave it at 1 so rest/open fits ignore the intro
+function applyPose(progress, lift = 0, lidExtra = 0, grow = 1) {
 	const t = easeInOutCubic(progress);
 	const w = landing(progress);
 	const scale = [rest.scale, lerp([SPIN.scale[1], land.scale], w)];
@@ -594,7 +625,7 @@ function applyPose(progress, lift = 0, lidExtra = 0) {
 
 	laptop.rotation.y = lerp(SPIN.rotationY, t);
 	laptop.rotation.x = lerp(SPIN.rotationX, t);
-	laptop.scale.setScalar(baseScale * lerp(scale, easeInExpo(progress)));
+	laptop.scale.setScalar(baseScale * lerp(scale, easeInExpo(progress)) * grow);
 	laptop.position.x = lerp(x, t);
 	setLidAngle(lerp(SPIN.lidAngle, t) + lidExtra);
 	if (backLight) backLight.intensity = lerp(SPIN.backLight, t);
@@ -844,7 +875,8 @@ function poseDomScreen() {
 
 function renderFrame() {
 	const now = performance.now();
-	const idle = now - lastInputTime >= SCRUB_IDLE_MS && !hoverSettling() && !magnetSettling();
+	const lidMoving = introWanted && introPlaying();
+	const idle = now - lastInputTime >= SCRUB_IDLE_MS && !hoverSettling() && !magnetSettling() && !lidMoving;
 	if (idle && now - lastRenderTime < FLOAT_FRAME_MS) return;
 	lastRenderTime = now;
 
@@ -903,6 +935,8 @@ function initWebGL(container) {
 		renderer.render(scene, camera);
 		loop.start();
 		modelLoadProgress = 1;
+		// No preloader on this page to hand over to: open the lid now
+		if (!document.getElementById('preloader')) playLaptopIntro();
 	}, (e) => {
 		if (e.lengthComputable) modelLoadProgress = Math.min(e.loaded / e.total, 0.99);
 	}, (error) => {

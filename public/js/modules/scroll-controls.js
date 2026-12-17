@@ -525,10 +525,12 @@ function initDock() {
 			const sectionEnd = isLast ? max : documentTop(section) + section.offsetHeight - window.innerHeight;
 			const end = Math.min(max, Math.max(linkDestY(link, section), sectionEnd));
 			const land = Math.min(linkDestY(link, section), end);
-			const start = Math.max(0, land - window.innerHeight);
+			// The run-up is a screen tall even when it starts above the page top: once the hero has
+			// gone the intro sits at 0, and clamping there would empty the bar it had part-filled
+			const start = land - window.innerHeight;
 			const short = end - land < window.innerHeight * 0.25;
 			span = { start, land: short ? end : land, end, landed: short ? 1 : DOCK_LANDED };
-			return start;
+			return Math.max(0, start);
 		};
 		const fill = (y) => {
 			const { start, land, end, landed } = span;
